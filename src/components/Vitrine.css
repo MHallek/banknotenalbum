@@ -96,16 +96,18 @@ html:has(.vitrine[open]) { overflow: hidden; }
 .vitrine-origin-label { margin: 0; font-weight: 700; }
 .vitrine-origin { white-space: pre-wrap; overflow-wrap: anywhere; }
 
-/* Clip the stage in a separate window, never on the paper's preserve-3d node. */
-.vitrine-stage.is-orbit { height: clamp(250px, min(62dvh, 67vw), 518px); }
+/* Studio lights are outside the preserve-3d rotor; the photos remain its only faces. */
+.vitrine-stage.is-orbit {
+  height: clamp(250px, min(62dvh, 67vw), 518px);
+  border-color: hsl(var(--v-hue) 38% 44% / .56);
+}
 .vitrine-orbit {
+  --studio-fill: calc(var(--v-hue) + 55);
+  --studio-sat: clamp(50%, var(--v-saturation), 76%);
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   height: 100%;
-  background:
-    radial-gradient(ellipse at 39% 27%, hsl(var(--v-hue) var(--v-saturation) 38% / .33), transparent 64%),
-    radial-gradient(ellipse at 58% 109%, hsl(var(--v-hue) var(--v-saturation) 33% / .15), transparent 59%),
-    linear-gradient(154deg, var(--v-surface), var(--v-underlay));
+  background: linear-gradient(160deg, hsl(var(--v-hue) 30% 10%), #070910 80%);
 }
 .vitrine-orbit-window { min-height: 0; overflow: hidden; }
 .vitrine-orbit-help {
@@ -123,27 +125,51 @@ html:has(.vitrine[open]) { overflow: hidden; }
   place-items: center;
   height: 100%;
   container-type: size;
+  background:
+    radial-gradient(ellipse at 13% -14%, hsl(var(--v-hue) var(--studio-sat) 73% / .57), transparent 65%),
+    radial-gradient(ellipse at 98% 55%, hsl(var(--studio-fill) 74% 57% / .39), transparent 60%),
+    radial-gradient(ellipse at 50% 100%, hsl(var(--v-hue) var(--studio-sat) 55% / .36), transparent 58%);
   cursor: grab;
-  touch-action: pan-y;
+  touch-action: none; /* Scoped to the artwork: the dialog can still scroll outside the stage. */
   user-select: none;
   -webkit-user-select: none;
 }
-.vitrine-orbit-handle.is-panning { touch-action: none; cursor: move; }
 .vitrine-orbit-handle.is-grabbing { cursor: grabbing; }
 .vitrine .vitrine-orbit-handle:focus-visible { outline-offset: -5px; border-radius: inherit; }
-.vitrine-orbit-rotor, .vitrine-orbit-shadow {
+.vitrine-orbit-handle::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 125%, transparent 52%, hsl(var(--v-hue) 90% 78% / .44) 53%, transparent 56%) bottom / 146% 23% no-repeat,
+    radial-gradient(ellipse at 50% 132%, hsl(var(--v-hue) 84% 73% / .35), transparent 61%) bottom / 100% 40% no-repeat,
+    linear-gradient(164deg, transparent 16%, hsl(var(--v-hue) 84% 85% / .12) 27%, transparent 53%);
+  pointer-events: none;
+}
+.vitrine-orbit-rotor, .vitrine-orbit-shadow, .vitrine-orbit-halo {
   grid-area: 1 / 1;
   width: min(var(--paper-width), 690px, calc(77cqh * var(--note-ratio)));
   aspect-ratio: var(--note-ratio);
   pointer-events: none;
 }
+.vitrine-orbit-halo {
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 23% 34%, hsl(var(--v-hue) 88% 76% / .71), transparent 67%),
+    radial-gradient(ellipse at 86% 58%, hsl(var(--studio-fill) 91% 69% / .61), transparent 67%);
+  filter: blur(clamp(16px, 3vw, 34px));
+  transform: translate(var(--light-drift), var(--light-height)) scale(1.18, 1.08);
+  opacity: var(--light-strength);
+}
 .vitrine-orbit-shadow {
-  border-radius: 34%;
-  background: radial-gradient(ellipse, #010101eb 0%, #020304b0 46%, #05060a00 75%);
-  filter: blur(13px);
+  border-radius: 50%;
+  background: radial-gradient(ellipse closest-side, #010106 12%, #03030dd9 49%, #04061000 100%);
+  filter: blur(clamp(5px, 1.2vw, 13px));
+  transform: translate(var(--shadow-x), var(--shadow-y)) rotate(var(--shadow-angle)) scale(var(--shadow-width), var(--shadow-depth));
+  opacity: var(--shadow-strength);
 }
 .vitrine-orbit-rotor {
-  --half-edge: .45px;
+  --half-edge: .9px;
   position: relative;
   transform-style: preserve-3d;
 }
@@ -151,9 +177,12 @@ html:has(.vitrine[open]) { overflow: hidden; }
 .vitrine-orbit-face {
   inset: 0;
   overflow: hidden;
-  border-radius: 1px;
+  border-radius: 2px;
   background: var(--v-surface);
-  box-shadow: 0 0 0 .45px #efebe44f;
+  box-shadow: 0 0 0 .55px #f5efe5b3,
+    -4px -2px 24px -6px hsl(var(--v-hue) 93% 81% / .75),
+    6px 6px 25px -8px hsl(var(--studio-fill) 90% 70% / .67),
+    0 9px 24px 1px #050510ab;
 }
 /* Explicit face culling prevents an inward image covering the outward face in WebKit. */
 .vitrine-orbit-rotor[data-facing="front"] .is-back,
@@ -165,10 +194,11 @@ html:has(.vitrine[open]) { overflow: hidden; }
   content: '';
   position: absolute;
   inset: 0;
+  box-shadow: inset 0 1px 0 #fff8;
   background: linear-gradient(112deg, rgb(255 255 255 / var(--paper-light-left)), transparent 52%, rgb(255 255 255 / var(--paper-light-right))),
     linear-gradient(160deg, transparent 27%, rgb(0 0 0 / var(--paper-shade)));
 }
-.vitrine-orbit-edge { background: linear-gradient(90deg, #bfb6a7, #e1d9cc 52%, #a89d8f); }
+.vitrine-orbit-edge { background: linear-gradient(90deg, #9a8b7c, #eee4d5 52%, #a99b8c); }
 .vitrine-orbit-edge.is-left, .vitrine-orbit-edge.is-right { top: 0; bottom: 0; width: calc(2 * var(--half-edge)); }
 .vitrine-orbit-edge.is-left { left: calc(-1 * var(--half-edge)); transform: rotateY(90deg); }
 .vitrine-orbit-edge.is-right { right: calc(-1 * var(--half-edge)); transform: rotateY(90deg); }
@@ -177,45 +207,22 @@ html:has(.vitrine[open]) { overflow: hidden; }
 .vitrine-orbit-edge.is-bottom { bottom: calc(-1 * var(--half-edge)); transform: rotateX(90deg); }
 .vitrine-orbit-meta {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: 6px 12px;
-  padding: 8px clamp(6px, 1.5vw, 14px);
-  border-top: 1px solid hsl(var(--v-hue) 22% 52% / .2);
-  background: hsl(var(--v-hue) 22% 7% / .48);
+  padding: 7px clamp(6px, 1.5vw, 14px);
+  border-top: 1px solid hsl(var(--v-hue) 32% 57% / .25);
+  background: hsl(var(--v-hue) 22% 7% / .53);
 }
-.vitrine-orbit-hint { margin-right: auto; color: var(--v-muted); font-size: .81rem; }
-.vitrine-orbit-meta button { touch-action: manipulation; }
-.vitrine .vitrine-turn { color: var(--v-highlight); }
-.vitrine-orbit-controls, .vitrine-orbit-zoom { display: flex; align-items: center; }
-.vitrine-orbit-controls { gap: 7px; }
-.vitrine .vitrine-orbit-pan { padding-inline: 10px; }
-.vitrine .vitrine-orbit-pan[aria-pressed="true"] { background: var(--v-button-hover); color: var(--v-highlight); border-color: currentColor; }
-.vitrine-orbit-zoom { border: 1px solid var(--v-edge); border-radius: 10px; background: var(--v-button); }
-.vitrine .vitrine-orbit-zoom button { width: 44px; border: 0; padding-inline: 4px; background: transparent; font-size: 1.1rem; }
-.vitrine .vitrine-orbit-zoom button:hover:not([aria-disabled="true"]) { background: var(--v-button-hover); }
-.vitrine .vitrine-orbit-zoom button + button { border-left: 1px solid var(--v-edge); }
-.vitrine .vitrine-orbit-zoom .vitrine-orbit-percent {
-  width: 60px;
-  border-radius: 0;
-  color: var(--v-highlight);
-  font-variant-numeric: tabular-nums;
-  font-size: .8rem;
+.vitrine-orbit-hint { flex: 1; color: var(--v-muted); font-size: .79rem; line-height: 1.25; }
+.vitrine-orbit-touch-hint { display: none; }
+.vitrine .vitrine-turn { color: var(--v-highlight); touch-action: manipulation; }
+.vitrine-orbit-percent { color: var(--v-highlight); font-variant-numeric: tabular-nums; font-size: .78rem; white-space: nowrap; }
+@media (pointer: coarse) {
+  .vitrine-orbit-wheel-hint { display: none; }
+  .vitrine-orbit-touch-hint { display: inline; }
 }
-@media (max-width: 580px) {
-  .vitrine-orbit-hint, .vitrine-orbit-pan span { display: none; }
-  .vitrine .vitrine-orbit-pan { width: 44px; padding-inline: 0; }
-}
-@media (max-width: 480px) {
-  .vitrine { width: calc(100% - 16px); max-height: calc(100dvh - 16px); }
-  .vitrine-stage.is-orbit { height: clamp(238px, 77vw, 345px); }
+@media (max-width: 420px) {
   .vitrine-orbit-handle { --paper-width: 89cqw; }
-  .vitrine-orbit-shadow { filter: blur(8px); }
-  .vitrine-switch button { padding-inline: 9px; }
-}
-@media (max-width: 365px) {
-  .vitrine .vitrine-turn { width: 44px; padding-inline: 0; }
-  .vitrine-turn span { display: none; }
-  .vitrine-orbit-meta { column-gap: 5px; }
+  .vitrine-orbit-meta { gap: 7px; }
+  .vitrine-orbit-hint { font-size: .74rem; }
 }
