@@ -6,6 +6,7 @@ import type { Metrics, Series, SeriesIdentity } from '../lib/model';
 
 const paths = {
   album: <><rect x="3" y="7" width="16" height="12" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v10M6 13h1m8 0h1"/><circle cx="11" cy="13" r="2"/></>,
+  banknote: <><rect x="2.5" y="5.5" width="19" height="13" rx="2" /><circle cx="12" cy="12" r="2.5" /><path d="M6 12h.5m11 0h.5" /></>,
   plus: <path d="M12 5v14M5 12h14"/>,
   image: <><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m3 17 5-4 3 3 4-5 6 6"/></>,
   upload: <><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></>,
@@ -28,8 +29,8 @@ export function PageTitle({ kicker, title, description, actions }: { kicker: str
 export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
   return <label className="field"><span>{label}</span>{children}{hint && <small>{hint}</small>}</label>;
 }
-export function IdentityFields({ value, change, series, prefix }: {
-  value: SeriesIdentity; change: (value: SeriesIdentity) => void; series: readonly Series[]; prefix: string;
+export function IdentityFields({ value, change, series, prefix, includeName = true, nameLabel = 'Serie *' }: {
+  value: SeriesIdentity; change: (value: SeriesIdentity) => void; series: readonly Series[]; prefix: string; includeName?: boolean; nameLabel?: string;
 }) {
   function unique(labels: string[]) { return [...new Map(labels.map(label => [labelKey(label), label])).values()].sort(de.compare); }
   const inCountry = series.filter(row => labelKey(row.country) === labelKey(value.country));
@@ -37,9 +38,9 @@ export function IdentityFields({ value, change, series, prefix }: {
   const fields = [
     { key: 'country', label: 'Land / Ausgabegebiet *', items: unique(series.map(row => row.country)), example: 'z. B. Deutschland' },
     { key: 'currency', label: 'Währung / Epoche *', items: unique(inCountry.map(row => row.currency)), example: 'z. B. Deutsche Mark' },
-    { key: 'name', label: 'Serie *', items: unique(inCurrency.map(row => row.name)), example: 'z. B. BBK3' },
+    { key: 'name', label: nameLabel, items: unique(inCurrency.map(row => row.name)), example: 'z. B. BBK3' },
   ] as const;
-  return <>{fields.map(({ key, label, items, example }) => <div key={key}>
+  return <>{fields.filter(field => includeName || field.key !== 'name').map(({ key, label, items, example }) => <div key={key}>
     <Field label={label}>
       <input required maxLength={120} list={`${prefix}-${key}`} value={value[key]} placeholder={example}
         onChange={event => change({ ...value, [key]: event.target.value })} />

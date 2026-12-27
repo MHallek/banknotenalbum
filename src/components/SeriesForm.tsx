@@ -4,16 +4,19 @@ import { Link, useNavigate } from 'react-router-dom';
 import { deleteSeries, errorText, saveSeries } from '../lib/db';
 import { referenceForSeries } from '../lib/catalog';
 import { parseSlots } from '../lib/model';
-import type { LiveSeries, Series, SeriesIdentity } from '../lib/model';
+import type { LiveSeries, Note, Series, SeriesIdentity } from '../lib/model';
+import { matchesSeriesScope, MOVE_LIMIT } from '../lib/series-assignment';
+import { SeriesNotePicker } from './SeriesNotePicker';
 import { albumPath, BackLink, ErrorMessage, Field, IdentityFields } from './ui';
 import { SeriesReference } from './SeriesReference';
 
 const dropdownText = (values: string[]) => values.map(value => value.replace('.', ',')).join('; ');
-export function SeriesForm({ series, existing, suggested, owned, copies = 0 }: {
-  series: Series[]; existing?: LiveSeries; suggested?: string[]; owned?: ReadonlySet<string>; copies?: number;
+export function SeriesForm({ series, existing, suggested, owned, copies = 0, notes }: {
+  series: Series[]; existing?: LiveSeries; suggested?: string[]; owned?: ReadonlySet<string>; copies?: number; notes?: readonly Note[];
 }) {
   const empty = { country: '', currency: '', name: '' };
   const [identity, setIdentity] = useState<SeriesIdentity>(() => existing ?? empty);
+  const [selected, setSelected] = useState<Map<string, string>>(() => new Map());
   const [slots, setSlots] = useState(() => dropdownText(suggested ?? existing?.expected ?? []));
   const [manual, setManual] = useState('');
   const [token, setToken] = useState(existing?.edit_token);
@@ -25,12 +28,29 @@ export function SeriesForm({ series, existing, suggested, owned, copies = 0 }: {
   const stale = existing && existing.edit_token !== token;
   let goal: string[] | undefined;
   try { goal = parseSlots(slots); } catch { /* Detaillierte Eingabeprüfung beim Speichern. */ }
-  const filled = goal?.filter(value => owned?.has(value)).length ?? 0;
+  const selectedNotes = notes?.filter(note => selected.has(note.id)) ?? [];
+  const byId = new Map(series.map(row => [row.id, row]));
+  const selectionStale = selectedNotes.length !== selected.size || selectedNotes.some(note => {
+    const from = byId.get(note.seriesId);
+    return !from || selected.get(note.id) !== note.seriesId || !matchesSeriesScope(from, identity);
+  });
+  const prospective = owned ?? new Set(selectedNotes.map(note => note.denomination));
+  const filled = goal?.filter(value => prospective.has(value)).length ?? 0;
   const hidden = owned ? [...owned].filter(value => goal && !goal.includes(value)).length : 0;
 
+  function toggle(note: Note, from: Series) {
+    if (selected.has(note.id)) {
+      setSelected(current => { const next = new Map(current); next.delete(note.id); return next; });
+    } else if (selected.size < MOVE_LIMIT) {
+      setIdentity(current => ({ ...current, country: current.country.trim() ? current.country : from.country,
+        currency: current.currency.trim() ? current.currency : from.currency }));
+      setSelected(current => new Map(current).set(note.id, from.id));
+    }
+    setError('');
+  }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy || stale) return;
+    if (busy || stale || selectionStale) return;
     setBusy(true); setError('');
     try {
       const manualValues = reference ? [] : parseSlots(manual);
@@ -38,7 +58,8 @@ export function SeriesForm({ series, existing, suggested, owned, copies = 0 }: {
       const savedReference = reference ?? (manualValues.length ? { kind: 'manual' as const, values: manualValues } : undefined);
       const target = existing && token ? { id: existing.id, token } : undefined;
       if (existing && !target) throw new Error('Das Serienarchiv ist noch nicht eingerichtet.');
-      navigate(albumPath(await saveSeries(identity, parseSlots(slots), target, savedReference)), { replace: true });
+      const moves = [...selected].map(([noteId, fromId]) => ({ noteId, fromId }));
+      navigate(albumPath(await saveSeries(identity, parseSlots(slots), target, savedReference, moves)), { replace: true });
     } catch (err) { setError(errorText(err)); }
     finally { setBusy(false); }
   }
@@ -56,6 +77,17 @@ export function SeriesForm({ series, existing, suggested, owned, copies = 0 }: {
   return <div className="series-workbench">
     <BackLink id={existing?.id} />
     <form className="form-stack" onSubmit={submit}>
+      {(!existing) && <fieldset disabled={busy} className="panel form-panel series-edit-panel">
+        <legend>Neue Serie</legend>
+        <div className="fields-grid"><IdentityFields value={identity} change={setIdentity} series={series} prefix="series" /></div>
+      </fieldset>}
+      {!existing && notes && <fieldset disabled={busy} className="series-picker-host">
+        <SeriesNotePicker notes={notes} series={series} scope={identity} selected={selected} toggle={toggle}
+          clear={() => { setSelected(new Map()); setError(''); }} />
+      </fieldset>}
+      {selectionStale && <div className="inline-message series-conflict" role="alert"><span>Die Auswahl passt nicht mehr zu Land und Währung oder ein Schein wurde geändert.</span>
+        <button className="btn secondary compact" type="button" disabled={busy} onClick={() => setSelected(new Map())}>Auswahl zurücksetzen</button>
+      </div>}
       <fieldset disabled={busy} className="panel form-panel series-edit-panel">
         <legend>Mein Sammelziel</legend>
         <Field label="Nennwerte, die ich sammeln möchte" hint="Mit Semikolon trennen. Leer lassen, wenn du kein Ziel setzen willst.">
@@ -71,16 +103,16 @@ export function SeriesForm({ series, existing, suggested, owned, copies = 0 }: {
           </Field>}
         </SeriesReference>
       </fieldset>
-      <fieldset disabled={busy} className="panel form-panel series-edit-panel">
-        <legend>{existing ? 'Seriendaten' : 'Neue Serie'}</legend>
+      {existing && <fieldset disabled={busy} className="panel form-panel series-edit-panel">
+        <legend>Seriendaten</legend>
         <div className="fields-grid"><IdentityFields value={identity} change={setIdentity} series={series} prefix="series" /></div>
-      </fieldset>
+      </fieldset>}
       <ErrorMessage text={error} />
       {stale && <div className="inline-message series-conflict"><span>Die Serie wurde in der Zwischenzeit geändert.</span>
         <button type="button" className="btn secondary compact" onClick={startOver}>Gespeicherten Stand laden</button>
       </div>}
       <div className="form-actions series-actions">
-        <button type="submit" className="btn primary" disabled={busy || Boolean(stale)}>{busy ? 'Wird gespeichert …' : 'Serie speichern'}</button>
+        <button type="submit" className="btn primary" disabled={busy || Boolean(stale) || selectionStale}>{busy ? 'Wird gespeichert …' : selected.size ? 'Serie speichern & Scheine zuordnen' : 'Serie speichern'}</button>
         <Link to={albumPath(existing?.id)} className="btn secondary">Abbrechen</Link>
         {existing && copies === 0 && <button type="button" className="btn danger" onClick={() => void remove()} disabled={busy || Boolean(stale)}>Serie löschen</button>}
       </div>

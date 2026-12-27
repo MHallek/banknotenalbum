@@ -34,11 +34,12 @@ const backup: Help = { title: 'Backup', items: [
   ['Import', `Du kannst Banknotenalbum-Backups bis ${BACKUP_LIMIT_MIB} MiB einlesen. Eine Vorschau wird angezeigt. Erst nach ausdrücklicher Bestätigung ersetzt die Datei die gesamte Sammlung; es gibt keine Zusammenführung.`],
 ] };
 const note = (edit: boolean): Help => ({ title: edit ? 'Schein bearbeiten' : 'Schein hinzufügen', items: [
-  ['Pflichtfelder', 'Ausgabegebiet, Währung, Serie und Nennwert reichen zum Speichern. Den Nennwert ohne Währungssymbol oder Tausendertrennzeichen eingeben.'],
+  ['Pflichtfelder', 'Wähle beim Schein eine vorhandene Serie, erstelle eine neue oder speichere ohne Serie. Ohne Serie gibst du Land und Währung an. Den Nennwert ohne Währungssymbol oder Tausendertrennzeichen eingeben.'],
   ['Fotos', 'Nach der Aufnahme kannst du den Rahmen an den vier Ecken anpassen und das Bild drehen. Gespeichert wird erst, wenn du das Formular abschickst.'],
   ['Herkunft und Wert', 'Unter „Woher kommt der Schein?“ kannst du z. B. Fundort, Geschenk oder Tausch festhalten. Der EUR-Wert ist deine eigene Schätzung.'],
 ] });
 const series = (edit: boolean): Help => ({ title: edit ? 'Serie bearbeiten' : 'Neue Serie', items: [
+  ...(!edit ? [['Scheine zuordnen', 'Klappe die Auswahl auf, um vorhandene Scheine derselben Währung und desselben Ausgabegebiets zu übernehmen. „Nur ohne Serie“ zeigt nicht einsortierte Exemplare.'] as [string, string]] : []),
   ['Mein Sammelziel', 'Nur dieses Feld bestimmt Fortschritt und fehlende Plätze. Trenne Nennwerte mit Semikolon. Dezimalwerte wie 0,5 sind möglich.'],
   ['Nennwerte der Ausgabe', 'Die Katalogliste bzw. eine selbst hinterlegte Ausgabeliste wird getrennt vom Ziel archiviert. Fehlt eine sichere Quelle, steht die früheste gesicherte Zielliste separat da – sie ist kein historischer Beleg.'],
   ['Vorhandene Scheine', 'Änderst du die Soll-Nennwerte, werden bereits erfasste Scheine nicht gelöscht.'],

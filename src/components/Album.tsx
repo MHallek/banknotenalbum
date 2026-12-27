@@ -9,6 +9,7 @@ import { referenceForSeries } from '../lib/catalog';
 import { MotifMark } from './Motivwelten';
 import { CountryFlag } from './CountryFlag';
 import { CountryIndex } from './CountryIndex';
+import { isUnassigned } from '../lib/series-assignment';
 import { SeriesReference } from './SeriesReference';
 import { Vitrine } from './Vitrine';
 import { ErrorMessage, Icon, PhotoImage, Progress } from './ui';
@@ -132,16 +133,17 @@ export function Album({ countries, onboarded }: { countries: CountryGroup[]; onb
           {row.currencies.map(currency => <section className="currency-section" key={currency.key}>
             <h3>{currency.label}</h3>
             {currency.series.map(group => {
-              const reference = referenceForSeries(group.series);
+              const unassigned = isUnassigned(group.series);
+              const reference = unassigned ? undefined : referenceForSeries(group.series);
               return <section className="panel series-panel" key={group.series.id} id={`serie-${group.series.id}`}>
                 <div className="series-header">
-                  <div><h4>{group.series.name}</h4><Progress metrics={group.metrics} title={group.series.name} /></div>
+                  <div><h4>{group.series.name}</h4>{unassigned ? <p className="muted text-sm">Noch nicht einsortiert</p> : <Progress metrics={group.metrics} title={group.series.name} />}</div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <Link className="btn quiet compact" to={`/serie/${group.series.id}`}>Serie bearbeiten</Link>
+                    {!unassigned && <Link className="btn quiet compact" to={`/serie/${group.series.id}`}>Serie bearbeiten</Link>}
                     <Link className="btn secondary compact" to={`/neu?serie=${group.series.id}`}><Icon name="plus" size={17} /> Schein</Link>
                   </div>
                 </div>
-                <SeriesReference reference={reference} baseline={group.series.archive?.baseline} />
+                {!unassigned && <SeriesReference reference={reference} baseline={group.series.archive?.baseline} />}
                 {group.lots.length ? <div className="note-grid">{group.lots.flatMap(([value, copies]) => copies.length
                   ? copies.map(note => <NoteCard key={note.id} note={note} currency={group.series.currency}
                     open={() => setVitrine({ seriesId: group.series.id, startId: note.id })} />)

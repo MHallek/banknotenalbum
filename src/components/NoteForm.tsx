@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { deleteNote, errorText, saveNote } from '../lib/db';
@@ -6,7 +6,8 @@ import { openPhotoForCrop, suggestCrop } from '../lib/images';
 import { PhotoCrop } from './PhotoCrop';
 import type { CropDraft } from './PhotoCrop';
 import { usePhotos } from '../lib/usePhotos';
-import { decimal, NOTE_LIMIT, parseEur, TEXT_LIMIT } from '../lib/model';
+import { isUnassigned, NO_SERIES_NAME } from '../lib/series-assignment';
+import { de, decimal, NOTE_LIMIT, parseEur, TEXT_LIMIT } from '../lib/model';
 import type { Note, PhotoChanges, Series, SeriesIdentity, Side } from '../lib/model';
 import type { CatalogEntry } from '../lib/catalog';
 import { albumPath, BackLink, ErrorMessage, Field, Icon, IdentityFields, PhotoImage } from './ui';
@@ -72,6 +73,18 @@ export function NoteForm({ series, note, initialSeries, catalogEntry, preset = '
 }) {
   const picked = initialSeries ?? catalogEntry;
   const [identity, setIdentity] = useState<SeriesIdentity>(() => ({ country: picked?.country ?? '', currency: picked?.currency ?? '', name: picked?.name ?? '' }));
+  const [choice, setChoice] = useState(() => initialSeries ? (isUnassigned(initialSeries) ? ':unassigned' : initialSeries.id) : catalogEntry ? ':new' : '');
+  const options = useMemo(() => series.filter(row => !isUnassigned(row)).sort((a, b) => de.compare(a.country, b.country) ||
+    de.compare(a.currency, b.currency) || de.compare(a.name, b.name)), [series]);
+  const linked = options.find(row => row.id === choice);
+  function selectSeries(value: string) {
+    const next = options.find(row => row.id === value);
+    setChoice(value);
+    setIdentity(current => next ? { country: next.country, currency: next.currency, name: '' }
+      : { ...current, name: choice === ':new' ? current.name : '' });
+    setError('');
+  }
+  const [openedIn] = useState(() => note?.seriesId);
   const [fields, setFields] = useState(() => initialFields(note, preset));
   const [photos, setPhotos] = useState<PhotoChanges>({});
   const [pending, setPending] = useState(0);
@@ -90,7 +103,11 @@ export function NoteForm({ series, note, initialSeries, catalogEntry, preset = '
     try {
       const rawYear = fields.year.trim();
       if (rawYear && (!/^\d{1,4}$/.test(rawYear) || Number(rawYear) < 1)) throw new Error('Druckjahr: Bitte ein Jahr zwischen 1 und 9999 eingeben.');
-      const id = await saveNote(identity, {
+      const target = linked ? { mode: 'existing' as const, seriesId: linked.id }
+        : choice === ':new' ? { mode: 'new' as const }
+        : choice === ':unassigned' ? { mode: 'unassigned' as const } : undefined;
+      if (!target) throw new Error('Wähle eine vorhandene Serie, „Neue Serie erstellen“ oder „Ohne Serie speichern“.');
+      const id = await saveNote(linked ?? identity, {
         denomination: decimal(fields.denomination), year: rawYear ? Number(rawYear) : undefined, serial: optionalText('serial'),
         originNote: optionalText('originNote'),
         ...(note?.widthMm !== undefined ? { widthMm: note.widthMm } : {}),
@@ -98,7 +115,7 @@ export function NoteForm({ series, note, initialSeries, catalogEntry, preset = '
         frontMotif: optionalText('frontMotif'), frontNote: optionalText('frontNote'),
         backMotif: optionalText('backMotif'), backNote: optionalText('backNote'),
         eurCents: parseEur(fields.eurCents), condition: fields.condition === '' ? undefined : Number(fields.condition),
-      }, photos, note?.id);
+      }, photos, target, note && openedIn ? { id: note.id, seriesId: openedIn } : undefined);
       navigate(albumPath(id), { replace: true });
     } catch (err) { setError(errorText(err)); }
     finally { setBusy(false); }
@@ -117,7 +134,20 @@ export function NoteForm({ series, note, initialSeries, catalogEntry, preset = '
       <fieldset disabled={busy} className="panel form-panel">
         <legend>Grunddaten</legend>
         <div className="fields-grid">
-          <IdentityFields value={identity} change={setIdentity} series={series} prefix="note" />
+          <div className="note-series-choice"><Field label="Serie *">
+            <select required aria-label="Serie" value={choice} onChange={event => selectSeries(event.target.value)}>
+              <option value="" disabled>Bitte wählen …</option>
+              {options.length > 0 && <optgroup label="Meine Serien">{options.map(row =>
+                <option key={row.id} value={row.id}>{row.name} · {row.currency} · {row.country}</option>)}</optgroup>}
+              {choice && !choice.startsWith(':') && !linked && <option value={choice} disabled>Serie nicht mehr verfügbar</option>}
+              <option value=":new">+ Neue Serie erstellen</option>
+              <option value=":unassigned">Ohne Serie speichern</option>
+            </select>
+          </Field></div>
+          {linked && <p className="note-series-hint">{linked.country} · {linked.currency}</p>}
+          {(choice === ':new' || choice === ':unassigned') && <IdentityFields value={identity} change={setIdentity}
+            series={choice === ':new' ? options : series} prefix="note" includeName={choice === ':new'} nameLabel="Name der neuen Serie *" />}
+          {choice === ':unassigned' && <p className="note-series-hint">Der Schein bleibt unter „{NO_SERIES_NAME}“ sichtbar, bis du ihn einsortierst.</p>}
           <Field label="Nennwert *" hint="Ohne Währungssymbol oder Tausendertrennzeichen."><input {...input('denomination')} required inputMode="decimal" maxLength={24} placeholder="z. B. 20" /></Field>
         </div>
       </fieldset>

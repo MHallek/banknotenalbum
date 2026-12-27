@@ -2,6 +2,8 @@ import { checkedIdentity, labelKey, seriesKey, sides } from './model';
 import type { LiveSeries, Note, PhotoChanges, Photos, SeriesIdentity, SeriesReference, Side, Snapshot } from './model';
 import { PHOTO_MIME, STORED_PHOTO_LIMIT } from './images';
 import { supabase } from './supabase';
+import { NO_SERIES_ID_PREFIX, NO_SERIES_NAME, reservedSeriesName } from './series-assignment';
+import type { NoteSeriesTarget, SeriesMove } from './series-assignment';
 
 type NoteData = Omit<Note, 'id' | 'seriesId'>;
 type NoteRow = { id: string; series_id: string; data: NoteData };
@@ -79,16 +81,23 @@ async function canonicalIdentity(value: SeriesIdentity, omitId?: string) {
   const currency = rows.find(row => labelKey(row.country) === labelKey(identity.country) && labelKey(row.currency) === labelKey(identity.currency));
   return { ...identity, country: country?.country ?? identity.country, currency: currency?.currency ?? identity.currency };
 }
-export async function saveSeries(input: SeriesIdentity, expected: string[], existing?: { id: string; token: string }, reference?: SeriesReference) {
+export async function saveSeries(input: SeriesIdentity, expected: string[], existing?: { id: string; token: string },
+  reference?: SeriesReference, moves: readonly SeriesMove[] = []) {
   const identity = await canonicalIdentity(input, existing?.id);
+  if (reservedSeriesName(identity.name) && !existing) throw new Error('„Ohne Serie“ ist für noch nicht einsortierte Scheine reserviert. Wähle einen anderen Namen.');
   const target = existing?.id ?? crypto.randomUUID();
-  const result = await client().rpc('banknote_save_series_archive', { p_id: target, p_edit: Boolean(existing), p_key: seriesKey(identity),
-    p_country: identity.country, p_currency: identity.currency, p_name: identity.name, p_expected: expected,
-    p_token: existing?.token ?? null, p_reference: reference ?? null });
-  if (result.error && typeof result.error === 'object' && 'code' in result.error && result.error.code === 'PT409') changed();
+  const fields = { p_id: target, p_key: seriesKey(identity), p_country: identity.country, p_currency: identity.currency,
+    p_name: identity.name, p_expected: expected, p_reference: reference ?? null };
+  const result = moves.length
+    ? await client().rpc('banknote_create_series_with_notes', { ...fields, p_moves: Object.fromEntries(moves.map(move => [move.noteId, move.fromId])) })
+    : await client().rpc('banknote_save_series_archive', { ...fields, p_edit: Boolean(existing), p_token: existing?.token ?? null });
+  refreshOnConflict(result.error);
   unwrap(result);
   changed();
   return target;
+}
+function refreshOnConflict(error: unknown) {
+  if (error && typeof error === 'object' && 'code' in error && error.code === 'PT409') changed();
 }
 export async function deleteSeries(id: string) {
   unwrap(await client().rpc('banknote_delete_series', { p_id: id }));
@@ -108,16 +117,24 @@ function decodePhoto(encoded: string) {
   const bytes = Uint8Array.from(binary, value => value.charCodeAt(0));
   return new Blob([bytes], { type: PHOTO_MIME });
 }
-export async function saveNote(input: SeriesIdentity, fields: NoteData, changes: PhotoChanges, id?: string) {
-  const identity = await canonicalIdentity(input);
+export async function saveNote(input: SeriesIdentity, fields: NoteData, changes: PhotoChanges, target: NoteSeriesTarget,
+  note?: Pick<Note, 'id' | 'seriesId'>) {
+  const identity = target.mode === 'existing' ? checkedIdentity(input)
+    : await canonicalIdentity(target.mode === 'unassigned' ? { ...input, name: NO_SERIES_NAME } : input);
+  if (target.mode === 'new' && reservedSeriesName(identity.name)) throw new Error('Nutze für „Ohne Serie“ die passende Option im Serienfeld.');
   const photos: Partial<Record<Side, string | null>> = {};
   for (const side of sides) {
     const entry = changes[side];
     if (entry !== undefined) photos[side] = entry === null ? null : await encodePhoto(entry);
   }
-  const seriesId = unwrap(await client().rpc('banknote_save_note', { p_id: id ?? crypto.randomUUID(), p_edit: Boolean(id),
-    p_series_id: crypto.randomUUID(), p_key: seriesKey(identity), p_country: identity.country, p_currency: identity.currency,
-    p_name: identity.name, p_data: fields, p_photos: photos }));
+  const result = await client().rpc('banknote_save_note_assignment', {
+    p_id: note?.id ?? crypto.randomUUID(), p_from: note?.seriesId ?? null, p_mode: target.mode,
+    p_series_id: target.mode === 'existing' ? target.seriesId : `${target.mode === 'unassigned' ? NO_SERIES_ID_PREFIX : ''}${crypto.randomUUID()}`,
+    p_key: seriesKey(identity), p_country: identity.country, p_currency: identity.currency,
+    p_name: identity.name, p_data: fields, p_photos: photos,
+  });
+  refreshOnConflict(result.error);
+  const seriesId = unwrap(result);
   if (typeof seriesId !== 'string') throw new Error('Der Server hat keine Serien-ID zurückgegeben.');
   changed();
   return seriesId;
@@ -198,6 +215,8 @@ export async function replaceSnapshot(snapshot: Snapshot) {
 }
 export function errorText(error: unknown) {
   const message = error && typeof error === 'object' && 'message' in error && typeof error.message === 'string' ? error.message : '';
+  if (/Could not find the function.*banknote_(save_note_assignment|create_series_with_notes)/i.test(message))
+    return 'Die Serienzuordnung ist in Supabase noch nicht eingerichtet. Führe einmal serienzuordnung.sql im SQL Editor aus.';
   if (/banknote_series\.(archive|edit_token)|banknote_save_series_archive/.test(message)) return 'Das Serienarchiv fehlt in Supabase. Führe zuerst die Datei serienarchiv.sql im SQL Editor aus.';
   if (/failed to fetch|load failed|networkerror|network error/i.test(message)) return 'Supabase ist gerade nicht erreichbar. Prüfe die Verbindung und versuche es erneut.';
   return message || 'Die Aktion war nicht möglich.';

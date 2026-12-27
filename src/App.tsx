@@ -2,6 +2,7 @@ import { Component, useEffect, useMemo, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import type { ReactNode } from 'react';
 import { Link, NavLink, Route, Routes, useLocation, useParams, useSearchParams } from 'react-router-dom';
+import { AddEntry } from './components/AddEntry';
 import { Album } from './components/Album';
 import { Atlas, GlobeMark } from './components/Atlas';
 import { AuthGate } from './components/AuthGate';
@@ -20,6 +21,7 @@ import type { AlbumData } from './lib/db';
 import { supabase } from './lib/supabase';
 import { PhotoRevision } from './lib/usePhotos';
 import { groupCollection } from './lib/model';
+import { collectionSeries, isUnassigned } from './lib/series-assignment';
 import { catalogById, catalogCollectionIndex, matchingCatalogSeries } from './lib/catalog';
 import type { LiveSeries, Note, Series } from './lib/model';
 
@@ -46,7 +48,7 @@ function EditSeries({ series, notes }: { series: LiveSeries[]; notes: Note[] }) 
   const { id } = useParams();
   const [params] = useSearchParams();
   const row = series.find(item => item.id === id);
-  if (!row) return <MissingPage title="Serie nicht gefunden" />;
+  if (!row || isUnassigned(row)) return <MissingPage title="Serie nicht gefunden" />;
   const entry = catalogById(params.get('katalog'));
   const suggestion = entry && !row.expected.length && matchingCatalogSeries(entry, catalogCollectionIndex(series))?.id === row.id ? entry : undefined;
   const inSeries = notes.filter(note => note.seriesId === row.id);
@@ -65,7 +67,7 @@ function PrivateAlbum({ session }: { session: Session }) {
   const [leaving, setLeaving] = useState(false);
   const [busy, setBusy] = useState(true);
   const [reload, setReload] = useState(0);
-  const groups = useMemo(() => data ? groupCollection(data.series, data.notes) : [], [data]);
+  const groups = useMemo(() => data ? groupCollection(collectionSeries(data.series, data.notes), data.notes) : [], [data]);
   const { pathname } = useLocation();
   const help = helpFor(pathname);
   const more = useRef<HTMLDetailsElement>(null);
@@ -134,7 +136,7 @@ function PrivateAlbum({ session }: { session: Session }) {
       </nav>
       <div className="topbar-tools">
         {data && help && <PageHelp key={pathname} info={help} />}
-        {data && <Link className="btn primary site-add" to="/neu" aria-label="Schein hinzufügen"><Icon name="plus" size={18}/> <span><span className="site-add-extra">Schein </span>hinzufügen</span></Link>}
+        {data && <Link className="btn primary site-add" to="/hinzufuegen"><Icon name="plus" size={18}/> <span>Hinzufügen</span></Link>}
       </div>
     </div></header>
     <main className={`shell-width app-main${pathname === '/karte' ? ' app-main-atlas' : pathname === '/motive' ? ' mw-container' : ''}`} id="inhalt" ref={main} tabIndex={-1}>
@@ -148,9 +150,10 @@ function PrivateAlbum({ session }: { session: Session }) {
         <Route path="/" element={<Album countries={groups} onboarded={data.onboarded} />} />
         <Route path="/karte" element={<Atlas countries={groups} />} />
         <Route path="/katalog" element={<Catalog series={data.series} notes={data.notes} />} />
+        <Route path="/hinzufuegen" element={<AddEntry />} />
         <Route path="/neu" element={<NewNote series={data.series} />} />
         <Route path="/schein/:id" element={<EditNote series={data.series} notes={data.notes} />} />
-        <Route path="/serie/neu" element={<SeriesForm series={data.series} />} />
+        <Route path="/serie/neu" element={<SeriesForm series={data.series} notes={data.notes} />} />
         <Route path="/serie/:id" element={<EditSeries series={data.series} notes={data.notes} />} />
         <Route path="/motive" element={<Motivwelten series={data.series} notes={data.notes} />} />
         <Route path="/feedback" element={<Feedback />} />
