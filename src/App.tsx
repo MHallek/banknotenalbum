@@ -10,6 +10,7 @@ import { Backup } from './components/Backup';
 import { Catalog } from './components/Catalog';
 import { NoteForm } from './components/NoteForm';
 import { SeriesForm } from './components/SeriesForm';
+import { Motivwelten } from './components/Motivwelten';
 import { MarketCheck } from './components/MarketCheck';
 import { Statistics } from './components/Statistics';
 import { BackLink, ErrorMessage, Icon, PageTitle } from './components/ui';
@@ -135,13 +136,13 @@ function PrivateAlbum({ session }: { session: Session }) {
         {data && <Link className="btn primary site-add" to="/neu" aria-label="Schein hinzufügen"><Icon name="plus" size={18}/> <span><span className="site-add-extra">Schein </span>hinzufügen</span></Link>}
       </div>
     </div></header>
-    <main className={`shell-width app-main${pathname === '/karte' ? ' app-main-atlas' : ''}`} id="inhalt" ref={main} tabIndex={-1}>
+    <main className={`shell-width app-main${pathname === '/karte' ? ' app-main-atlas' : pathname === '/motive' ? ' mw-container' : ''}`} id="inhalt" ref={main} tabIndex={-1}>
       <ErrorMessage text={logoutError} />
       {failure && <div className="panel content-panel connection-error"><ErrorMessage text={failure} />
         <button className="btn secondary" type="button" onClick={() => setReload(value => value + 1)}>Erneut versuchen</button>
       </div>}
       {!data && busy && <p role="status" className="panel content-panel">Dein Album wird geladen …</p>}
-      {data && help && <h1 className="sr-only">{help.title}</h1>}
+      {data && help && pathname !== '/motive' && <h1 className="sr-only">{help.title}</h1>}
       {data && <PhotoRevision.Provider value={data.revision}><Routes>
         <Route path="/" element={<Album countries={groups} onboarded={data.onboarded} />} />
         <Route path="/karte" element={<Atlas countries={groups} />} />
@@ -150,6 +151,7 @@ function PrivateAlbum({ session }: { session: Session }) {
         <Route path="/schein/:id" element={<EditNote series={data.series} notes={data.notes} />} />
         <Route path="/serie/neu" element={<SeriesForm series={data.series} />} />
         <Route path="/serie/:id" element={<EditSeries series={data.series} notes={data.notes} />} />
+        <Route path="/motive" element={<Motivwelten series={data.series} notes={data.notes} />} />
         <Route path="/flohmarkt" element={<MarketCheck series={data.series} notes={data.notes} />} />
         <Route path="/statistik" element={<Statistics countries={groups} loadedAt={data.loadedAt} />} />
         <Route path="/zeitmaschine" element={<TimeMachine series={data.series} notes={data.notes} />} />

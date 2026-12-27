@@ -9,8 +9,8 @@ import './Vitrine.css';
 
 const sides = { front: 'Vorderseite', back: 'Rückseite' } as const;
 
-function LightTable({ note, tableId }: { note: Note; tableId: string }) {
-  const [selectedSide, setSelectedSide] = useState<Side>();
+function LightTable({ note, tableId, initialSide }: { note: Note; tableId: string; initialSide?: Side }) {
+  const [selectedSide, setSelectedSide] = useState<Side | undefined>(initialSide);
   const [magnified, setMagnified] = useState(false);
   const viewer = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: number; x: number; y: number; left: number; top: number } | null>(null);
@@ -83,7 +83,7 @@ function LightTable({ note, tableId }: { note: Note; tableId: string }) {
   </>;
 }
 
-export function Vitrine({ notes, startId, series, close }: { notes: readonly Note[]; startId: string; series: Series; close: () => void }) {
+export function Vitrine({ notes, startId, startSide, series, close }: { notes: readonly Note[]; startId: string; startSide?: Side; series: Series; close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const headingId = useId();
   const tableId = useId();
@@ -135,7 +135,7 @@ export function Vitrine({ notes, startId, series, close }: { notes: readonly Not
         </svg>
       </button>
     </header>
-    <LightTable key={note.id} note={note} tableId={tableId} />
+    <LightTable key={note.id} note={note} tableId={tableId} initialSide={note.id === startId ? startSide : undefined} />
     <footer className="vitrine-footer">
       <div className="vitrine-pagination" role="group" aria-label="In der Serie blättern">
         <button type="button" aria-label="Vorheriger Schein" aria-disabled={index === 0} onClick={() => step(-1)}>

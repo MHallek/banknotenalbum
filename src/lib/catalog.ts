@@ -1,7 +1,7 @@
-import { banknoteProfile } from './catalogProfiles';
-import rows from '../data/banknote-catalog.json';
-import { de, decimal, seriesKey } from './model';
-import type { Series, SeriesArchive, SeriesIdentity, SeriesReference } from './model';
+import { banknoteProfile } from './catalogProfiles.ts';
+import rows from '../data/banknote-catalog.json' with { type: 'json' };
+import { de, decimal, seriesKey } from './model.ts';
+import type { Series, SeriesArchive, SeriesIdentity, SeriesReference } from './model.ts';
 
 export const catalogKinds = {
   regular: 'Reguläre Ausgabe', historical: 'Frühere Ausgabe', special: 'Sonderausgabe',

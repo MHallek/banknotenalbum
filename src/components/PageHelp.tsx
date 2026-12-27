@@ -51,6 +51,11 @@ export function helpFor(pathname: string): Help | undefined {
       ['Deine Suchliste', 'Ohne Suchbegriff siehst du deine offenen Sammelziele. Begonnene Serien mit wenigen offenen Nennwerten stehen zuerst.'],
       ['Schein prüfen', 'Such nach dem Nennwert, der Währung oder der Serie, zum Beispiel 20 Euro oder 10 DM. Die Treffer beziehen sich auf deine angelegten Serien. Vergleiche die genaue Ausgabe, wenn mehrere passen.'],
     ] };
+    case '/motive': return { title: 'Motivwelten', items: [
+      ['Themen', 'Ein Schein kann zu mehreren Themen passen. Pro Thema zählt jedes deiner Exemplare einmal. Bei zwei passenden Seiten wird eine davon gezeigt.'],
+      ['Woher die Motive kommen', 'Der eigene Motiveintrag hat Vorrang. Ist er leer, nutzt die Galerie einen belegten Katalog-Steckbrief zur eindeutig zugeordneten Ausgabe und der jeweiligen Seite. Die Themen beruhen auf Stichwörtern im Text, nicht auf Bilderkennung.'],
+      ['Fotos', 'Die Galerie zeigt deine eigenen Fotos. Fehlt das Foto der passenden Seite, wird es nicht durch ein Bild der anderen Seite ersetzt.'],
+    ] };
     case '/': return album;
     case '/karte': return atlas;
     case '/katalog': return catalog;
