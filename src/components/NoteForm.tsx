@@ -5,7 +5,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db, deleteNote, errorText, saveNote } from '../lib/db';
 import { compressPhoto } from '../lib/images';
 import { decimal, NOTE_LIMIT, parseEur, TEXT_LIMIT } from '../lib/model';
-import type { Note, PhotoChanges, Series, SeriesIdentity, Side } from '../lib/model';
+import type { Note, PhotoChanges, Photos, Series, SeriesIdentity, Side } from '../lib/model';
 import { albumPath, BackLink, ErrorMessage, Field, Icon, IdentityFields, PageTitle, PhotoImage } from './ui';
 
 type TextKey = 'denomination' | 'year' | 'serial' | 'widthMm' | 'heightMm' | 'frontMotif' | 'frontNote' | 'backMotif' | 'backNote' | 'eurCents' | 'condition';
@@ -57,7 +57,11 @@ export function NoteForm({ series, note, initialSeries, preset = '' }: { series:
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const navigate = useNavigate();
-  const storedPhotos = useLiveQuery(() => note ? db.photos.get(note.id) : Promise.resolve(undefined), [note?.id]);
+  const noteId = note?.id;
+  const storedPhotos = useLiveQuery<Photos | undefined>(
+    async () => (noteId === undefined ? undefined : await db.photos.get(noteId)),
+    [noteId],
+  );
   function update(key: TextKey, value: string) { setFields(current => ({ ...current, [key]: value })); }
   function input(key: TextKey) { return { value: fields[key], onChange: (event: ChangeEvent<HTMLInputElement>) => update(key, event.target.value) }; }
   function optionalText(key: TextKey) { return fields[key].trim() || undefined; }
