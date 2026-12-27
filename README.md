@@ -48,11 +48,11 @@ Wenn nach dem ersten Deploy noch die alte Oberfläche erscheint: dieselbe Adress
 1. Melde dich in der neuen App an. Kontrolliere, dass das Zielalbum leer ist oder sichere es, bevor du es ersetzen willst.
 2. Wähle **Backup → JSON-Datei wählen**. Prüfe Serien-, Schein- und Fotozahl. Erst **Sammlung ersetzen** überträgt und ersetzt die Daten. Das Backup-Format Version 1 bleibt kompatibel, bis 128 MiB; bei großen Alben muss auch genug freier Supabase-Speicher für die Zwischenablage des Imports da sein.
 3. Erstelle einen Schein mit beiden Fotoseiten. Öffne die App in einem anderen Browser oder am Handy, melde dich mit demselben Konto an und prüfe den Eintrag. Andere Geräte sehen Änderungen beim Öffnen oder über **Album aktualisieren**, nicht per Live-Synchronisierung. Ein abgemeldeter Besucher sieht nur die Anmeldemaske. Ein nicht freigegebenes Auth-Konto erhält keinen Zugriff.
-4. **Zeitmaschine:** Trage zwei Scheine mit unterschiedlichen Druckjahren und mindestens einem gemeinsamen fotografierten Seitentyp ein. Filtere nach Jahrzehnten, wähle beide im Zeitstrahl und öffne **Zum Vergleich**. Der A/B-Regler überblendet die Fotos; ein fehlendes Bild oder Druckjahr wird ausdrücklich angezeigt.
+4. **Zeitmaschine:** Trage zwei Scheine mit unterschiedlichen Druckjahren und mindestens einem gemeinsamen fotografierten Seitentyp ein. Filtere nach Jahrzehnten, wähle beide im Zeitstrahl und öffne **Zum Vergleich**. Beide Fotos stehen nebeneinander; ein fehlendes Bild oder Druckjahr wird ausdrücklich angezeigt.
 
 Die Bilder werden vor dem Upload auf bis zu 1.000 px und WebP komprimiert, dann als Binärdaten in Supabase Postgres gespeichert. Dadurch werden Schein und Fotos gemeinsam geschrieben und es sind kein Bucket und keine öffentlichen Fotolinks nötig. Für Sammlungen mit vielen Bildern: Der Free-Tarif hat derzeit 500 MB Datenbankgröße je Projekt und 5 GB Egress. Supabase kann ein ungenutztes Free-Projekt pausieren; der Free-Tarif enthält keine automatischen Backups. Nutze bei Bedarf den JSON-Export und beobachte die Auslastung unter **Usage**.
 
-## Serienarchiv und Flohmarkt-Check
+## Serienarchiv
 
 Bei einer Erstinstallation nach `supabase/schema.sql` auch `supabase/serienarchiv.sql`
 im SQL Editor ausführen. Bei einer bestehenden Supabase-Installation genügt
@@ -64,7 +64,11 @@ und Schreibroutinen an und ersetzt keine bestehenden Sammelziele, Scheine oder F
   archiviert. Bei eigenen Ausgaben kann eine getrennte Referenz hinterlegt werden.
 - Fehlt eine Katalogzuordnung, sichert das Archiv beim nächsten Schreibvorgang die
   älteste noch verfügbare nichtleere Zielliste. Das ist kein historischer Nachweis.
-- Der **Flohmarkt-Check** zeigt offene Sammelziele und durchsucht bereits angelegte
-  Serien. Er unterscheidet weder Druckvarianten eines Nennwerts noch bestätigt er Echtheit.
 - JSON-Backups im neuen Format (Version 2) enthalten auch Serienarchive. Das Update
   importiert weiter Backups der Version 1. Alte App-Versionen lesen keine V2-Dateien.
+## Feedback
+
+Führe `supabase/banknoten-feedback.sql` im SQL Editor deines Supabase-Projekts aus.
+Danach können freigeschaltete Nutzer unter **Mehr → Feedback** Nachrichten speichern.
+Lies und verwalte die Eingänge im **Table Editor → banknote_feedback**. Es werden keine
+E-Mails versandt. Feedback ist von der Sammlung getrennt und nicht Teil des Album-Backups.

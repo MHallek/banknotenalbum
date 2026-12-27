@@ -3,7 +3,7 @@
   display: flex; gap: .85rem 1rem; align-items: center; justify-content: space-between;
   flex-wrap: wrap; margin: 0 0 1.15rem; padding: 0 0 .95rem; border-bottom: 1px solid var(--line);
 }
-.collection-heading h2, .market-heading h2 { margin: 0; font-size: clamp(1.3rem, 2vw, 1.65rem); line-height: 1.22; letter-spacing: -.025em; }
+.collection-heading h2 { margin: 0; font-size: clamp(1.3rem, 2vw, 1.65rem); line-height: 1.22; letter-spacing: -.025em; }
 .collection-heading p { color: var(--muted); font-size: .86rem; margin: .24rem 0 0; }
 .collection-actions { display: flex; flex-wrap: wrap; gap: .4rem .65rem; align-items: center; }
 .collection-actions .btn { min-height: 2.5rem; }
@@ -26,33 +26,33 @@
 .goal-preview strong { color: var(--ink); }
 .series-conflict { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; }
 .series-actions .danger { margin-inline-start: auto; }
-.market-check { max-width: 49rem; margin: 0 auto; }
-.market-heading { display: grid; align-items: start; justify-items: start; gap: .45rem; margin: 0 0 1rem; }
-.market-heading .back-link { margin: 0; }
-.market-search input { font-size: 1rem; }
+
+
+
+
 .series-edit-panel textarea { min-height: 4.8rem; padding-block: .65rem; }
-.market-list-heading { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; margin: 1.25rem 0 .6rem; }
-.market-list-heading h3 { margin: 0; font-size: .98rem; font-weight: 650; }
-.market-list-heading [role=status] { color: var(--muted); font-size: .83rem; white-space: nowrap; }
-.market-list { list-style: none; padding: 0; margin: 0; }
-.market-list > li + li { border-top: 1px solid var(--line); }
-.market-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,auto) auto; align-items: center; gap: .38rem .85rem; min-height: 4.02rem; padding: .72rem .9rem; color: inherit; text-decoration: none; border-radius: .65rem; }
-.market-row:hover { background: var(--raised); }
-.market-id, .market-result { display: grid; gap: .23rem; min-width: 0; overflow-wrap: anywhere; }
-.market-id > strong { font-size: 1rem; line-height: 1.24; font-variant-numeric: tabular-nums; }
-.market-id > strong small { font: inherit; font-size: .84rem; }
-.market-id > span, .market-result small { color: var(--muted); font-size: .76rem; line-height: 1.3; }
-.market-result { text-align: right; font-size: .8rem; max-width: 12rem; color: var(--muted); }
-.market-result .market-is-missing, .market-result .market-is-owned { color: var(--ink); font-weight: 600; }
-.market-arrow { color: var(--muted); font-size: 1.1rem; line-height: 1; }
-.market-more { margin-top: .75rem; }
-.market-empty { padding: 1rem; color: var(--muted); }
-.market-empty p { margin: 0 0 .3rem; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 .bank-profile-main .profile-collection-status { color: var(--muted); font-size: .84rem; margin: -.22rem 0 .75rem; }
 @media (max-width: 520px) {
   .collection-toolbar { margin-bottom: .95rem; }
   .album-filters { margin-bottom: .4rem; }
   .collection-actions { width: 100%; }
-  .market-row { padding: .72rem .65rem; gap: .45rem .65rem; grid-template-columns: minmax(0,1fr) minmax(0,7.3rem) auto; }
+
   .series-actions .danger { margin-inline-start: 0; }
 }

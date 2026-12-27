@@ -9,14 +9,14 @@ import {
 } from '../lib/catalog';
 import type { CatalogEntry } from '../lib/catalog';
 import { albumPath, ErrorMessage, Field, Icon } from './ui';
-import { banknoteProfile, countSeriesProfiles } from '../lib/catalogProfiles';
-import { marketStatus } from '../lib/market';
+import { banknoteProfile } from '../lib/catalogProfiles';
+import { CountryFlag } from './CountryFlag';
 import './Catalog.css';
 
 const PAGE_SIZE = 15;
 const integer = new Intl.NumberFormat('de-DE');
 const kindEntries = Object.entries(catalogKinds);
-type Filter = 'q' | 'region' | 'land' | 'art' | 'wert' | 'steckbrief';
+type Filter = 'q' | 'region' | 'land' | 'art' | 'wert';
 
 function ProfileDialog({ entry, value, existing, copies, close }: { entry: CatalogEntry; value: string; existing?: Series; copies: number; close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -40,13 +40,13 @@ function ProfileDialog({ entry, value, existing, copies, close }: { entry: Catal
     onClick={event => { if (event.target === event.currentTarget) closeDialog(); }}>
     <div className="bank-profile-content">
       <header className="bank-profile-header">
-        <div><p className="eyebrow">{entry.country}</p><h2 id={titleId}>{name}</h2></div>
+        <div><p className="eyebrow country-inline"><CountryFlag country={entry.country} />{entry.country}</p><h2 id={titleId}>{name}</h2></div>
         <button ref={dismiss} type="button" className="btn secondary compact" onClick={closeDialog}>Schließen</button>
       </header>
       <div className="bank-profile-main" role="region" aria-label="Angaben und Quellen" tabIndex={0}>
         <p className="bank-profile-series">{entry.name}</p>
         {existing && <p className="profile-collection-status">
-          {marketStatus(existing.expected.includes(value), copies, existing.expected.length > 0)}
+          {copies > 0 ? `${copies} im Album` : existing.expected.includes(value) ? 'Fehlt im Sammelziel' : existing.expected.length ? 'Nicht im Sammelziel' : 'Kein Sammelziel'}
           {copies > 0 && !existing.expected.includes(value) && existing.expected.length > 0 && ' · außerhalb des Sammelziels'}
         </p>}
         {data ? <>
@@ -88,7 +88,7 @@ function CatalogCard({ entry, existing, copies }: { entry: CatalogEntry; existin
     finally { setSaving(false); }
   }
   return <article className="panel catalog-card">
-    <div className="catalog-card-meta"><span>{entry.country}</span>{entry.code && <span className="catalog-code">{entry.code}</span>}</div>
+    <div className="catalog-card-meta"><span className="country-inline"><CountryFlag country={entry.country} />{entry.country}</span>{entry.code && <span className="catalog-code">{entry.code}</span>}</div>
     <h2>{entry.name}</h2>
     <p className="catalog-card-sub">{entry.currency} · {catalogKinds[entry.kind]}</p>
     <ul className="catalog-values" aria-label={`Nennwerte: ${entry.name}`}>
@@ -125,15 +125,9 @@ export function Catalog({ series, notes }: { series: Series[]; notes: Note[] }) 
   const country = params.get('land') ?? '';
   const kind = params.get('art') ?? '';
   const value = params.get('wert') ?? '';
-  const onlyProfiles = params.get('steckbrief') === '1';
   const heading = useRef<HTMLHeadingElement>(null);
   const countries = useMemo(() => [...new Set(catalog.filter(row => !region || row.region === region).map(row => row.country))].sort(de.compare), [region]);
-  const visible = useMemo(() => {
-    const matching = searchCatalog({ query, country, region, kind, value });
-    if (!onlyProfiles) return matching;
-    const amount = catalogValue(value);
-    return matching.filter(row => amount ? Boolean(banknoteProfile(row.id, amount)) : countSeriesProfiles(row.id, row.expected) > 0);
-  }, [query, country, region, kind, value, onlyProfiles]);
+  const visible = useMemo(() => searchCatalog({ query, country, region, kind, value }), [query, country, region, kind, value]);
   const index = useMemo(() => catalogCollectionIndex(series), [series]);
   const own = useMemo(() => {
     const out = new Map<string, Map<string, number>>();
@@ -149,6 +143,7 @@ export function Catalog({ series, notes }: { series: Series[]; notes: Note[] }) 
   const validAmount = !value.trim() || Boolean(catalogValue(value));
   function filter(key: Filter, nextValue: string) {
     const next = new URLSearchParams(params);
+    next.delete('steckbrief');
     if (nextValue) next.set(key, nextValue); else next.delete(key);
     if (key === 'region') next.delete('land');
     next.delete('seite');
@@ -156,6 +151,7 @@ export function Catalog({ series, notes }: { series: Series[]; notes: Note[] }) 
   }
   function paginate(nextPage: number) {
     const next = new URLSearchParams(params);
+    next.delete('steckbrief');
     if (nextPage > 1) next.set('seite', String(nextPage)); else next.delete('seite');
     setParams(next, { replace: true });
     heading.current?.focus();
@@ -178,12 +174,9 @@ export function Catalog({ series, notes }: { series: Series[]; notes: Note[] }) 
           <option value="">Alle Arten</option>{kindEntries.map(([key, label]) => <option value={key} key={key}>{label}</option>)}
         </select></Field>
       </div>
-      <div className="catalog-filter-actions">
-        <Link className="btn secondary compact" to="/katalog?land=Euroraum">Euro</Link>
-        <label className="catalog-profile-toggle"><input type="checkbox" checked={onlyProfiles}
-          onChange={event => filter('steckbrief', event.target.checked ? '1' : '')} /> Nur Ausgaben mit Steckbrief</label>
-        {Boolean(query || region || country || kind || value || onlyProfiles) && <button className="btn quiet compact" type="button" onClick={() => setParams({}, { replace: true })}>Filter zurücksetzen</button>}
-      </div>
+      {Boolean(query || region || country || kind || value) && <div className="catalog-filter-actions">
+        <button className="btn quiet compact" type="button" onClick={() => setParams({}, { replace: true })}>Filter zurücksetzen</button>
+      </div>}
     </section>
     <section aria-labelledby="catalog-results">
       <h2 id="catalog-results" className="catalog-results-heading" tabIndex={-1} ref={heading} aria-live="polite">{integer.format(visible.length)} {visible.length === 1 ? 'Eintrag' : 'Einträge'}</h2>

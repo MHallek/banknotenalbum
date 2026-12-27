@@ -7,11 +7,11 @@ const number = new Intl.NumberFormat('de-DE');
 const album: Help = { title: 'Album', items: [
   ['Sammlung', 'Deine Scheine sind nach Ausgabegebiet, Währung und Serie sortiert. Tippe auf einen vorhandenen Schein, um Vorder- und Rückseite in der Vitrine zu sehen.'],
   ['Sammelziele', 'Graue Plätze stehen für fehlende Nennwerte. Tippe auf einen Platz, um den Schein mit vorausgefüllten Feldern einzutragen. Mit „Nur vorhandene Scheine“ blendest du die Plätze aus.'],
-  ['Flohmarkt-Check', 'Die Suchliste zeigt deine offenen Ziele. Gib Nennwert, Währung oder Serie ein, um Besitz und Sammelziel einer Ausgabe direkt zu prüfen.'],
   ['Ausgabe nachschlagen', 'Der Weltkatalog hilft beim Zuordnen. Seine Einträge zählen erst dann als Besitz, wenn du einen Schein speicherst.'],
 ] };
 const atlas: Help = { title: 'Karte', items: [
   ['Was die Karte zeigt', 'Nur gespeicherte Scheine zählen. Je heller ein Gebiet eingefärbt ist, desto mehr Exemplare hast du dort. Maßgeblich ist das Ausgabegebiet, nicht der Kaufort oder die Herkunftsnotiz.'],
+  ['Länder-Vorschau', 'Fahre am Laptop über ein Land, um ein Banknotenbeispiel und deinen Bestand zu sehen. Am Handy und mit der Tastatur wählst du das Gebiet aus.'],
   ['Gebiet öffnen', 'Tippe auf die Karte oder wähle ein Gebiet in der Liste. Unter der Karte findest du die Fotos und Serien der Auswahl. Über + und − zoomst du; im Zoom kannst du die Karte verschieben.'],
   ['Historische und gemeinsame Ausgaben', 'Für Gebiete wie DDR oder Euroraum zeigt die Liste deine Scheine, ohne sie einem heutigen Land zuzuordnen. Die Karte verwendet vereinfachte moderne Grenzen.'],
 ] };
@@ -47,10 +47,6 @@ const series = (edit: boolean): Help => ({ title: edit ? 'Serie bearbeiten' : 'N
 export function helpFor(pathname: string): Help | undefined {
   const route = pathname.replace(/\/+$/u, '').toLowerCase() || '/';
   switch (route) {
-    case '/flohmarkt': return { title: 'Flohmarkt-Check', items: [
-      ['Deine Suchliste', 'Ohne Suchbegriff siehst du deine offenen Sammelziele. Begonnene Serien mit wenigen offenen Nennwerten stehen zuerst.'],
-      ['Schein prüfen', 'Such nach dem Nennwert, der Währung oder der Serie, zum Beispiel 20 Euro oder 10 DM. Die Treffer beziehen sich auf deine angelegten Serien. Vergleiche die genaue Ausgabe, wenn mehrere passen.'],
-    ] };
     case '/motive': return { title: 'Motivwelten', items: [
       ['Themen', 'Ein Schein kann zu mehreren Themen passen. Pro Thema zählt jedes deiner Exemplare einmal. Bei zwei passenden Seiten wird eine davon gezeigt.'],
       ['Woher die Motive kommen', 'Der eigene Motiveintrag hat Vorrang. Ist er leer, nutzt die Galerie einen belegten Katalog-Steckbrief zur eindeutig zugeordneten Ausgabe und der jeweiligen Seite. Die Themen beruhen auf Stichwörtern im Text, nicht auf Bilderkennung.'],
@@ -62,6 +58,7 @@ export function helpFor(pathname: string): Help | undefined {
     case '/zeitmaschine': return time;
     case '/statistik': return statistics;
     case '/backup': return backup;
+    case '/feedback': return { title: 'Feedback', items: [['Was gespeichert wird', 'Gespeichert werden die gewählte Kategorie, dein Nachrichtentext und die Zeit. Die App fügt keine Sammlungsdaten oder Fotos hinzu.']] };
     case '/neu': return note(false);
     case '/serie/neu': return series(false);
     default:

@@ -1,5 +1,6 @@
 import { countryLetter } from '../lib/model';
 import type { CountryGroup } from '../lib/model';
+import { CountryFlag } from './CountryFlag';
 import { Icon } from './ui';
 
 export function CountryIndex({ countries, letter, country, selectLetter, selectCountry }: {
@@ -19,7 +20,7 @@ export function CountryIndex({ countries, letter, country, selectLetter, selectC
     </div>
     {shown.length > 0 && <ul className="country-list">
       {shown.map(row => <li key={row.key}><button className="country-button" type="button" onClick={() => selectCountry(row.key)}
-        aria-pressed={row.key === country}>{row.label} <Icon name="arrow" size={15} /></button></li>)}
+        aria-pressed={row.key === country}><span className="country-index-name"><CountryFlag country={row.label} />{row.label}</span><Icon name="arrow" size={15} /></button></li>)}
     </ul>}
   </aside>;
 }

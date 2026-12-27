@@ -11,7 +11,7 @@ import { Catalog } from './components/Catalog';
 import { NoteForm } from './components/NoteForm';
 import { SeriesForm } from './components/SeriesForm';
 import { Motivwelten } from './components/Motivwelten';
-import { MarketCheck } from './components/MarketCheck';
+import { Feedback } from './components/Feedback';
 import { Statistics } from './components/Statistics';
 import { BackLink, ErrorMessage, Icon, PageTitle } from './components/ui';
 import { PageHelp, helpFor } from './components/PageHelp';
@@ -70,7 +70,7 @@ function PrivateAlbum({ session }: { session: Session }) {
   const help = helpFor(pathname);
   const more = useRef<HTMLDetailsElement>(null);
   const main = useRef<HTMLElement>(null);
-  const moreActive = ['/zeitmaschine', '/statistik', '/backup'].includes(pathname);
+  const moreActive = ['/zeitmaschine', '/statistik', '/backup', '/feedback'].includes(pathname);
   useEffect(() => {
     window.scrollTo(0, 0);
     if (more.current) more.current.open = false;
@@ -127,6 +127,7 @@ function PrivateAlbum({ session }: { session: Session }) {
             <NavLink to="/zeitmaschine" onClick={() => { if (more.current) more.current.open = false; }}>Zeitmaschine</NavLink>
             <NavLink to="/statistik" onClick={() => { if (more.current) more.current.open = false; }}>Statistik</NavLink>
             <NavLink to="/backup" onClick={() => { if (more.current) more.current.open = false; }}>Backup &amp; Wiederherstellung</NavLink>
+            <NavLink to="/feedback" onClick={() => { if (more.current) more.current.open = false; }}>Feedback</NavLink>
             <div className="site-menu-account"><span title={session.user.email}>{session.user.email}</span><button type="button" disabled={leaving} onClick={() => void logout()}>{leaving ? 'Wird abgemeldet …' : 'Abmelden'}</button></div>
           </div>
         </details>
@@ -152,7 +153,7 @@ function PrivateAlbum({ session }: { session: Session }) {
         <Route path="/serie/neu" element={<SeriesForm series={data.series} />} />
         <Route path="/serie/:id" element={<EditSeries series={data.series} notes={data.notes} />} />
         <Route path="/motive" element={<Motivwelten series={data.series} notes={data.notes} />} />
-        <Route path="/flohmarkt" element={<MarketCheck series={data.series} notes={data.notes} />} />
+        <Route path="/feedback" element={<Feedback />} />
         <Route path="/statistik" element={<Statistics countries={groups} loadedAt={data.loadedAt} />} />
         <Route path="/zeitmaschine" element={<TimeMachine series={data.series} notes={data.notes} />} />
         <Route path="/backup" element={<Backup />} />

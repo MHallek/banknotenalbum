@@ -7,6 +7,7 @@ import type { CountryGroup, Note, Series } from '../lib/model';
 import { issueArea } from '../lib/atlas';
 import { referenceForSeries } from '../lib/catalog';
 import { MotifMark } from './Motivwelten';
+import { CountryFlag } from './CountryFlag';
 import { CountryIndex } from './CountryIndex';
 import { SeriesReference } from './SeriesReference';
 import { Vitrine } from './Vitrine';
@@ -88,7 +89,6 @@ export function Album({ countries, onboarded }: { countries: CountryGroup[]; onb
       <div className="collection-heading"><h2>Meine Sammlung</h2><p>{totals.copies} {totals.copies === 1 ? 'Schein' : 'Scheine'}{totals.total ? ` · ${totals.owned} / ${totals.total} im Sammelziel` : ''}</p></div>
       <div className="collection-actions">
         <Link className="btn secondary compact mw-entry" to="/motive"><MotifMark name="symbole" size={17} /> Motive entdecken</Link>
-        <Link className="btn secondary compact" to="/flohmarkt"><Icon name="search" size={16} /> Flohmarkt-Check</Link>
         <Link className="btn quiet compact" to="/serie/neu"><Icon name="plus" size={16} /> Neue Serie</Link>
       </div>
     </div>
@@ -128,7 +128,7 @@ export function Album({ countries, onboarded }: { countries: CountryGroup[]; onb
         {!filtered.length && <section className="panel empty-state"><h2>Keine passenden Scheine</h2><p>Versuche es mit einem anderen Suchbegriff oder setze die Filter zurück.</p>
           <button className="btn secondary" type="button" onClick={() => updateFilters({ az: '', land: '', gebiet: '', suche: '', ansicht: '' })}>Filter zurücksetzen</button></section>}
         {filtered.map(row => <section className="country-section" key={row.key}>
-          <h2>{row.label}</h2>
+          <h2 className="country-title"><CountryFlag country={row.label} />{row.label}</h2>
           {row.currencies.map(currency => <section className="currency-section" key={currency.key}>
             <h3>{currency.label}</h3>
             {currency.series.map(group => {

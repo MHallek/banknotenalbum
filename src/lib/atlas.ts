@@ -28,6 +28,7 @@ for (const code of world.codes) {
   register(code, deRegions.of(code)); register(code, enRegions.of(code)); register(code, display[code]);
 }
 const aliases: Readonly<Record<string, readonly string[]>> = {
+  DE: ['Deutsch'],
   US: ['Vereinigte Staaten von Amerika', 'United States of America', 'U.S.A.'],
   GB: ['Großbritannien', 'Great Britain', 'UK'], CZ: ['Tschechische Republik', 'Czech Republic'],
   MD: ['Republik Moldau', 'Republik Moldova', 'Moldawien'], MK: ['North Macedonia'],
@@ -67,6 +68,12 @@ export type AtlasArea = ReturnType<typeof issueArea> & {
   series: SeriesGroup[];
   metrics: CountryGroup['metrics'];
 };
+const mapCodes = new Set(world.codes);
+export function atlasMapArea(code: string): AtlasArea | undefined {
+  const location = worldPoints[code];
+  if (!location || !mapCodes.has(code)) return undefined;
+  return { id: `iso:${code}`, code, label: areaName(code), location, known: true, originals: [], series: [], metrics: sumMetrics([]) };
+}
 export function atlasAreas(countries: readonly CountryGroup[]): AtlasArea[] {
   const grouped = new Map<string, { area: ReturnType<typeof issueArea>; originals: string[]; series: SeriesGroup[] }>();
   for (const country of countries) {
