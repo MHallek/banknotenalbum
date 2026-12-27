@@ -1,14 +1,19 @@
 button.owned-card { text-align: left; }
 button.owned-card .note-art { width: 100%; }
-button.owned-card:hover .note-art { background: #dce9d9; }
 html:has(.vitrine[open]) { overflow: hidden; }
 
 .vitrine {
-  --v-surface: #142222;
-  --v-ink: #f7f1df;
-  --v-muted: #bfcac0;
-  --v-edge: #405350;
-  --v-highlight: #ead6a0;
+  --v-hue: 219;
+  --v-saturation: 34%;
+  --v-surface: hsl(var(--v-hue) var(--v-saturation) 11%);
+  --v-underlay: hsl(var(--v-hue) 22% 7%);
+  --v-ink: #f7f8fb;
+  --v-muted: #c6ccd7;
+  --v-edge: hsl(var(--v-hue) 23% 32%);
+  --v-highlight: hsl(var(--v-hue) var(--v-saturation) 81%);
+  --v-button: hsl(var(--v-hue) 25% 17%);
+  --v-button-hover: hsl(var(--v-hue) 28% 24%);
+  color-scheme: dark;
   position: fixed;
   inset: 0;
   box-sizing: border-box;
@@ -22,10 +27,10 @@ html:has(.vitrine[open]) { overflow: hidden; }
   border: 1px solid var(--v-edge);
   border-radius: 19px;
   color: var(--v-ink);
-  background: var(--v-surface);
+  background: linear-gradient(160deg, var(--v-surface), var(--v-underlay));
   box-shadow: 0 22px 70px #070c0b88;
 }
-.vitrine::backdrop { background: #080e0ed6; }
+.vitrine::backdrop { background: #070a11db; }
 .vitrine :where(button, a, [tabindex]):focus-visible { outline: 2px solid var(--v-highlight); outline-offset: 3px; }
 .vitrine-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 13px; }
 .vitrine-kicker { display: flex; align-items: center; gap: 7px; color: var(--v-highlight); font-size: .72rem; font-weight: 750; letter-spacing: .11em; text-transform: uppercase; }
@@ -41,15 +46,15 @@ html:has(.vitrine[open]) { overflow: hidden; }
   padding: 6px 10px;
   border: 1px solid var(--v-edge);
   border-radius: 9px;
-  background: #1c302e;
+  background: var(--v-button);
   color: var(--v-ink);
   font-size: .84rem;
   font-weight: 700;
   line-height: 1.2;
 }
-.vitrine :where(button, .vitrine-edit):hover { background: #2c433e; }
+.vitrine :where(button, .vitrine-edit):hover { background: var(--v-button-hover); }
 .vitrine :where(button:disabled, button[aria-disabled="true"]) { opacity: .48; cursor: default; }
-.vitrine :where(button:disabled, button[aria-disabled="true"]):hover { background: #1c302e; }
+.vitrine :where(button:disabled, button[aria-disabled="true"]):hover { background: var(--v-button); }
 .vitrine .vitrine-close, .vitrine-pagination button { flex: 0 0 44px; width: 44px; padding-inline: 0; }
 .vitrine-stage {
   container-type: size;
@@ -59,7 +64,8 @@ html:has(.vitrine[open]) { overflow: hidden; }
   overflow: hidden;
   border: 1px solid var(--v-edge);
   border-radius: 12px;
-  background: radial-gradient(ellipse at 48% 43%, #344e44, #152926 66%, #0e1e1d);
+  background: radial-gradient(ellipse at 50% 42%, hsl(var(--v-hue) var(--v-saturation) 29%),
+    var(--v-surface) 66%, var(--v-underlay));
 }
 .vitrine-viewport { width: 100%; height: 100%; overflow: hidden; }
 .vitrine-viewport.is-zoomed { overflow: auto; overscroll-behavior: contain; cursor: grab; }
@@ -72,20 +78,93 @@ html:has(.vitrine[open]) { overflow: hidden; }
 .vitrine-tools, .vitrine-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
 .vitrine-tools { margin-top: 10px; }
 .vitrine-switch, .vitrine-pagination { display: flex; align-items: center; gap: 4px; }
-.vitrine-tools button[aria-pressed="true"] { color: #182423; background: var(--v-highlight); border-color: var(--v-highlight); }
+.vitrine-tools button[aria-pressed="true"] { color: var(--v-highlight); background: var(--v-button-hover); border-color: var(--v-highlight); }
 .vitrine-caption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 14px; margin-top: 11px; font-size: .84rem; overflow-wrap: anywhere; }
 .vitrine-motif { font-weight: 740; }
 .vitrine-comment { color: var(--v-muted); white-space: pre-wrap; }
 .vitrine-specs { color: var(--v-muted); }
-.vitrine-footer { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--v-edge); }
+.vitrine-footer { margin-top: 14px; padding-top: 13px; border-top: 1px solid var(--v-edge); }
 .vitrine-prev { transform: rotate(180deg); }
 .vitrine-count { padding-inline: 7px; color: var(--v-muted); font-size: .82rem; font-variant-numeric: tabular-nums; }
 .vitrine .vitrine-edit { color: var(--v-highlight); }
 
 @media (max-width: 480px) {
   .vitrine-tools { column-gap: 10px; }
-  .vitrine-caption { margin-top: 15px; }
+  .vitrine-caption { margin-top: 16px; }
 }
 
 .vitrine-origin-label { margin: 0; font-weight: 700; }
 .vitrine-origin { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* The frame clips the complete scene, but the rotor must not flatten its individual faces. */
+.vitrine-stage.is-orbit { height: clamp(248px, min(58dvh, 62vw), 495px); }
+.vitrine-orbit {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100%;
+}
+.vitrine-orbit-handle {
+  position: relative;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  perspective: clamp(560px, 115vw, 1170px);
+  perspective-origin: center 49%;
+  cursor: grab;
+  touch-action: none;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.vitrine-orbit-handle.is-grabbing { cursor: grabbing; }
+.vitrine .vitrine-orbit-handle:focus-visible { outline-offset: -5px; border-radius: inherit; }
+.vitrine-orbit-handle::before {
+  content: '';
+  position: absolute;
+  inset: 16% 10% 6%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, hsl(var(--v-hue) var(--v-saturation) 49% / .25), transparent 70%);
+  pointer-events: none;
+}
+.vitrine-orbit-rotor {
+  --half-edge: 1.25px;
+  position: relative;
+  width: min(var(--v-note-width, 88cqw), 690px, calc(78cqh * var(--note-ratio)));
+  aspect-ratio: var(--note-ratio);
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.vitrine-orbit-face, .vitrine-orbit-edge { position: absolute; }
+.vitrine-orbit-face {
+  inset: 0;
+  overflow: hidden;
+  border-radius: 2px;
+  background: hsl(var(--v-hue) 12% 34%);
+  box-shadow: 0 15px 28px #04040966, 0 0 0 .5px #f4f4f141;
+}
+/* Explicitly hide the inward face: WebKit can otherwise paint it on top of the outward one. */
+.vitrine-orbit-rotor[data-facing="front"] .is-back,
+.vitrine-orbit-rotor[data-facing="back"] .is-front { visibility: hidden; }
+.vitrine-orbit-face.is-front { transform: translateZ(var(--half-edge)); }
+.vitrine-orbit-face.is-back { transform: rotateY(180deg) translateZ(var(--half-edge)); }
+.vitrine-orbit-face img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.vitrine-orbit-edge { background: hsl(var(--v-hue) 24% 68%); }
+.vitrine-orbit-edge.is-left, .vitrine-orbit-edge.is-right { top: 0; bottom: 0; width: calc(2 * var(--half-edge)); }
+.vitrine-orbit-edge.is-left { left: calc(-1 * var(--half-edge)); transform: rotateY(90deg); }
+.vitrine-orbit-edge.is-right { right: calc(-1 * var(--half-edge)); transform: rotateY(90deg); }
+.vitrine-orbit-edge.is-top, .vitrine-orbit-edge.is-bottom { left: 0; right: 0; height: calc(2 * var(--half-edge)); }
+.vitrine-orbit-edge.is-top { top: calc(-1 * var(--half-edge)); transform: rotateX(90deg); }
+.vitrine-orbit-edge.is-bottom { bottom: calc(-1 * var(--half-edge)); transform: rotateX(90deg); }
+.vitrine-orbit-meta {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px 12px;
+  margin: 0 clamp(5px, 1.8vw, 15px) clamp(5px, 1.8vw, 12px);
+  padding-left: 8px; color: var(--v-muted); font-size: .83rem;
+}
+.vitrine .vitrine-turn { min-width: 90px; color: var(--v-highlight); }
+@media (max-width: 480px) {
+  .vitrine { width: calc(100% - 16px); max-height: calc(100dvh - 16px); }
+  .vitrine-stage.is-orbit { height: clamp(214px, 69vw, 320px); }
+  .vitrine-orbit-rotor { --v-note-width: 92cqw; }
+  .vitrine-switch button { padding-inline: 9px; }
+}

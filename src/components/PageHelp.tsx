@@ -5,7 +5,7 @@ import { BACKUP_LIMIT_MIB } from '../lib/backup';
 type Help = { title: string; items: readonly (readonly [string, string])[] };
 const number = new Intl.NumberFormat('de-DE');
 const album: Help = { title: 'Album', items: [
-  ['Sammlung', 'Deine Scheine sind nach Ausgabegebiet, Währung und Serie sortiert. Tippe auf einen vorhandenen Schein, um Vorder- und Rückseite in der Vitrine zu sehen.'],
+  ['Sammlung', 'Deine Scheine sind nach Ausgabegebiet, Währung und Serie sortiert. Tippe auf einen Schein, um ihn in der Vitrine anzusehen. Mit beiden Fotos startet die 3D-Ansicht: Ziehe den Schein zum Drehen oder nutze „Wenden“. Die einzelnen Fotos kannst du weiterhin direkt auswählen und vergrößern.'],
   ['Sammelziele', 'Graue Plätze stehen für fehlende Nennwerte. Tippe auf einen Platz, um den Schein mit vorausgefüllten Feldern einzutragen. Mit „Nur vorhandene Scheine“ blendest du die Plätze aus.'],
   ['Ausgabe nachschlagen', 'Der Weltkatalog hilft beim Zuordnen. Seine Einträge zählen erst dann als Besitz, wenn du einen Schein speicherst.'],
 ] };

@@ -86,10 +86,8 @@
 .atlas-territory.is-interactive { cursor:pointer; }
 .atlas-hover-shape {
   fill:#a0e9d7; fill-opacity:.87; stroke:#f0fffa; stroke-width:1.2; vector-effect:non-scaling-stroke;
-  pointer-events:none; transform-box:fill-box; transform-origin:center; transform:scale(1.035);
-  animation:atlas-hover-rise .18s cubic-bezier(.2,.7,.35,1) both;
+  pointer-events:none;
 }
-@keyframes atlas-hover-rise { from { transform:scale(1); } to { transform:scale(1.035); } }
 .atlas-hover-card {
   position:absolute; z-index:4; bottom:.85rem; width:min(18rem, calc(100% - 1.7rem));
   display:grid; gap:.55rem; padding:.9rem 1rem; border:1px solid #547089; border-radius:1rem;
@@ -105,4 +103,3 @@
 .atlas-hover-stats { padding-top:.6rem; margin:0; border-top:1px solid #37516a; font-size:.78rem; font-weight:690; color:#bff4e6; }
 .atlas-country-jump { display:grid; gap:.32rem; font-size:.78rem; color:var(--muted); }
 .atlas-country-jump select { min-width:0; width:100%; min-height:2.55rem; padding:.4rem .65rem; color:var(--ink); background:var(--input); border:1px solid var(--control-line); border-radius:.5rem; }
-@media (prefers-reduced-motion: reduce) { .atlas-hover-shape { transform:none; animation:none; } }

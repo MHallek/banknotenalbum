@@ -1,24 +1,34 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import type { KeyboardEvent, PointerEvent } from 'react';
+import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { usePhotos } from '../lib/usePhotos';
 import { formatDenomination } from '../lib/model';
 import type { Note, Series, Side } from '../lib/model';
-import { Icon, PhotoImage } from './ui';
+import { Icon } from './ui';
+import { useVitrinePhoto, VitrineOrbit } from './VitrineOrbit';
+import type { VitrinePhoto } from './VitrineOrbit';
 import './Vitrine.css';
 
 const sides = { front: 'Vorderseite', back: 'Rückseite' } as const;
 
-function LightTable({ note, tableId, initialSide }: { note: Note; tableId: string; initialSide?: Side }) {
-  const [selectedSide, setSelectedSide] = useState<Side | undefined>(initialSide);
+type View = Side | 'orbit';
+
+function LightTable({ note, tableId, initialSide, front, back, waiting, error, retry }: {
+  note: Note; tableId: string; initialSide?: Side; front: VitrinePhoto | null | undefined;
+  back: VitrinePhoto | null | undefined; waiting: boolean; error: string; retry: () => void;
+}) {
+  const [selectedView, setSelectedView] = useState<View>();
+  const [orbitSide, setOrbitSide] = useState<Side | undefined>(initialSide);
   const [magnified, setMagnified] = useState(false);
   const viewer = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: number; x: number; y: number; left: number; top: number } | null>(null);
-  // undefined = lädt noch, null = für diesen Schein sind keine Bilder gespeichert.
-  const { photos, error, retry } = usePhotos(note.id);
-  const side = selectedSide ?? (!photos?.front && photos?.back ? 'back' : 'front');
-  const blob = photos?.[side];
-  const zoomed = magnified && Boolean(blob);
+  const canOrbit = Boolean(front && back && typeof CSS !== 'undefined' && CSS.supports('transform-style', 'preserve-3d'));
+  const preferBack = initialSide === 'back' && (Boolean(back) || !front);
+  const defaultSide: Side = preferBack || (!front && Boolean(back)) ? 'back' : 'front';
+  const view: View = selectedView && (selectedView !== 'orbit' || canOrbit) ? selectedView : canOrbit ? 'orbit' : defaultSide;
+  const side: Side = view === 'orbit' ? orbitSide ?? defaultSide : view;
+  const photo = side === 'front' ? front : back;
+  const zoomed = view !== 'orbit' && magnified && Boolean(photo);
   const motif = side === 'front' ? note.frontMotif : note.backMotif;
   const comment = side === 'front' ? note.frontNote : note.backNote;
 
@@ -28,11 +38,16 @@ function LightTable({ note, tableId, initialSide }: { note: Note; tableId: strin
     drag.current = null;
     el.scrollLeft = zoomed ? (el.scrollWidth - el.clientWidth) / 2 : 0;
     el.scrollTop = zoomed ? (el.scrollHeight - el.clientHeight) / 2 : 0;
-  }, [zoomed]);
+  }, [zoomed, view]);
 
-  function selectSide(next: Side) {
-    if (next === side) return;
-    setSelectedSide(next);
+  function selectView(next: View) {
+    if (next === view) {
+      // Selecting the currently visible photo while the other is loading opts out of auto 3D.
+      if (waiting) setSelectedView(next);
+      return;
+    }
+    setSelectedView(next);
+    setOrbitSide(next === 'orbit' ? side : next);
     setMagnified(false);
   }
   function startDrag(event: PointerEvent<HTMLDivElement>) {
@@ -52,26 +67,29 @@ function LightTable({ note, tableId, initialSide }: { note: Note; tableId: strin
   }
 
   return <>
-    <div className="vitrine-stage">
-      <div id={tableId} ref={viewer} role="region" aria-label={`Leuchttisch: ${sides[side]}`}
-        tabIndex={zoomed ? 0 : undefined} className={`vitrine-viewport${zoomed ? ' is-zoomed' : ''}`}
-        onPointerDown={startDrag} onPointerMove={moveDrag} onLostPointerCapture={() => { drag.current = null; }}>
-        <div className="vitrine-canvas">
-          {blob ? <PhotoImage blob={blob} alt={motif ? `${sides[side]}: ${motif}` : sides[side]} /> :
-            <div className="vitrine-placeholder"><Icon name="image" size={34} />
-              <p role="status">{error || (photos === undefined ? 'Foto wird geladen …' : `Kein Foto der ${sides[side]} gespeichert`)}</p>
-              {error && <button className="vitrine-zoom" type="button" onPointerDown={event => event.stopPropagation()} onClick={retry}>Erneut laden</button>}
-            </div>}
-        </div>
-      </div>
+    <div className={`vitrine-stage${view === 'orbit' ? ' is-orbit' : ''}`}>
+      {view === 'orbit' && front && back ?
+        <VitrineOrbit id={tableId} front={front} back={back} initialSide={side} onSide={setOrbitSide} /> :
+        <div id={tableId} ref={viewer} role="region" aria-label={`Leuchttisch: ${sides[side]}`}
+          tabIndex={zoomed ? 0 : undefined} className={`vitrine-viewport${zoomed ? ' is-zoomed' : ''}`}
+          onPointerDown={startDrag} onPointerMove={moveDrag} onLostPointerCapture={() => { drag.current = null; }}>
+          <div className="vitrine-canvas">
+            {photo ? <img src={photo.url} alt={motif ? `${sides[side]}: ${motif}` : sides[side]} draggable={false} /> :
+              <div className="vitrine-placeholder"><Icon name="image" size={34} />
+                <p role="status">{error || (waiting || photo === undefined ? 'Foto wird geladen …' : `Kein darstellbares Foto der ${sides[side]}`)}</p>
+                {error && <button className="vitrine-zoom" type="button" onPointerDown={event => event.stopPropagation()} onClick={retry}>Erneut laden</button>}
+              </div>}
+          </div>
+        </div>}
     </div>
     <div className="vitrine-tools">
-      <div className="vitrine-switch" role="group" aria-label="Banknotenseite">
-        <button type="button" aria-pressed={side === 'front'} aria-controls={tableId} onClick={() => selectSide('front')}>Vorderseite</button>
-        <button type="button" aria-pressed={side === 'back'} aria-controls={tableId} onClick={() => selectSide('back')}>Rückseite</button>
+      <div className="vitrine-switch" role="group" aria-label="Ansicht des Scheins">
+        {canOrbit && <button type="button" aria-pressed={view === 'orbit'} aria-controls={tableId} onClick={() => selectView('orbit')}>3D</button>}
+        <button type="button" aria-pressed={view === 'front'} aria-controls={tableId} onClick={() => selectView('front')}>Vorderseite</button>
+        <button type="button" aria-pressed={view === 'back'} aria-controls={tableId} onClick={() => selectView('back')}>Rückseite</button>
       </div>
-      <button type="button" className="vitrine-zoom" disabled={!blob} aria-pressed={zoomed} aria-controls={tableId}
-        onClick={() => setMagnified(value => !value)}><Icon name="search" size={17} /> Zoom 2×</button>
+      {view !== 'orbit' && <button type="button" className="vitrine-zoom" disabled={!photo} aria-pressed={zoomed} aria-controls={tableId}
+        onClick={() => { setSelectedView(view); setMagnified(value => !value); }}><Icon name="search" size={17} /> Zoom 2×</button>}
     </div>
     {(motif || comment || note.originNote || note.year || note.serial) && <div className="vitrine-caption">
       {(motif || comment) && <div>{motif && <p className="vitrine-motif">{motif}</p>}{comment && <p className="vitrine-comment">{comment}</p>}</div>}
@@ -90,6 +108,13 @@ export function Vitrine({ notes, startId, startSide, series, close }: { notes: r
   const [activeId, setActiveId] = useState(startId);
   const index = Math.max(0, notes.findIndex(note => note.id === activeId));
   const note = notes[index];
+  const { photos, error, retry } = usePhotos(note?.id);
+  const front = useVitrinePhoto(photos?.front);
+  const back = useVitrinePhoto(photos?.back);
+  const tone = front?.tone ?? back?.tone;
+  const palette = tone ? { '--v-hue': tone.hue, '--v-saturation': `${tone.saturation}%` } as CSSProperties : undefined;
+  const waiting = !error && (photos === undefined || front === undefined || back === undefined);
+
 
   useEffect(() => {
     const el = dialog.current;
@@ -113,7 +138,7 @@ export function Vitrine({ notes, startId, startSide, series, close }: { notes: r
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
       const delta = event.key === 'ArrowLeft' ? -1 : 1;
-      if (notes[index + delta] && event.target instanceof Element && event.target.closest('.vitrine-tools')) {
+      if (notes[index + delta] && event.target instanceof Element && event.target.closest('.vitrine-tools, .vitrine-orbit')) {
         // Beim Blattwechsel wird der Leuchttisch neu aufgebaut. Den Fokus im Dialog halten.
         dialog.current?.querySelector<HTMLButtonElement>('.vitrine-pagination button')?.focus();
       }
@@ -121,7 +146,9 @@ export function Vitrine({ notes, startId, startSide, series, close }: { notes: r
     }
   }
 
-  return <dialog ref={dialog} className="vitrine" aria-labelledby={headingId} onKeyDown={handleKeys}
+  if (!note) return null;
+
+  return <dialog ref={dialog} className="vitrine" style={palette} aria-labelledby={headingId} onKeyDown={handleKeys}
     onCancel={event => { event.preventDefault(); dismiss(); }}>
     <header className="vitrine-header">
       <div>
@@ -135,7 +162,8 @@ export function Vitrine({ notes, startId, startSide, series, close }: { notes: r
         </svg>
       </button>
     </header>
-    <LightTable key={note.id} note={note} tableId={tableId} initialSide={note.id === startId ? startSide : undefined} />
+    <LightTable key={note.id} note={note} tableId={tableId} initialSide={note.id === startId ? startSide : undefined}
+      front={front} back={back} waiting={waiting} error={error} retry={retry} />
     <footer className="vitrine-footer">
       <div className="vitrine-pagination" role="group" aria-label="In der Serie blättern">
         <button type="button" aria-label="Vorheriger Schein" aria-disabled={index === 0} onClick={() => step(-1)}>
