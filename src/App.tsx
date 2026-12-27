@@ -1,8 +1,9 @@
-import { Component, useEffect, useMemo, useState } from 'react';
+import { Component, useEffect, useMemo, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import type { ReactNode } from 'react';
 import { Link, NavLink, Route, Routes, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { Album } from './components/Album';
+import { Atlas, GlobeMark } from './components/Atlas';
 import { AuthGate } from './components/AuthGate';
 import { TimeMachine } from './components/TimeMachine';
 import { Backup } from './components/Backup';
@@ -61,7 +62,20 @@ function PrivateAlbum({ session }: { session: Session }) {
   const [reload, setReload] = useState(0);
   const groups = useMemo(() => data ? groupCollection(data.series, data.notes) : [], [data]);
   const { pathname } = useLocation();
-  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  const more = useRef<HTMLDetailsElement>(null);
+  const main = useRef<HTMLElement>(null);
+  const moreActive = ['/zeitmaschine', '/statistik', '/backup'].includes(pathname);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    if (more.current) more.current.open = false;
+  }, [pathname]);
+  useEffect(() => {
+    function dismiss(event: PointerEvent) {
+      if (event.target instanceof Node && more.current?.open && !more.current.contains(event.target)) more.current.open = false;
+    }
+    document.addEventListener('pointerdown', dismiss);
+    return () => document.removeEventListener('pointerdown', dismiss);
+  }, []);
   useEffect(() => {
     let active = true;
     let last = 0;
@@ -93,14 +107,27 @@ function PrivateAlbum({ session }: { session: Session }) {
     finally { setLeaving(false); }
   }
   return <div className="app-shell">
-    <header className="topbar"><div className="shell-width topbar-body">
-      <Link to="/" className="brand"><span className="brand-icon"><Icon name="album" size={21} /></span> Banknotenalbum</Link>
-      <nav aria-label="Hauptnavigation">
-        <NavLink to="/" end>Album</NavLink><NavLink to="/katalog">Weltkatalog</NavLink><NavLink to="/zeitmaschine">Zeitmaschine</NavLink><NavLink to="/statistik">Statistik</NavLink><NavLink to="/backup">Backup</NavLink>
+    <a className="skip-to-content" href="#inhalt" onClick={event => { event.preventDefault(); main.current?.focus(); }}>Zum Inhalt</a>
+    <header className="topbar redesigned-topbar"><div className="shell-width topbar-body">
+      <Link to="/" className="brand"><span className="brand-icon"><Icon name="album" size={22} /></span><span>Banknotenalbum<small>Deine Sammlung</small></span></Link>
+      <nav aria-label="Hauptnavigation" className="site-nav">
+        <NavLink to="/" end>Album</NavLink>
+        <NavLink to="/karte"><GlobeMark size={17}/> Karte</NavLink>
+        <NavLink to="/katalog">Weltkatalog</NavLink>
+        <details ref={more} className={moreActive ? 'site-more is-current' : 'site-more'} onKeyDown={event => {
+          if (event.key === 'Escape' && event.currentTarget.open) { event.currentTarget.open = false; event.currentTarget.querySelector('summary')?.focus(); }
+        }}><summary>Mehr <span aria-hidden="true">⌄</span></summary>
+          <div className="site-menu">
+            <NavLink to="/zeitmaschine" onClick={() => { if (more.current) more.current.open = false; }}>Zeitmaschine</NavLink>
+            <NavLink to="/statistik" onClick={() => { if (more.current) more.current.open = false; }}>Statistik</NavLink>
+            <NavLink to="/backup" onClick={() => { if (more.current) more.current.open = false; }}>Backup &amp; Wiederherstellung</NavLink>
+            <div className="site-menu-account"><span title={session.user.email}>{session.user.email}</span><button type="button" disabled={leaving} onClick={() => void logout()}>{leaving ? 'Wird abgemeldet …' : 'Abmelden'}</button></div>
+          </div>
+        </details>
       </nav>
-      <button className="btn quiet compact account-exit" type="button" disabled={leaving} onClick={() => void logout()}>Abmelden</button>
+      {data && <Link className="btn primary site-add" to="/neu"><Icon name="plus" size={18}/> <span><span className="site-add-extra">Schein </span>hinzufügen</span></Link>}
     </div></header>
-    <main className="shell-width app-main">
+    <main className="shell-width app-main" id="inhalt" ref={main} tabIndex={-1}>
       <ErrorMessage text={logoutError} />
       {failure && <div className="panel content-panel connection-error"><ErrorMessage text={failure} />
         <button className="btn secondary" type="button" onClick={() => setReload(value => value + 1)}>Erneut versuchen</button>
@@ -108,6 +135,7 @@ function PrivateAlbum({ session }: { session: Session }) {
       {!data && busy && <p role="status" className="panel content-panel">Dein Album wird geladen …</p>}
       {data && <PhotoRevision.Provider value={data.revision}><Routes>
         <Route path="/" element={<Album countries={groups} onboarded={data.onboarded} />} />
+        <Route path="/karte" element={<Atlas countries={groups} />} />
         <Route path="/katalog" element={<Catalog series={data.series} notes={data.notes} />} />
         <Route path="/neu" element={<NewNote series={data.series} />} />
         <Route path="/schein/:id" element={<EditNote series={data.series} notes={data.notes} />} />
@@ -119,7 +147,9 @@ function PrivateAlbum({ session }: { session: Session }) {
         <Route path="*" element={<MissingPage />} />
       </Routes></PhotoRevision.Provider>}
     </main>
-    <footer className="shell-width footer"><span>{session.user.email}</span><button className="btn quiet compact" type="button" disabled={busy} onClick={() => setReload(value => value + 1)}>{busy ? 'Wird aktualisiert …' : 'Album aktualisieren'}</button><Link to="/backup">Backup sichern</Link></footer>
+    <footer className="shell-width footer site-footer"><span>Banknotenalbum · Private Sammlung</span>
+      <button className="btn quiet compact" type="button" disabled={busy} onClick={() => setReload(value => value + 1)}>{busy ? 'Wird aktualisiert …' : 'Sammlung aktualisieren'}</button>
+    </footer>
   </div>;
 }
 

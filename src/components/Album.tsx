@@ -4,6 +4,8 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { errorText, startEmpty } from '../lib/db';
 import { albumSlots, countryLetter, formatDenomination, sumMetrics } from '../lib/model';
 import type { CountryGroup, Note, Series } from '../lib/model';
+import { issueArea } from '../lib/atlas';
+import { GlobeMark } from './Atlas';
 import { CountryIndex } from './CountryIndex';
 import { Vitrine } from './Vitrine';
 import { ErrorMessage, Icon, PageTitle, PhotoImage, Progress, Summary } from './ui';
@@ -38,36 +40,39 @@ function MissingCard({ series, value }: { series: Series; value: string }) {
 }
 
 export function Album({ countries, onboarded }: { countries: CountryGroup[]; onboarded: boolean }) {
-  const [letter, setLetter] = useState('');
-  const [country, setCountry] = useState('');
-  const [search, setSearch] = useState('');
   const [vitrine, setVitrine] = useState<{ seriesId: string; startId: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [params, setParams] = useSearchParams();
+  const letter = params.get('az') ?? '';
+  const country = params.get('land') ?? '';
+  const territory = params.get('gebiet') ?? '';
+  const search = params.get('suche') ?? '';
+  const ownedOnly = params.get('ansicht') === 'vorhanden';
   const target = params.get('serie');
-  const targetExists = countries.some(row => row.currencies.some(currency => currency.series.some(group => group.series.id === target)));
+  const areaLabel = territory ? countries.map(row => issueArea(row.label)).find(area => area.id === territory)?.label : undefined;
+  const activeCountry = country ? countries.find(row => row.key === country)?.label : undefined;
+  function updateFilters(values: Record<string, string>, replace = false) {
+    const next = new URLSearchParams(params);
+    next.delete('serie');
+    for (const [key, value] of Object.entries(values)) { if (value) next.set(key, value); else next.delete(key); }
+    setParams(next, { replace });
+  }
   useEffect(() => {
-    if (!target || !targetExists) return;
-    setLetter(''); setCountry(''); setSearch('');
-  }, [target, targetExists]);
-  useEffect(() => {
-    if (target && targetExists && !letter && !country && !search) {
-      const frame = requestAnimationFrame(() => document.getElementById(`serie-${target}`)?.scrollIntoView({ block: 'start' }));
-      return () => cancelAnimationFrame(frame);
-    }
-  }, [target, targetExists, letter, country, search]);
-  function clearTarget() { if (target) setParams({}, { replace: true }); }
+    if (!target) return;
+    const frame = requestAnimationFrame(() => document.getElementById(`serie-${target}`)?.scrollIntoView({ block: 'start' }));
+    return () => cancelAnimationFrame(frame);
+  }, [target, countries]);
   async function setup(action: () => Promise<void>) {
     setBusy(true); setError('');
     try { await action(); } catch (err) { setError(errorText(err)); } finally { setBusy(false); }
   }
 
-  const relevant = countries.filter(row => (!letter || countryLetter(row.label) === letter) && (!country || row.key === country));
+  const relevant = countries.filter(row => (!letter || countryLetter(row.label) === letter) && (!country || row.key === country) && (!territory || issueArea(row.label).id === territory));
   const searching = Boolean(search.trim());
   const filtered = relevant.map(row => ({ ...row, currencies: row.currencies.map(currency => ({
-    ...currency, series: currency.series.map(group => ({ ...group, lots: albumSlots(group, search) }))
-      .filter(group => !searching || group.lots.length),
+    ...currency, series: currency.series.map(group => ({ ...group, lots: albumSlots(group, search).filter(([, entries]) => !ownedOnly || entries.length) }))
+      .filter(group => (!searching && !ownedOnly) || group.lots.length),
   })).filter(currency => currency.series.length) })).filter(row => row.currencies.length);
   const vitrineGroup = vitrine ? filtered.flatMap(row => row.currencies.flatMap(currency => currency.series))
     .find(group => group.series.id === vitrine.seriesId) : undefined;
@@ -76,10 +81,10 @@ export function Album({ countries, onboarded }: { countries: CountryGroup[]; onb
     sum + currency.series.reduce((total, group) => total + group.lots.reduce((n, [, copies]) => n + copies.length, 0), 0), 0), 0) : 0;
 
   return <>
-    <PageTitle kicker="DEINE SAMMLUNG" title="Banknotenalbum" description="Sammle deine Scheine nach Land, Währung und Serie. Auf einen Blick siehst du, welche Nominale dir noch fehlen."
-      actions={<><Link className="btn primary" to="/neu"><Icon name="plus" /> Schein hinzufügen</Link><Link className="btn secondary" to="/serie/neu">Neue Serie</Link></>} />
+    <PageTitle kicker="BANKNOTENALBUM" title="Meine Sammlung" description="Deine Scheine und Sammelziele, nach Ausgabegebiet, Währung und Serie sortiert."
+      actions={<><Link className="btn secondary" to="/serie/neu">Neue Serie</Link></>} />
     <Summary metrics={sumMetrics(countries)} />
-    <Link className="zeit-link" to="/zeitmaschine"><span className="zeit-link-mark" aria-hidden="true">◷</span><span><strong>Zeitmaschine</strong><small>Reise durch die Druckjahre deiner Sammlung und überblende zwei Scheine.</small></span><span aria-hidden="true">↗</span></Link>
+    <Link className="album-atlas-banner" to="/karte"><span className="album-atlas-logo"><GlobeMark size={25}/></span><span><strong>Deine Sammlung auf der Weltkarte</strong><small>Ausgabegebiete entdecken und Scheine ansehen.</small></span><span className="album-atlas-arrow" aria-hidden="true">↗</span></Link>
     {!countries.length ? <section className="panel empty-state">
       <span className="empty-icon"><Icon name="album" size={30} /></span>
       <h2>{onboarded ? 'Noch keine Banknoten' : 'Dein Album ist noch leer'}</h2>
@@ -91,17 +96,30 @@ export function Album({ countries, onboarded }: { countries: CountryGroup[]; onb
       </div>
       <ErrorMessage text={error} />
     </section> : <div className="album-layout">
-      <CountryIndex countries={countries} letter={letter} country={country}
-        selectLetter={value => { clearTarget(); setLetter(value); setCountry(''); }}
-        selectCountry={value => { clearTarget(); setCountry(value === country ? '' : value); }} />
+      <div className="album-filters">
+        <details className="album-filter-disclosure"><summary>Land wählen <span aria-hidden="true">⌄</span></summary>
+          <CountryIndex countries={countries} letter={letter} country={country || territory}
+            selectLetter={value => updateFilters({ az: value, land: '', gebiet: '' })}
+            selectCountry={value => updateFilters({ land: value === country ? '' : value, gebiet: '' })} />
+        </details>
+        <div className="album-index-desktop"><CountryIndex countries={countries} letter={letter} country={country || territory}
+          selectLetter={value => updateFilters({ az: value, land: '', gebiet: '' })}
+          selectCountry={value => updateFilters({ land: value === country ? '' : value, gebiet: '' })} /></div>
+      </div>
       <div className="album-content">
-        <label className="search-field">
-          <Icon name="search" /> <span className="sr-only">Banknoten durchsuchen</span>
-          <input type="search" value={search} onChange={event => { clearTarget(); setSearch(event.target.value); }} placeholder="Suche nach Land, Serie, Jahr, Motiv oder Herkunft" />
-        </label>
+        <div className="album-tools panel">
+          <label className="search-field">
+            <Icon name="search" /> <span className="sr-only">Banknoten durchsuchen</span>
+            <input type="search" value={search} onChange={event => updateFilters({ suche: event.target.value }, true)} placeholder="Scheine durchsuchen" />
+          </label>
+          <div className="album-tool-row">
+            <label className="album-toggle"><input type="checkbox" checked={ownedOnly} onChange={event => updateFilters({ ansicht: event.target.checked ? 'vorhanden' : '' })} /> Nur vorhandene Scheine</label>
+            {(territory || activeCountry || letter) && <button className="album-filter-chip" type="button" onClick={() => updateFilters({ gebiet: '', land: '', az: '' })} aria-label="Länderfilter entfernen">{areaLabel ?? activeCountry ?? (letter || 'Kartenauswahl')} <span aria-hidden="true">×</span></button>}
+          </div>
+        </div>
         {searching && <p role="status" className="result-caption">{resultCount} {resultCount === 1 ? 'Schein gefunden' : 'Scheine gefunden'} · Fehlende Slots ausgeblendet</p>}
-        {!filtered.length && <section className="panel empty-state"><h2>Keine passenden Scheine</h2><p>Ändere den Suchbegriff oder setze die Länderfilter zurück.</p>
-          <button className="btn secondary" onClick={() => { setLetter(''); setCountry(''); setSearch(''); }}>Filter zurücksetzen</button></section>}
+        {!filtered.length && <section className="panel empty-state"><h2>Keine passenden Scheine</h2><p>Versuche es mit einem anderen Suchbegriff oder setze die Filter zurück.</p>
+          <button className="btn secondary" type="button" onClick={() => updateFilters({ az: '', land: '', gebiet: '', suche: '', ansicht: '' })}>Filter zurücksetzen</button></section>}
         {filtered.map(row => <section className="country-section" key={row.key}>
           <h2>{row.label}</h2>
           {row.currencies.map(currency => <section className="currency-section" key={currency.key}>
