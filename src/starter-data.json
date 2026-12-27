@@ -1,0 +1,20 @@
+[
+  {
+    "country": "Deutschland",
+    "currency": "Euro",
+    "name": "Serie 1 (2002)",
+    "expected": ["5", "10", "20", "50", "100", "200", "500"]
+  },
+  {
+    "country": "Deutschland",
+    "currency": "Euro",
+    "name": "Serie 2 (Europa-Serie)",
+    "expected": ["5", "10", "20", "50", "100", "200"]
+  },
+  {
+    "country": "Deutschland",
+    "currency": "Deutsche Mark",
+    "name": "BBK3 (ab 1990)",
+    "expected": ["5", "10", "20", "50", "100", "200", "500", "1000"]
+  }
+]

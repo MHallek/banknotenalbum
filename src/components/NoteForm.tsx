@@ -1,0 +1,135 @@
+import { useState } from 'react';
+import type { ChangeEvent, FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db, deleteNote, errorText, saveNote } from '../lib/db';
+import { compressPhoto } from '../lib/images';
+import { decimal, NOTE_LIMIT, parseEur, TEXT_LIMIT } from '../lib/model';
+import type { Note, PhotoChanges, Series, SeriesIdentity, Side } from '../lib/model';
+import { albumPath, BackLink, ErrorMessage, Field, Icon, IdentityFields, PageTitle, PhotoImage } from './ui';
+
+type TextKey = 'denomination' | 'year' | 'serial' | 'widthMm' | 'heightMm' | 'frontMotif' | 'frontNote' | 'backMotif' | 'backNote' | 'eurCents' | 'condition';
+function initialFields(note?: Note, preset = ''): Record<TextKey, string> {
+  return {
+    denomination: (note?.denomination ?? preset).replace('.', ','), year: String(note?.year ?? ''), serial: note?.serial ?? '',
+    widthMm: (note?.widthMm ?? '').replace('.', ','), heightMm: (note?.heightMm ?? '').replace('.', ','),
+    frontMotif: note?.frontMotif ?? '', frontNote: note?.frontNote ?? '', backMotif: note?.backMotif ?? '', backNote: note?.backNote ?? '',
+    eurCents: note?.eurCents === undefined ? '' : (note.eurCents / 100).toFixed(2).replace('.', ','),
+    condition: String(note?.condition ?? ''),
+  };
+}
+const sideLabels = { front: 'Vorderseite', back: 'Rückseite' };
+
+function PhotoField({ side, blob, update, pending }: { side: Side; blob?: Blob; update: (value: Blob | null) => void; pending: (delta: number) => void }) {
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const label = sideLabels[side];
+  async function choose(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = '';
+    if (!file) return;
+    setBusy(true); pending(1); setError('');
+    try { update(await compressPhoto(file)); }
+    catch (err) { setError(errorText(err)); }
+    finally { setBusy(false); pending(-1); }
+  }
+  return <div className="photo-field">
+    <div className="photo-preview"><PhotoImage blob={blob} alt={`Foto der ${label}`} />{!blob && <span>Kein Foto</span>}</div>
+    <div className="photo-buttons">
+      <label className="btn secondary compact file-button"><Icon name="upload" size={17} /> Datei wählen
+        <input className="sr-only" type="file" accept="image/*" aria-label={`${label}: Bilddatei wählen`} onChange={choose} disabled={busy} />
+      </label>
+      <label className="btn secondary compact file-button"><Icon name="camera" size={17} /> Kamera
+        <input className="sr-only" type="file" accept="image/*" capture="environment" aria-label={`${label}: Kamera öffnen`} onChange={choose} disabled={busy} />
+      </label>
+      {blob && <button className="btn quiet compact" type="button" disabled={busy} onClick={() => { update(null); setError(''); }}>Foto entfernen</button>}
+    </div>
+    {busy && <p role="status" className="muted text-sm">Foto wird komprimiert …</p>}
+    <ErrorMessage text={error} />
+  </div>;
+}
+
+export function NoteForm({ series, note, initialSeries, preset = '' }: { series: Series[]; note?: Note; initialSeries?: Series; preset?: string }) {
+  const [identity, setIdentity] = useState<SeriesIdentity>(() => ({ country: initialSeries?.country ?? '', currency: initialSeries?.currency ?? '', name: initialSeries?.name ?? '' }));
+  const [fields, setFields] = useState(() => initialFields(note, preset));
+  const [photos, setPhotos] = useState<PhotoChanges>({});
+  const [pending, setPending] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const navigate = useNavigate();
+  const storedPhotos = useLiveQuery(() => note ? db.photos.get(note.id) : Promise.resolve(undefined), [note?.id]);
+  function update(key: TextKey, value: string) { setFields(current => ({ ...current, [key]: value })); }
+  function input(key: TextKey) { return { value: fields[key], onChange: (event: ChangeEvent<HTMLInputElement>) => update(key, event.target.value) }; }
+  function optionalText(key: TextKey) { return fields[key].trim() || undefined; }
+  function effectivePhoto(side: Side) { return photos[side] === undefined ? storedPhotos?.[side] : photos[side] ?? undefined; }
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy || pending) return;
+    setBusy(true); setError('');
+    try {
+      const rawYear = fields.year.trim();
+      if (rawYear && (!/^\d{1,4}$/.test(rawYear) || Number(rawYear) < 1)) throw new Error('Druckjahr: Bitte ein Jahr zwischen 1 und 9999 eingeben.');
+      const dimension = (key: 'widthMm' | 'heightMm', label: string) => fields[key].trim() ? decimal(fields[key], label) : undefined;
+      const id = await saveNote(identity, {
+        denomination: decimal(fields.denomination), year: rawYear ? Number(rawYear) : undefined, serial: optionalText('serial'),
+        widthMm: dimension('widthMm', 'Breite'), heightMm: dimension('heightMm', 'Höhe'),
+        frontMotif: optionalText('frontMotif'), frontNote: optionalText('frontNote'),
+        backMotif: optionalText('backMotif'), backNote: optionalText('backNote'),
+        eurCents: parseEur(fields.eurCents), condition: fields.condition === '' ? undefined : Number(fields.condition),
+      }, photos, note?.id);
+      navigate(albumPath(id), { replace: true });
+    } catch (err) { setError(errorText(err)); }
+    finally { setBusy(false); }
+  }
+  async function remove() {
+    if (!note || !window.confirm('Diesen Schein und seine Fotos aus dem Album löschen?')) return;
+    setBusy(true); setError('');
+    try { await deleteNote(note.id); navigate(albumPath(note.seriesId), { replace: true }); }
+    catch (err) { setError(errorText(err)); }
+    finally { setBusy(false); }
+  }
+  return <>
+    <BackLink id={initialSeries?.id} />
+    <PageTitle kicker="BANKNOTE" title={note ? 'Schein bearbeiten' : 'Schein hinzufügen'}
+      description="Für einen Eintrag reichen Land, Währung, Serie und Nennwert. Alles andere ist optional." />
+    <form onSubmit={submit} className="form-stack">
+      <fieldset disabled={busy} className="panel form-panel">
+        <legend>Grunddaten</legend>
+        <div className="fields-grid">
+          <IdentityFields value={identity} change={setIdentity} series={series} prefix="note" />
+          <Field label="Nennwert *" hint="Ohne Währungssymbol oder Tausendertrennzeichen."><input {...input('denomination')} required inputMode="decimal" maxLength={24} placeholder="z. B. 20" /></Field>
+        </div>
+      </fieldset>
+      <fieldset disabled={busy} className="panel form-panel">
+        <legend>Details</legend>
+        <div className="fields-grid">
+          <Field label="Druckjahr"><input {...input('year')} inputMode="numeric" maxLength={4} placeholder="z. B. 1992" /></Field>
+          <Field label="Seriennummer"><input {...input('serial')} maxLength={TEXT_LIMIT} autoCapitalize="characters" spellCheck={false} /></Field>
+          <Field label="Breite (mm)"><input {...input('widthMm')} inputMode="decimal" maxLength={24} /></Field>
+          <Field label="Höhe (mm)"><input {...input('heightMm')} inputMode="decimal" maxLength={24} /></Field>
+          <Field label="Geschätzter Wert in EUR" hint="Manuell eingetragener Wert, kein Wechselkurs."><input {...input('eurCents')} inputMode="decimal" maxLength={12} placeholder="z. B. 12,50" /></Field>
+          <Field label="Zustand" hint="0 = perfekt · 10 = sehr schlecht">
+            <select value={fields.condition} onChange={event => update('condition', event.target.value)}>
+              <option value="">Nicht angegeben</option>
+              {Array.from({ length: 11 }, (_, n) => <option key={n} value={n}>{n === 0 ? '0 – perfekt' : n === 10 ? '10 – sehr schlecht' : n}</option>)}
+            </select>
+          </Field>
+        </div>
+      </fieldset>
+      <div className="fields-grid sides-grid">
+        {(['front', 'back'] as const).map(side => <fieldset key={side} disabled={busy} className="panel form-panel">
+          <legend>{sideLabels[side]}</legend>
+          <PhotoField side={side} blob={effectivePhoto(side)} update={value => setPhotos(current => ({ ...current, [side]: value }))} pending={delta => setPending(count => count + delta)} />
+          <Field label={`Motiv · ${sideLabels[side]}`}><input {...input(`${side}Motif`)} maxLength={TEXT_LIMIT} /></Field>
+          <Field label={`Notiz · ${sideLabels[side]}`}><textarea value={fields[`${side}Note`]} rows={3} maxLength={NOTE_LIMIT} onChange={event => update(`${side}Note`, event.target.value)} /></Field>
+        </fieldset>)}
+      </div>
+      <ErrorMessage text={error} />
+      <div className="form-actions">
+        <button type="submit" className="btn primary" disabled={busy || pending > 0}>{busy ? 'Wird gespeichert …' : 'Schein speichern'}</button>
+        <Link to={albumPath(initialSeries?.id)} className="btn secondary">Abbrechen</Link>
+        {note && <button type="button" className="btn danger" disabled={busy || pending > 0} onClick={() => void remove()}>Schein löschen</button>}
+      </div>
+    </form>
+  </>;
+}
