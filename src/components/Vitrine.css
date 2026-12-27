@@ -96,60 +96,79 @@ html:has(.vitrine[open]) { overflow: hidden; }
 .vitrine-origin-label { margin: 0; font-weight: 700; }
 .vitrine-origin { white-space: pre-wrap; overflow-wrap: anywhere; }
 
-/* The frame clips the complete scene, but the rotor must not flatten its individual faces. */
-.vitrine-stage.is-orbit { height: clamp(248px, min(58dvh, 62vw), 495px); }
+/* Clip the stage in a separate window, never on the paper's preserve-3d node. */
+.vitrine-stage.is-orbit { height: clamp(250px, min(62dvh, 67vw), 518px); }
 .vitrine-orbit {
-  position: relative;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   height: 100%;
+  background:
+    radial-gradient(ellipse at 39% 27%, hsl(var(--v-hue) var(--v-saturation) 38% / .33), transparent 64%),
+    radial-gradient(ellipse at 58% 109%, hsl(var(--v-hue) var(--v-saturation) 33% / .15), transparent 59%),
+    linear-gradient(154deg, var(--v-surface), var(--v-underlay));
+}
+.vitrine-orbit-window { min-height: 0; overflow: hidden; }
+.vitrine-orbit-help {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .vitrine-orbit-handle {
+  --paper-width: 86cqw;
   position: relative;
   display: grid;
   place-items: center;
+  height: 100%;
   container-type: size;
-  perspective: clamp(560px, 115vw, 1170px);
-  perspective-origin: center 49%;
   cursor: grab;
-  touch-action: none;
-  touch-action: pan-y pinch-zoom;
+  touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
 }
+.vitrine-orbit-handle.is-panning { touch-action: none; cursor: move; }
 .vitrine-orbit-handle.is-grabbing { cursor: grabbing; }
 .vitrine .vitrine-orbit-handle:focus-visible { outline-offset: -5px; border-radius: inherit; }
-.vitrine-orbit-handle::before {
-  content: '';
-  position: absolute;
-  inset: 16% 10% 6%;
-  border-radius: 50%;
-  background: radial-gradient(ellipse, hsl(var(--v-hue) var(--v-saturation) 49% / .25), transparent 70%);
+.vitrine-orbit-rotor, .vitrine-orbit-shadow {
+  grid-area: 1 / 1;
+  width: min(var(--paper-width), 690px, calc(77cqh * var(--note-ratio)));
+  aspect-ratio: var(--note-ratio);
   pointer-events: none;
 }
+.vitrine-orbit-shadow {
+  border-radius: 34%;
+  background: radial-gradient(ellipse, #010101eb 0%, #020304b0 46%, #05060a00 75%);
+  filter: blur(13px);
+}
 .vitrine-orbit-rotor {
-  --half-edge: 1.25px;
+  --half-edge: .45px;
   position: relative;
-  width: min(var(--v-note-width, 88cqw), 690px, calc(78cqh * var(--note-ratio)));
-  aspect-ratio: var(--note-ratio);
   transform-style: preserve-3d;
-  pointer-events: none;
 }
 .vitrine-orbit-face, .vitrine-orbit-edge { position: absolute; }
 .vitrine-orbit-face {
   inset: 0;
   overflow: hidden;
-  border-radius: 2px;
-  background: hsl(var(--v-hue) 12% 34%);
-  box-shadow: 0 15px 28px #04040966, 0 0 0 .5px #f4f4f141;
+  border-radius: 1px;
+  background: var(--v-surface);
+  box-shadow: 0 0 0 .45px #efebe44f;
 }
-/* Explicitly hide the inward face: WebKit can otherwise paint it on top of the outward one. */
+/* Explicit face culling prevents an inward image covering the outward face in WebKit. */
 .vitrine-orbit-rotor[data-facing="front"] .is-back,
 .vitrine-orbit-rotor[data-facing="back"] .is-front { visibility: hidden; }
 .vitrine-orbit-face.is-front { transform: translateZ(var(--half-edge)); }
 .vitrine-orbit-face.is-back { transform: rotateY(180deg) translateZ(var(--half-edge)); }
 .vitrine-orbit-face img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.vitrine-orbit-edge { background: hsl(var(--v-hue) 24% 68%); }
+.vitrine-orbit-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(112deg, rgb(255 255 255 / var(--paper-light-left)), transparent 52%, rgb(255 255 255 / var(--paper-light-right))),
+    linear-gradient(160deg, transparent 27%, rgb(0 0 0 / var(--paper-shade)));
+}
+.vitrine-orbit-edge { background: linear-gradient(90deg, #bfb6a7, #e1d9cc 52%, #a89d8f); }
 .vitrine-orbit-edge.is-left, .vitrine-orbit-edge.is-right { top: 0; bottom: 0; width: calc(2 * var(--half-edge)); }
 .vitrine-orbit-edge.is-left { left: calc(-1 * var(--half-edge)); transform: rotateY(90deg); }
 .vitrine-orbit-edge.is-right { right: calc(-1 * var(--half-edge)); transform: rotateY(90deg); }
@@ -157,14 +176,46 @@ html:has(.vitrine[open]) { overflow: hidden; }
 .vitrine-orbit-edge.is-top { top: calc(-1 * var(--half-edge)); transform: rotateX(90deg); }
 .vitrine-orbit-edge.is-bottom { bottom: calc(-1 * var(--half-edge)); transform: rotateX(90deg); }
 .vitrine-orbit-meta {
-  display: flex; align-items: center; justify-content: space-between; gap: 6px 12px;
-  margin: 0 clamp(5px, 1.8vw, 15px) clamp(5px, 1.8vw, 12px);
-  padding-left: 8px; color: var(--v-muted); font-size: .83rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 8px clamp(6px, 1.5vw, 14px);
+  border-top: 1px solid hsl(var(--v-hue) 22% 52% / .2);
+  background: hsl(var(--v-hue) 22% 7% / .48);
 }
-.vitrine .vitrine-turn { min-width: 90px; color: var(--v-highlight); }
+.vitrine-orbit-hint { margin-right: auto; color: var(--v-muted); font-size: .81rem; }
+.vitrine-orbit-meta button { touch-action: manipulation; }
+.vitrine .vitrine-turn { color: var(--v-highlight); }
+.vitrine-orbit-controls, .vitrine-orbit-zoom { display: flex; align-items: center; }
+.vitrine-orbit-controls { gap: 7px; }
+.vitrine .vitrine-orbit-pan { padding-inline: 10px; }
+.vitrine .vitrine-orbit-pan[aria-pressed="true"] { background: var(--v-button-hover); color: var(--v-highlight); border-color: currentColor; }
+.vitrine-orbit-zoom { border: 1px solid var(--v-edge); border-radius: 10px; background: var(--v-button); }
+.vitrine .vitrine-orbit-zoom button { width: 44px; border: 0; padding-inline: 4px; background: transparent; font-size: 1.1rem; }
+.vitrine .vitrine-orbit-zoom button:hover:not([aria-disabled="true"]) { background: var(--v-button-hover); }
+.vitrine .vitrine-orbit-zoom button + button { border-left: 1px solid var(--v-edge); }
+.vitrine .vitrine-orbit-zoom .vitrine-orbit-percent {
+  width: 60px;
+  border-radius: 0;
+  color: var(--v-highlight);
+  font-variant-numeric: tabular-nums;
+  font-size: .8rem;
+}
+@media (max-width: 580px) {
+  .vitrine-orbit-hint, .vitrine-orbit-pan span { display: none; }
+  .vitrine .vitrine-orbit-pan { width: 44px; padding-inline: 0; }
+}
 @media (max-width: 480px) {
   .vitrine { width: calc(100% - 16px); max-height: calc(100dvh - 16px); }
-  .vitrine-stage.is-orbit { height: clamp(214px, 69vw, 320px); }
-  .vitrine-orbit-rotor { --v-note-width: 92cqw; }
+  .vitrine-stage.is-orbit { height: clamp(238px, 77vw, 345px); }
+  .vitrine-orbit-handle { --paper-width: 89cqw; }
+  .vitrine-orbit-shadow { filter: blur(8px); }
   .vitrine-switch button { padding-inline: 9px; }
+}
+@media (max-width: 365px) {
+  .vitrine .vitrine-turn { width: 44px; padding-inline: 0; }
+  .vitrine-turn span { display: none; }
+  .vitrine-orbit-meta { column-gap: 5px; }
 }
