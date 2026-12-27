@@ -10,15 +10,53 @@
 .catalog-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); gap: .8rem; }
 .catalog-card { display: flex; flex-direction: column; gap: .35rem; min-width: 0; padding: 1rem; overflow-wrap: anywhere; }
 .catalog-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .55rem; font-size: .78rem; font-weight: 800; }
-.catalog-code { padding: .18rem .43rem; font-size: .72rem; border-radius: .4rem; background: #e6eee1; color: #2b503c; }
+.catalog-code { padding: .18rem .43rem; font-size: .72rem; border-radius: .4rem; background: var(--mint); color: var(--accent); }
 .catalog-card h2 { font-weight: 800; font-size: 1.08rem; line-height: 1.28; }
-.catalog-card-sub, .catalog-values-label { font-size: .79rem; color: #496557; }
+.catalog-card-sub, .catalog-values-label { font-size: .79rem; color: var(--muted); }
 .catalog-values-label { margin-top: .45rem; }
 .catalog-values, .catalog-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; }
 .catalog-values { margin: .2rem 0 .65rem; padding: 0; list-style-type: none; }
-.catalog-value { display: inline-flex; align-items: center; justify-content: center; gap: .25rem; min-block-size: 2.5rem; min-inline-size: 2.5rem; padding: .3rem .5rem; border: 1px solid #c8d3c7; border-radius: .4rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-.catalog-value:hover, .catalog-value.is-owned { background: #e6eee1; border-color: #7a9c84; }
+.catalog-value { display: inline-flex; align-items: center; justify-content: center; gap: .25rem; min-block-size: 2.5rem; min-inline-size: 2.5rem; padding: .3rem .5rem; border: 1px solid var(--control-line); border-radius: .4rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.catalog-value:hover, .catalog-value.is-owned { background: var(--mint); border-color: var(--aqua); }
 .catalog-card-actions { margin-top: auto; }
 .catalog-source { text-decoration: underline; text-underline-offset: 3px; padding: .4rem .15rem; }
 .catalog-pager { display: flex; justify-content: center; align-items: center; gap: .5rem 1rem; flex-wrap: wrap; padding: 1rem 0; }
-.catalog-saved { color: #285739; }
+.catalog-saved { color: var(--accent); }
+
+.catalog-value { min-block-size:44px; min-inline-size:44px; color:var(--ink); background:var(--recess); }
+.catalog-value.is-owned { color:var(--accent); }
+.catalog-value.has-profile { border-color:#b89b68; }
+.catalog-profile-dot { width:.42rem; height:.42rem; border-radius:50%; background:var(--gold); margin-inline-start:2px; flex:none; }
+.catalog-profile-counter strong { color:var(--gold); }
+.catalog-profile-coverage { color:var(--gold); font-size:.76rem; margin:0 0 .45rem; }
+.catalog-filter-actions { display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px; margin-top:.75rem; }
+.catalog-filter-actions .btn { margin:0; }
+.catalog-profile-toggle { display:flex; align-items:center; min-height:44px; gap:.55rem; color:var(--ink); font-weight:650; font-size:.85rem; cursor:pointer; }
+.catalog-profile-toggle input { width:1.1rem; height:1.1rem; accent-color:var(--aqua); }
+.bank-profile { box-sizing:border-box; position:fixed; inset:0; margin:auto; width:min(36rem, calc(100% - 24px)); max-width:none; max-height:calc(100% - 24px); max-height:calc(100dvh - 24px); overscroll-behavior:contain; overflow:auto; border:1px solid var(--control-line); border-radius:1.2rem; color:var(--ink); background:var(--panel); box-shadow:0 24px 64px #060c18b0; text-align:left; }
+.bank-profile::backdrop { background:#090f1bcb; }
+.bank-profile-content { padding:clamp(1rem,4vw,1.6rem); }
+.bank-profile-header { display:flex; justify-content:space-between; align-items:flex-start; gap:.65rem; }
+.bank-profile-header .eyebrow { color:var(--gold); margin:0 0 .35rem; }
+.bank-profile-header h2 { font-size:clamp(1.9rem,7vw,2.9rem); margin:0; line-height:1.05; }
+.bank-profile-header .btn { flex-shrink:0; min-height:44px; }
+.bank-profile-series { color:var(--muted); margin-top:.45rem; overflow-wrap:anywhere; }
+.bank-profile-facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(12rem,100%),1fr)); gap:.55rem; margin:1rem 0 0; }
+.bank-profile-facts > div,.bank-profile-empty { padding:.7rem .85rem; background:var(--recess); border:1px solid var(--line); border-radius:.75rem; }
+.bank-profile-facts dt { color:var(--accent); font-weight:740; font-size:.8rem; margin-bottom:.25rem; }
+.bank-profile-facts dd,.bank-profile-detail,.bank-profile-empty { margin:0; font-size:.93rem; line-height:1.52; }
+.bank-profile-detail,.bank-profile-empty { margin-top:.85rem; }
+.bank-profile-reference { color:var(--muted); font-size:.8rem; margin-top:.85rem; }
+.bank-profile-reference a { color:var(--accent); text-decoration:underline; text-underline-offset:.17em; overflow-wrap:anywhere; }
+.bank-profile-actions { display:flex; margin-top:1rem; border-top:1px solid var(--line); padding-top:.85rem; }
+@media(max-width:540px) {
+  .catalog-counts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem .8rem; }
+  .catalog-counts span { font-size:.74rem; }
+  .catalog-card { padding:.9rem; }
+  .bank-profile { inset:auto 0 max(8px,env(safe-area-inset-bottom)); margin-inline:auto; }
+  .bank-profile-actions .btn { width:100%; }
+}
+
+.catalog-intro p { line-height:1.62; }
+.catalog-card-sub,.catalog-values-label,.catalog-profile-coverage { font-size:.82rem; }
+.catalog-profile-toggle input { width:1.2rem; height:1.2rem; }

@@ -1,3 +1,4 @@
+import { banknoteProfile } from './catalogProfiles';
 import rows from '../data/banknote-catalog.json';
 import { de, decimal, seriesKey } from './model';
 import type { Series, SeriesIdentity } from './model';
@@ -45,7 +46,18 @@ export function searchCatalog({ query = '', region = '', country = '', kind = ''
   if (value.trim() && !amount) return [];
   return catalog.filter(row => (!region || row.region === region) && (!country || row.country === country || row.aliases?.includes(country))
     && (!kind || row.kind === kind) && (!amount || row.expected.includes(amount))
-    && tokens.every(token => searchable.get(row.id)?.includes(token)));
+    && matchesWords(row));
+
+  function matchesWords(row: CatalogEntry) {
+    const terms = tokens.filter(token => !searchable.get(row.id)?.includes(token));
+    if (!terms.length) return true;
+    return (amount ? [amount] : row.expected).some(denomination => {
+      const info = banknoteProfile(row.id, denomination);
+      if (!info) return false;
+      const motifs = searchKey([info.front, info.back, info.detail].join(' '));
+      return terms.every(term => motifs.includes(term));
+    });
+  }
 }
 
 export function catalogCollectionIndex(series: Series[]) {

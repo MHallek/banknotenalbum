@@ -1,0 +1,2103 @@
+{
+  "sources": {
+    "ecb": {
+      "name": "Europäische Zentralbank",
+      "url": "https://www.ecb.europa.eu/euro/banknotes/current/design/html/index.de.html"
+    },
+    "ecb500": {
+      "name": "EZB-Beschluss · EUR-Lex",
+      "url": "https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:02013D0010-20210104"
+    },
+    "bbk3": {
+      "name": "Deutsche Bundesbank",
+      "url": "https://www.bundesbank.de/de/aufgaben/bargeld/dm-banknoten-und-muenzen/dm-banknoten-599482"
+    },
+    "ddr": {
+      "name": "Deutsche Bundesbank · Bildarchiv",
+      "url": "https://www.bundesbank.de/de/bundesbank/numismatik/bildarchiv/banknoten-deutsche-demokratische-republik--607272"
+    },
+    "boe5": {
+      "name": "Bank of England",
+      "url": "https://www.bankofengland.co.uk/banknotes/5-pound-note"
+    },
+    "boe10": {
+      "name": "Bank of England",
+      "url": "https://www.bankofengland.co.uk/banknotes/polymer-10-pound-note"
+    },
+    "boe20": {
+      "name": "Bank of England",
+      "url": "https://www.bankofengland.co.uk/banknotes/polymer-20-pound-note"
+    },
+    "boe50": {
+      "name": "Bank of England",
+      "url": "https://www.bankofengland.co.uk/banknotes/polymer-50-pound-note"
+    },
+    "boe-archive": {
+      "name": "Bank of England · Historische Banknoten",
+      "url": "https://www.bankofengland.co.uk/banknotes/withdrawn-banknotes"
+    },
+    "snb8": {
+      "name": "Schweizerische Nationalbank · 8. Serie",
+      "url": "https://www.snb.ch/de/the-snb/mandates-goals/cash/all-series#series8"
+    },
+    "snb9": {
+      "name": "Schweizerische Nationalbank · 9. Serie",
+      "url": "https://www.snb.ch/de/the-snb/mandates-goals/cash/series-9"
+    },
+    "nok50": {
+      "name": "Norges Bank",
+      "url": "https://www.norges-bank.no/en/topics/notes-and-coins/legal-tender-notes-coins/50-krone-note/"
+    },
+    "nok100": {
+      "name": "Norges Bank",
+      "url": "https://www.norges-bank.no/en/topics/notes-and-coins/legal-tender-notes-coins/100-krone-note/"
+    },
+    "nok200": {
+      "name": "Norges Bank",
+      "url": "https://www.norges-bank.no/en/topics/notes-and-coins/legal-tender-notes-coins/200-krone-note/"
+    },
+    "nok500": {
+      "name": "Norges Bank",
+      "url": "https://www.norges-bank.no/en/topics/notes-and-coins/legal-tender-notes-coins/500-krone-note/"
+    },
+    "nok1000": {
+      "name": "Norges Bank",
+      "url": "https://www.norges-bank.no/en/topics/notes-and-coins/legal-tender-notes-coins/1000-krone-note/"
+    },
+    "sek20": {
+      "name": "Sveriges Riksbank",
+      "url": "https://www.riksbank.se/en-gb/payments--cash/notes--coins/notes/valid-banknotes/20-krona-banknote/"
+    },
+    "sek50": {
+      "name": "Sveriges Riksbank",
+      "url": "https://www.riksbank.se/en-gb/payments--cash/notes--coins/notes/valid-banknotes/50-krona-banknote/"
+    },
+    "sek100": {
+      "name": "Sveriges Riksbank",
+      "url": "https://www.riksbank.se/en-gb/payments--cash/notes--coins/notes/valid-banknotes/100-krona-banknote/"
+    },
+    "sek200": {
+      "name": "Sveriges Riksbank",
+      "url": "https://www.riksbank.se/en-gb/payments--cash/notes--coins/notes/valid-banknotes/200-krona-banknote/"
+    },
+    "sek500": {
+      "name": "Sveriges Riksbank",
+      "url": "https://www.riksbank.se/en-gb/payments--cash/notes--coins/notes/valid-banknotes/500-krona-banknote/"
+    },
+    "sek1000": {
+      "name": "Sveriges Riksbank",
+      "url": "https://www.riksbank.se/en-gb/payments--cash/notes--coins/notes/valid-banknotes/1000-krona-banknote/"
+    },
+    "se-tumba": {
+      "name": "Sveriges Riksbank",
+      "url": "https://www.riksbank.se/en-gb/payments--cash/notes--coins/notes/valid-banknotes/commemorative-banknote/"
+    },
+    "czk100": {
+      "name": "Česká národní banka",
+      "url": "https://www.cnb.cz/en/banknotes-and-coins/banknotes/100-czk/"
+    },
+    "czk200": {
+      "name": "Česká národní banka",
+      "url": "https://www.cnb.cz/en/banknotes-and-coins/banknotes/200-czk/"
+    },
+    "czk500": {
+      "name": "Česká národní banka",
+      "url": "https://www.cnb.cz/en/banknotes-and-coins/banknotes/500-czk/"
+    },
+    "czk1000": {
+      "name": "Česká národní banka",
+      "url": "https://www.cnb.cz/en/banknotes-and-coins/banknotes/1000-czk/"
+    },
+    "czk2000": {
+      "name": "Česká národní banka",
+      "url": "https://www.cnb.cz/en/banknotes-and-coins/banknotes/2000-czk/"
+    },
+    "czk5000": {
+      "name": "Česká národní banka",
+      "url": "https://www.cnb.cz/en/banknotes-and-coins/banknotes/5000-czk/"
+    },
+    "pl-act": {
+      "name": "Polnisches Amtsblatt · Ausgabebeschluss",
+      "url": "https://eli.gov.pl/eli/MP/2014/240/ogl"
+    },
+    "pl200": {
+      "name": "Polnisches Amtsblatt · Ausgabebeschluss",
+      "url": "https://eli.gov.pl/eli/MP/2016/90/ogl"
+    },
+    "pl500": {
+      "name": "Polnisches Amtsblatt · Ausgabebeschluss",
+      "url": "https://eli.gov.pl/eli/MP/2017/252/ogl"
+    },
+    "boj": {
+      "name": "Bank of Japan",
+      "url": "https://www.boj.or.jp/en/note_tfjgs/note/valid/issue.htm"
+    },
+    "bojd": {
+      "name": "Bank of Japan · Serie D",
+      "url": "https://www.boj.or.jp/note_tfjgs/note/security/gizod.htm"
+    },
+    "bok": {
+      "name": "Bank of Korea",
+      "url": "https://www.bok.or.kr/eng/main/contents.do?menuNo=400112"
+    },
+    "pbc15": {
+      "name": "People’s Bank of China · Archivkopie",
+      "url": "https://web.archive.org/web/20151114192035/http://www.pbc.gov.cn:80/rmyh/xbrmb/index.html"
+    },
+    "pbc19": {
+      "name": "People’s Bank of China · Fassung 2019",
+      "url": "https://www.pbc.gov.cn/rmyh/2019rmb/index.html"
+    },
+    "pbc20": {
+      "name": "People’s Bank of China · Fassung 2020",
+      "url": "https://www.pbc.gov.cn/rmyh/2020rmb/index.html"
+    },
+    "usd1": {
+      "name": "U.S. Currency Education Program",
+      "url": "https://www.uscurrency.gov/denominations/1"
+    },
+    "usd2": {
+      "name": "U.S. Currency Education Program",
+      "url": "https://www.uscurrency.gov/denominations/2"
+    },
+    "usd5": {
+      "name": "U.S. Currency Education Program",
+      "url": "https://www.uscurrency.gov/denominations/5"
+    },
+    "usd10": {
+      "name": "U.S. Currency Education Program",
+      "url": "https://www.uscurrency.gov/denominations/10"
+    },
+    "usd20": {
+      "name": "U.S. Currency Education Program",
+      "url": "https://www.uscurrency.gov/denominations/20"
+    },
+    "usd50": {
+      "name": "U.S. Currency Education Program",
+      "url": "https://www.uscurrency.gov/denominations/50"
+    },
+    "usd100": {
+      "name": "U.S. Currency Education Program",
+      "url": "https://www.uscurrency.gov/denominations/100"
+    },
+    "ca-front": {
+      "name": "Bank of Canada Museum · Frontiers",
+      "url": "https://www.bankofcanadamuseum.ca/complete-bank-note-series/2011-2013-polymer-series/"
+    },
+    "ca-vertical": {
+      "name": "Bank of Canada",
+      "url": "https://www.bankofcanada.ca/banknotes/vertical-10-note-security-features/vertical-10-note-design-elements/"
+    },
+    "ca-queen": {
+      "name": "Bank of Canada Museum",
+      "url": "https://www.bankofcanadamuseum.ca/complete-bank-note-series/2011-2013-polymer-series/polymer-series-20-commemorative-note/"
+    },
+    "ca-150": {
+      "name": "Bank of Canada Museum",
+      "url": "https://www.bankofcanadamuseum.ca/complete-bank-note-series/canada-150-commemorative-bank-note/"
+    },
+    "ca-1935": {
+      "name": "Bank of Canada Museum · Erste Serie",
+      "url": "https://www.bankofcanadamuseum.ca/complete-bank-note-series/1935-first-series/"
+    },
+    "ca-1937": {
+      "name": "Bank of Canada Museum · Zweisprachige Serie",
+      "url": "https://www.bankofcanadamuseum.ca/complete-bank-note-series/1937-bilingual-series/"
+    },
+    "ca-1954": {
+      "name": "Bank of Canada Museum · Canadian Landscape",
+      "url": "https://www.bankofcanadamuseum.ca/complete-bank-note-series/1954-canadian-landscape-series/"
+    },
+    "ca-1967": {
+      "name": "Bank of Canada Museum",
+      "url": "https://www.bankofcanadamuseum.ca/complete-bank-note-series/1954-canadian-landscape-series/canadian-landscape-series-1-commemorative-note/"
+    },
+    "ca-scenes": {
+      "name": "Bank of Canada Museum · Scenes of Canada",
+      "url": "https://www.bankofcanadamuseum.ca/complete-bank-note-series/1969-1979-scenes-canada-series/"
+    },
+    "ca-birds": {
+      "name": "Bank of Canada Museum · Birds of Canada",
+      "url": "https://www.bankofcanadamuseum.ca/complete-bank-note-series/1986-the-birds-of-canada-series/"
+    },
+    "ca-journey": {
+      "name": "Bank of Canada Museum · Canadian Journey",
+      "url": "https://www.bankofcanadamuseum.ca/complete-bank-note-series/2001-2006-canadian-journey-series/"
+    },
+    "au-next": {
+      "name": "Reserve Bank of Australia",
+      "url": "https://banknotes.rba.gov.au/banknote-features/explore/"
+    },
+    "nz7": {
+      "name": "Reserve Bank of New Zealand",
+      "url": "https://www.rbnz.govt.nz/money-and-cash/banknotes/banknotes-in-circulation"
+    },
+    "brl2": {
+      "name": "Banco Central do Brasil",
+      "url": "https://www.bcb.gov.br/dinheirobrasileiro/es/segunda-familia-cedulas.html"
+    },
+    "mxn20": {
+      "name": "Banco de México",
+      "url": "https://www.banxico.org.mx/billetes-y-monedas/billete-20-pesos-conmemorat.html"
+    },
+    "mxn50": {
+      "name": "Banco de México",
+      "url": "https://www.banxico.org.mx/billetes-y-monedas/billete-50-pesos-familia-g.html"
+    },
+    "mxn100": {
+      "name": "Banco de México",
+      "url": "https://www.banxico.org.mx/billetes-y-monedas/billete-100-pesos-familia-g.html"
+    },
+    "mxn200": {
+      "name": "Banco de México",
+      "url": "https://www.banxico.org.mx/billetes-y-monedas/billete-200-pesos-familia-g.html"
+    },
+    "mxn500": {
+      "name": "Banco de México",
+      "url": "https://www.banxico.org.mx/billetes-y-monedas/billete-500-pesos-familia-g-c.html"
+    },
+    "mxn1000": {
+      "name": "Banco de México",
+      "url": "https://www.banxico.org.mx/billetes-y-monedas/billete-1000-pesos-familia-.html"
+    },
+    "sarb": {
+      "name": "South African Reserve Bank",
+      "url": "https://www.resbank.co.za/en/home/what-we-do/banknotes-and-coin/Banknotes"
+    },
+    "hkma18": {
+      "name": "Hong Kong Monetary Authority",
+      "url": "https://www.hkma.gov.hk/eng/news-and-media/press-releases/2018/07/20180724-5/"
+    },
+    "th17": {
+      "name": "Bank of Thailand",
+      "url": "https://www.bot.or.th/en/our-roles/banknotes/History-and-Series-of-Banknote-And-Commemorative/banknotes-series/banknote-series17.html"
+    },
+    "bbk1-notes": {
+      "name": "Motivtabelle zu den DM-Banknoten",
+      "url": "https://de.wikipedia.org/wiki/Bargeld_der_Deutschen_Mark#Abbildungen_und_Abmessungen_2"
+    },
+    "bbk3a": {
+      "name": "Deutsche Bundesbank · Bildarchiv",
+      "url": "https://www.bundesbank.de/de/bundesbank/numismatik/bildarchiv/banknoten-der-serie-bbk-iii-iiia--607250"
+    },
+    "dk-current": {
+      "name": "Danmarks Nationalbank · Umlaufnoten",
+      "url": "https://www.nationalbanken.dk/en/what-we-do/notes-and-coins/danish-banknotes-today"
+    },
+    "dk-older": {
+      "name": "Danmarks Nationalbank · Übersicht älterer Banknoten",
+      "url": "https://www.nationalbanken.dk/en/the-future-of-cash"
+    },
+    "hkma-history": {
+      "name": "Hong Kong Monetary Authority · Banknotengeschichte",
+      "url": "https://www.hkma.gov.hk/eng/key-functions/money/hong-kong-currency/money-past-and-present/history-and-evolution-of-notes-in-hong-kong/"
+    },
+    "hkma10-a": {
+      "name": "Hong Kong Monetary Authority · Ausgabeankündigung",
+      "url": "https://www.hkma.gov.hk/eng/news-and-media/press-releases/2011/12/20111228-3/"
+    },
+    "hkma10-b": {
+      "name": "Hong Kong Monetary Authority · Ausgabeankündigung",
+      "url": "https://www.hkma.gov.hk/eng/news-and-media/press-releases/2011/11/20111115-5/"
+    },
+    "hkma10-c": {
+      "name": "Hong Kong Monetary Authority · Ausgabeankündigung",
+      "url": "https://www.hkma.gov.hk/eng/news-and-media/press-releases/2011/02/20110215-7/"
+    },
+    "hkma10-d": {
+      "name": "Hong Kong Monetary Authority · Ausgabeankündigung",
+      "url": "https://www.hkma.gov.hk/eng/news-and-media/press-releases/2010/11/20101124-3/"
+    },
+    "rupee-heritage": {
+      "name": "The Times of India · Motive indischer Banknoten",
+      "url": "https://timesofindia.indiatimes.com/articleshowprint/120339799.cms"
+    }
+  },
+  "entries": {
+    "eur:first": {
+      "5": {
+        "source": "ecb",
+        "front": "Fenster oder Tor: Klassik.",
+        "back": "Brücke im selben Stil und schematische Europakarte.",
+        "detail": "Die Bauwerke sind fiktiv."
+      },
+      "10": {
+        "source": "ecb",
+        "front": "Fenster oder Tor: Romanik.",
+        "back": "Brücke im selben Stil und schematische Europakarte.",
+        "detail": "Die Bauwerke sind fiktiv."
+      },
+      "20": {
+        "source": "ecb",
+        "front": "Fenster oder Tor: Gotik.",
+        "back": "Brücke im selben Stil und schematische Europakarte.",
+        "detail": "Die Bauwerke sind fiktiv."
+      },
+      "50": {
+        "source": "ecb",
+        "front": "Fenster oder Tor: Renaissance.",
+        "back": "Brücke im selben Stil und schematische Europakarte.",
+        "detail": "Die Bauwerke sind fiktiv."
+      },
+      "100": {
+        "source": "ecb",
+        "front": "Fenster oder Tor: Barock und Rokoko.",
+        "back": "Brücke im selben Stil und schematische Europakarte.",
+        "detail": "Die Bauwerke sind fiktiv."
+      },
+      "200": {
+        "source": "ecb",
+        "front": "Fenster oder Tor: Eisen- und Glasarchitektur des 19. Jahrhunderts.",
+        "back": "Brücke im selben Stil und schematische Europakarte.",
+        "detail": "Die Bauwerke sind fiktiv."
+      },
+      "500": {
+        "source": "ecb500",
+        "front": "Architektur des 20. Jahrhunderts.",
+        "back": "Brücke und Europakarte.",
+        "detail": "Der 500-Euro-Schein gehört zur ersten Serie, nicht zur Europa-Serie."
+      }
+    },
+    "eur:europa": {
+      "5": {
+        "source": "ecb",
+        "front": "Fenster oder Tor: Klassik.",
+        "back": "Brücke im selben Stil und schematische Europakarte.",
+        "detail": "Die Bauwerke sind fiktiv. Die Karte dieser Serie zeigt auch Malta und Zypern."
+      },
+      "10": {
+        "source": "ecb",
+        "front": "Fenster oder Tor: Romanik.",
+        "back": "Brücke im selben Stil und schematische Europakarte.",
+        "detail": "Die Bauwerke sind fiktiv. Die Karte dieser Serie zeigt auch Malta und Zypern."
+      },
+      "20": {
+        "source": "ecb",
+        "front": "Fenster oder Tor: Gotik.",
+        "back": "Brücke im selben Stil und schematische Europakarte.",
+        "detail": "Die Bauwerke sind fiktiv. Die Karte dieser Serie zeigt auch Malta und Zypern."
+      },
+      "50": {
+        "source": "ecb",
+        "front": "Fenster oder Tor: Renaissance.",
+        "back": "Brücke im selben Stil und schematische Europakarte.",
+        "detail": "Die Bauwerke sind fiktiv. Die Karte dieser Serie zeigt auch Malta und Zypern."
+      },
+      "100": {
+        "source": "ecb",
+        "front": "Fenster oder Tor: Barock und Rokoko.",
+        "back": "Brücke im selben Stil und schematische Europakarte.",
+        "detail": "Die Bauwerke sind fiktiv. Die Karte dieser Serie zeigt auch Malta und Zypern."
+      },
+      "200": {
+        "source": "ecb",
+        "front": "Fenster oder Tor: Eisen- und Glasarchitektur des 19. Jahrhunderts.",
+        "back": "Brücke im selben Stil und schematische Europakarte.",
+        "detail": "Die Bauwerke sind fiktiv. Die Karte dieser Serie zeigt auch Malta und Zypern."
+      }
+    },
+    "de:bbk3": {
+      "5": {
+        "source": "bbk3",
+        "front": "Bettina von Arnim; Gut Wiepersdorf und historische Gebäude Berlins.",
+        "back": "Brandenburger Tor.",
+        "detail": "Erstausgabe: 27. Oktober 1992."
+      },
+      "10": {
+        "source": "bbk3",
+        "front": "Carl Friedrich Gauß und das historische Göttingen.",
+        "back": "Ein Vermessungsinstrument, wie es Gauß benutzte.",
+        "detail": "Erstausgabe: 16. April 1991."
+      },
+      "20": {
+        "source": "bbk3",
+        "front": "Annette von Droste-Hülshoff und historische Gebäude in Meersburg.",
+        "back": "Schreibfeder und eine Buche als Verweis auf „Die Judenbuche“.",
+        "detail": "Erstausgabe: 30. März 1992."
+      },
+      "50": {
+        "source": "bbk3",
+        "front": "Balthasar Neumann und Würzburger Bauten.",
+        "back": "Treppenhaus der Würzburger Residenz und Längsschnitt der Abteikirche Neresheim.",
+        "detail": "Erstausgabe: 30. September 1991."
+      },
+      "100": {
+        "source": "bbk3",
+        "front": "Clara Schumann und das historische Leipzig.",
+        "back": "Konzertflügel und Hoch’sches Konservatorium, an dem Clara Schumann lehrte.",
+        "detail": "Erstausgabe: 1. Oktober 1990."
+      },
+      "200": {
+        "source": "bbk3",
+        "front": "Paul Ehrlich und historische Gebäude Frankfurts.",
+        "back": "Ein Mikroskop als Hinweis auf Ehrlichs Arbeit.",
+        "detail": "Erstausgabe: 1. Oktober 1990."
+      },
+      "500": {
+        "source": "bbk3",
+        "front": "Maria Sibylla Merian und das historische Nürnberg.",
+        "back": "Löwenzahn mit Raupe und Falter.",
+        "detail": "Erstausgabe: 27. Oktober 1992."
+      },
+      "1000": {
+        "source": "bbk3",
+        "front": "Wilhelm und Jacob Grimm vor dem historischen Kassel.",
+        "back": "Das „Deutsche Wörterbuch“ und die Königliche Bibliothek in Berlin.",
+        "detail": "Erstausgabe: 27. Oktober 1992."
+      }
+    },
+    "ddr:portrait": {
+      "5": {
+        "source": "ddr",
+        "front": "Thomas Müntzer.",
+        "back": "Ernteszene mit Mähdrescher und Lastwagen."
+      },
+      "10": {
+        "source": "ddr",
+        "front": "Clara Zetkin.",
+        "back": "Eine Frau am Schaltpult."
+      },
+      "20": {
+        "source": "ddr",
+        "front": "Johann Wolfgang von Goethe.",
+        "back": "Schulkinder vor einem Schulgebäude."
+      },
+      "50": {
+        "source": "ddr",
+        "front": "Friedrich Engels.",
+        "back": "Industrieanlage in Schwedt."
+      },
+      "100": {
+        "source": "ddr",
+        "front": "Karl Marx.",
+        "back": "Ost-Berlin mit Bauten rund um Unter den Linden, darunter der Palast der Republik."
+      }
+    },
+    "gb:g-queen": {
+      "5": {
+        "source": "boe5",
+        "front": "Königin Elisabeth II.",
+        "back": "Winston Churchill und Westminster mit dem Elizabeth Tower.",
+        "detail": "Polymerbanknote der Serie G."
+      },
+      "10": {
+        "source": "boe10",
+        "front": "Königin Elisabeth II.",
+        "back": "Jane Austen, Elizabeth Bennet aus „Stolz und Vorurteil“ und Godmersham Park House.",
+        "detail": "Polymerbanknote der Serie G."
+      },
+      "20": {
+        "source": "boe20",
+        "front": "Königin Elisabeth II.",
+        "back": "Selbstporträt von J. M. W. Turner und sein Gemälde „The Fighting Temeraire“.",
+        "detail": "Polymerbanknote der Serie G."
+      },
+      "50": {
+        "source": "boe50",
+        "front": "Königin Elisabeth II.",
+        "back": "Alan Turing, der Computerentwurf Pilot ACE und Turings Geburtsdatum in Binärdarstellung.",
+        "detail": "Polymerbanknote der Serie G."
+      }
+    },
+    "gb:g-king": {
+      "5": {
+        "source": "boe5",
+        "front": "König Charles III.",
+        "back": "Winston Churchill und Westminster mit dem Elizabeth Tower.",
+        "detail": "Polymerbanknote der Serie G. Die Charles-Variante kam im Juni 2024 in Umlauf."
+      },
+      "10": {
+        "source": "boe10",
+        "front": "König Charles III.",
+        "back": "Jane Austen, Elizabeth Bennet aus „Stolz und Vorurteil“ und Godmersham Park House.",
+        "detail": "Polymerbanknote der Serie G. Die Charles-Variante kam im Juni 2024 in Umlauf."
+      },
+      "20": {
+        "source": "boe20",
+        "front": "König Charles III.",
+        "back": "Selbstporträt von J. M. W. Turner und sein Gemälde „The Fighting Temeraire“.",
+        "detail": "Polymerbanknote der Serie G. Die Charles-Variante kam im Juni 2024 in Umlauf."
+      },
+      "50": {
+        "source": "boe50",
+        "front": "König Charles III.",
+        "back": "Alan Turing, der Computerentwurf Pilot ACE und Turings Geburtsdatum in Binärdarstellung.",
+        "detail": "Polymerbanknote der Serie G. Die Charles-Variante kam im Juni 2024 in Umlauf."
+      }
+    },
+    "gb:f": {
+      "20": {
+        "source": "boe-archive",
+        "detail": "Erstausgabe: 13. März 2007. Die Bank of England beschreibt die Grundfarbe als Violett."
+      },
+      "50": {
+        "source": "boe-archive",
+        "detail": "Erstausgabe: 2. November 2011. Die Bank of England beschreibt die Grundfarbe als Rot."
+      }
+    },
+    "gb:e": {
+      "5": {
+        "source": "boe-archive",
+        "front": "Elisabeth II.",
+        "back": "George Stephenson.",
+        "detail": "Erstausgabe: 7. Juni 1990."
+      },
+      "10": {
+        "source": "boe-archive",
+        "front": "Elisabeth II.",
+        "back": "Charles Dickens.",
+        "detail": "Erstausgabe: 29. April 1992."
+      },
+      "20": {
+        "source": "boe-archive",
+        "front": "Elisabeth II.",
+        "back": "Michael Faraday.",
+        "detail": "Erstausgabe: 5. Juni 1991."
+      },
+      "50": {
+        "source": "boe-archive",
+        "front": "Elisabeth II.",
+        "back": "John Houblon.",
+        "detail": "Erstausgabe: 20. April 1994."
+      }
+    },
+    "gb:e-revised": {
+      "5": {
+        "source": "boe-archive",
+        "detail": "Die grün gehaltene Variante kam am 21. Mai 2002 in Umlauf."
+      },
+      "10": {
+        "source": "boe-archive",
+        "detail": "Die überwiegend orangebraune Variante kam am 7. November 2000 in Umlauf."
+      },
+      "20": {
+        "source": "boe-archive",
+        "detail": "Die überwiegend violette Variante kam am 22. Juni 1999 in Umlauf."
+      }
+    },
+    "gb:d": {
+      "1": {
+        "source": "boe-archive",
+        "front": "Elisabeth II.",
+        "back": "Isaac Newton.",
+        "detail": "Erstausgabe: 9. Februar 1978. Ab 1983 wurde der Schein nach und nach durch die Pfundmünze ersetzt."
+      },
+      "5": {
+        "source": "boe-archive",
+        "front": "Elisabeth II.",
+        "back": "Der Duke of Wellington.",
+        "detail": "Erstausgabe: 11. November 1971."
+      },
+      "10": {
+        "source": "boe-archive",
+        "front": "Elisabeth II.",
+        "back": "Florence Nightingale.",
+        "detail": "Erstausgabe: 20. Februar 1975."
+      },
+      "20": {
+        "source": "boe-archive",
+        "front": "Elisabeth II.",
+        "back": "William Shakespeare.",
+        "detail": "Erstausgabe: 9. Juli 1970."
+      },
+      "50": {
+        "source": "boe-archive",
+        "front": "Elisabeth II.",
+        "back": "Christopher Wren.",
+        "detail": "Erstausgabe: 20. März 1981."
+      }
+    },
+    "gb:c": {
+      "0.5": {
+        "source": "boe-archive",
+        "front": "Elisabeth II.",
+        "detail": "Die rotbraune 10-Schilling-Note kam im Oktober 1961 in Umlauf."
+      },
+      "1": {
+        "source": "boe-archive",
+        "front": "Elisabeth II.",
+        "detail": "Die grüne Note war der erste Einpfundschein der Bank of England mit einem Monarchenporträt."
+      },
+      "5": {
+        "source": "boe-archive",
+        "front": "Elisabeth II.",
+        "detail": "Die blaue Note war der erste Fünfpfundschein der Bank of England mit einem Monarchenporträt."
+      },
+      "10": {
+        "source": "boe-archive",
+        "front": "Elisabeth II.",
+        "detail": "Die braune Note kam im Februar 1964 in Umlauf."
+      }
+    },
+    "gb:b": {
+      "5": {
+        "source": "boe-archive",
+        "front": "Britannia mit Helm.",
+        "detail": "Die blaue Note wurde im Februar 1957 erstmals ausgegeben."
+      }
+    },
+    "gb:a": {
+      "0.5": {
+        "source": "boe-archive",
+        "detail": "Die erste Auflage der rotbraunen 10-Schilling-Note erschien am 22. November 1928."
+      },
+      "1": {
+        "source": "boe-archive",
+        "detail": "Die erste Auflage des grünen Einpfundscheins erschien am 22. November 1928."
+      }
+    },
+    "gb:war": {
+      "0.5": {
+        "source": "boe-archive",
+        "detail": "Die Bank of England gab diese mauvefarbene und graue 10-Schilling-Notausgabe am 2. April 1940 heraus."
+      },
+      "1": {
+        "source": "boe-archive",
+        "detail": "Die hellblaue und orangefarbene Kriegsnotausgabe erschien am 29. März 1940."
+      }
+    },
+    "ch:8": {
+      "10": {
+        "source": "snb8",
+        "front": "Le Corbusier.",
+        "back": "Architektur des Regierungsviertels in Chandigarh."
+      },
+      "20": {
+        "source": "snb8",
+        "front": "Arthur Honegger.",
+        "back": "Motive seines Orchesterstücks „Pacific 231“."
+      },
+      "50": {
+        "source": "snb8",
+        "front": "Sophie Taeuber-Arp.",
+        "back": "Ihr „Tête Dada“ (Dada-Kopf)."
+      },
+      "100": {
+        "source": "snb8",
+        "front": "Alberto Giacometti.",
+        "back": "Seine Figur „L’Homme qui marche I“."
+      },
+      "200": {
+        "source": "snb8",
+        "front": "Charles Ferdinand Ramuz.",
+        "back": "Derborence und die Weinlandschaft Lavaux."
+      },
+      "1000": {
+        "source": "snb8",
+        "front": "Jacob Burckhardt.",
+        "back": "Der Palazzo Strozzi in Florenz."
+      }
+    },
+    "ch:9": {
+      "10": {
+        "source": "snb9",
+        "front": "Hände mit Taktstock.",
+        "back": "Uhrwerk und Eisenbahntunnel.",
+        "detail": "Thema: Zeit."
+      },
+      "20": {
+        "source": "snb9",
+        "front": "Hände mit Prisma.",
+        "back": "Schmetterling und das Filmfestival in Locarno.",
+        "detail": "Thema: Licht."
+      },
+      "50": {
+        "source": "snb9",
+        "front": "Eine Hand mit Löwenzahn.",
+        "back": "Alpengipfel und Gleitschirm.",
+        "detail": "Thema: Wind."
+      },
+      "100": {
+        "source": "snb9",
+        "front": "Hände schöpfen Wasser.",
+        "back": "Historische Walliser Bewässerungskanäle, die Suonen.",
+        "detail": "Thema: Wasser."
+      },
+      "200": {
+        "source": "snb9",
+        "front": "Drei Finger veranschaulichen Raumachsen.",
+        "back": "Teilchendetektor und Teilchenkollision.",
+        "detail": "Thema: Materie."
+      },
+      "1000": {
+        "source": "snb9",
+        "front": "Zwei Hände beim Handschlag.",
+        "back": "Das Schweizer Parlament.",
+        "detail": "Thema: Sprache."
+      }
+    },
+    "no:8": {
+      "50": {
+        "source": "nok50",
+        "front": "Leuchtturm Utvær.",
+        "back": "Verpixeltes Leuchtturmsignal und der Große Wagen."
+      },
+      "100": {
+        "source": "nok100",
+        "front": "Wikingerschiff von Gokstad und ein moderner Schiffsbug.",
+        "back": "Verpixeltes Frachtschiff am Horizont, Globus und ein Teil des Sternbilds Orion."
+      },
+      "200": {
+        "source": "nok200",
+        "front": "Kabeljau, Heringe und ein Fischernetz.",
+        "back": "Verpixeltes Fischerboot und ein Seezeichen."
+      },
+      "500": {
+        "source": "nok500",
+        "front": "Rettungsschiff RS 14 „Stavanger“.",
+        "back": "Verpixelte Ölplattform und das Gasleitungsnetz der Nordsee."
+      },
+      "1000": {
+        "source": "nok1000",
+        "front": "Eine Welle auf offener See.",
+        "back": "Verpixelter Meereshorizont bei Sturm und Darstellungen von Wassermolekülen."
+      }
+    },
+    "se:portrait": {
+      "20": {
+        "source": "sek20",
+        "front": "Astrid Lindgren und Pippi Langstrumpf.",
+        "back": "Ein Waldweg mit Steinmauer in Småland."
+      },
+      "50": {
+        "source": "sek50",
+        "front": "Evert Taube und Noten aus „Så länge skutan kan gå“.",
+        "back": "Die Küste von Bohuslän mit Leuchtturm und einer Felsritzung von Vitlycke."
+      },
+      "100": {
+        "source": "sek100",
+        "front": "Greta Garbo und Filmstreifen.",
+        "back": "Stockholm mit Parlament, Königsschloss und Rathaus."
+      },
+      "200": {
+        "source": "sek200",
+        "front": "Ingmar Bergman und ein Foto von den Dreharbeiten zu „Das siebente Siegel“.",
+        "back": "Kalksteinformationen auf Fårö."
+      },
+      "500": {
+        "source": "sek500",
+        "front": "Birgit Nilsson als Brünnhilde in „Die Walküre“.",
+        "back": "Skåne und die Öresundbrücke."
+      },
+      "1000": {
+        "source": "sek1000",
+        "front": "Dag Hammarskjöld und Motive der Vereinten Nationen.",
+        "back": "Gebirge in Lappland, darunter die Landschaft des Nationalparks Sarek."
+      }
+    },
+    "se:tumba": {
+      "100": {
+        "source": "se-tumba",
+        "front": "Die Allegorie „Mutter Schweden“.",
+        "back": "Bauzeichnung der Papiermühle Tumba und eine historische Darstellung der Papierherstellung.",
+        "detail": "Gedenkschein zum 250-jährigen Bestehen der Papiermühle."
+      }
+    },
+    "cz:circulation": {
+      "100": {
+        "source": "czk100",
+        "front": "Karl IV., gotisches Gewölbe und Prager Groschen.",
+        "back": "Siegel der Karls-Universität und ein Initial aus ihrer Gründungsurkunde."
+      },
+      "200": {
+        "source": "czk200",
+        "front": "Johann Amos Comenius und ein Buch vor dem Stadtplan von Naarden.",
+        "back": "Die Hände eines Erwachsenen und eines Kindes über dem „Orbis Pictus“."
+      },
+      "500": {
+        "source": "czk500",
+        "front": "Božena Němcová und eine Rose.",
+        "back": "Ein Mädchenporträt, umrahmt von Blumen und Dornen."
+      },
+      "1000": {
+        "source": "czk1000",
+        "front": "František Palacký.",
+        "back": "Ein Adler und der Turm des Schlosses Kroměříž."
+      },
+      "2000": {
+        "source": "czk2000",
+        "front": "Ema Destinnová, eine stilisierte Leier und Lorbeer.",
+        "back": "Die Muse Euterpe und Musikinstrumente."
+      },
+      "5000": {
+        "source": "czk5000",
+        "front": "Tomáš Garrigue Masaryk und Lindenblätter.",
+        "back": "Eine Montage Prager Bauwerke und historischer Details."
+      }
+    },
+    "pl:2014": {
+      "10": {
+        "source": "pl-act",
+        "front": "Herzog Mieszko I.",
+        "back": "Silberdenar, flankiert von romanischen Säulen der Abtei Tyniec."
+      },
+      "20": {
+        "source": "pl-act",
+        "front": "Bolesław I. der Tapfere.",
+        "back": "Ein Denar aus seiner Regierungszeit, die Nikolausrotunde in Cieszyn und ein Löwenmotiv."
+      },
+      "50": {
+        "source": "pl-act",
+        "front": "Kasimir III. der Große und ein gekröntes K.",
+        "back": "Weißer Adler aus dem königlichen Siegel, Herrschaftszeichen und Ansichten von Krakau und Kazimierz."
+      },
+      "100": {
+        "source": "pl-act",
+        "front": "Władysław II. Jagiełło.",
+        "back": "Adlerschild, zwei Schwerter und die Marienburg."
+      },
+      "200": {
+        "source": "pl200",
+        "front": "Sigismund I. der Alte.",
+        "back": "Adler mit einem S aus der Sigismundkapelle und der Arkadenhof des Wawel-Schlosses."
+      }
+    },
+    "pl:2017": {
+      "500": {
+        "source": "pl500",
+        "front": "Jan III. Sobieski.",
+        "back": "Wilanów-Palast und ein gekrönter Adler mit Sobieskis Familienwappen."
+      }
+    },
+    "jp:f": {
+      "1000": {
+        "source": "boj",
+        "front": "Kitasato Shibasaburō.",
+        "back": "Hokusais Holzschnitt „Die große Welle vor Kanagawa“.",
+        "detail": "Erstausgabe: 3. Juli 2024."
+      },
+      "5000": {
+        "source": "boj",
+        "front": "Tsuda Umeko.",
+        "back": "Japanischer Blauregen.",
+        "detail": "Erstausgabe: 3. Juli 2024."
+      },
+      "10000": {
+        "source": "boj",
+        "front": "Shibusawa Eiichi.",
+        "back": "Marunouchi-Gebäude des Bahnhofs Tokio.",
+        "detail": "Erstausgabe: 3. Juli 2024."
+      }
+    },
+    "jp:e": {
+      "1000": {
+        "source": "boj",
+        "front": "Noguchi Hideyo.",
+        "back": "Der Fuji und Kirschblüten.",
+        "detail": "Erstausgabe: 1. November 2004."
+      },
+      "5000": {
+        "source": "boj",
+        "front": "Higuchi Ichiyō.",
+        "back": "Iris-Gemälde von Ogata Kōrin.",
+        "detail": "Erstausgabe: 1. November 2004."
+      },
+      "10000": {
+        "source": "boj",
+        "front": "Fukuzawa Yukichi.",
+        "back": "Phönixstatue des Tempels Byōdō-in.",
+        "detail": "Erstausgabe: 1. November 2004."
+      }
+    },
+    "jp:d": {
+      "1000": {
+        "source": "bojd",
+        "front": "Natsume Sōseki.",
+        "back": "Zwei Mandschurenkraniche.",
+        "detail": "Erstausgabe: 1. November 1984."
+      },
+      "5000": {
+        "source": "bojd",
+        "front": "Nitobe Inazō.",
+        "back": "Blick auf den Fuji vom Motosu-See.",
+        "detail": "Erstausgabe: 1. November 1984."
+      },
+      "10000": {
+        "source": "bojd",
+        "front": "Fukuzawa Yukichi.",
+        "back": "Zwei Fasane, nicht der Phönix der späteren Serie E.",
+        "detail": "Erstausgabe: 1. November 1984."
+      },
+      "2000": {
+        "source": "boj",
+        "front": "Das Shurei-Tor.",
+        "back": "Eine Szene aus der „Geschichte vom Prinzen Genji“ und das Porträt der Autorin Murasaki Shikibu.",
+        "detail": "Diese Stückelung wurde erstmals am 19. Juli 2000 ausgegeben."
+      }
+    },
+    "kr:circulation": {
+      "1000": {
+        "source": "bok",
+        "front": "Yi Hwang und die Halle Myeongnyundang.",
+        "back": "Das Landschaftsgemälde „Gyesangjeonggeodo“."
+      },
+      "5000": {
+        "source": "bok",
+        "front": "Yi I und das Anwesen Ojukheon.",
+        "back": "Ein Motiv aus der Bildfolge „Chochungdo“ mit Wassermelonen und Hahnenkamm."
+      },
+      "10000": {
+        "source": "bok",
+        "front": "König Sejong und das Motiv „Sonne, Mond und fünf Gipfel“.",
+        "back": "Eine Armillarsphäre der astronomischen Uhr Honcheonsigye."
+      },
+      "50000": {
+        "source": "bok",
+        "front": "Shin Saimdang und Pflanzenmotive.",
+        "back": "Hochformatige Komposition mit Pflaumenblüten, Mond und Bambus."
+      }
+    },
+    "cn:5-2015": {
+      "100": {
+        "source": "pbc15",
+        "front": "Mao Zedong.",
+        "back": "Große Halle des Volkes in Peking."
+      }
+    },
+    "cn:5-2019": {
+      "1": {
+        "source": "pbc19",
+        "front": "Mao Zedong.",
+        "back": "Drei steinerne Pagoden im Westsee von Hangzhou."
+      },
+      "10": {
+        "source": "pbc19",
+        "front": "Mao Zedong.",
+        "back": "Die Felsenge Kuimen in der Qutang-Schlucht am Jangtse."
+      },
+      "20": {
+        "source": "pbc19",
+        "front": "Mao Zedong.",
+        "back": "Karstlandschaft bei Guilin und der Li-Fluss."
+      },
+      "50": {
+        "source": "pbc19",
+        "front": "Mao Zedong.",
+        "back": "Potala-Palast in Lhasa."
+      }
+    },
+    "cn:5-2020": {
+      "5": {
+        "source": "pbc20",
+        "front": "Mao Zedong.",
+        "back": "Berg Tai."
+      }
+    },
+    "us:current": {
+      "1": {
+        "source": "usd1",
+        "front": "George Washington.",
+        "back": "Beide Seiten des Großen Siegels der Vereinigten Staaten.",
+        "detail": "Beschrieben ist das Design, das 1963 erstmals ausgegeben wurde; ältere Varianten können abweichen."
+      },
+      "2": {
+        "source": "usd2",
+        "front": "Thomas Jefferson.",
+        "back": "Szene nach John Trumbulls Gemälde „Declaration of Independence“.",
+        "detail": "Beschrieben ist das Design, das 1976 erstmals ausgegeben wurde; ältere Varianten können abweichen."
+      },
+      "5": {
+        "source": "usd5",
+        "front": "Abraham Lincoln.",
+        "back": "Lincoln Memorial.",
+        "detail": "Beschrieben ist das Design, das 2008 erstmals ausgegeben wurde; ältere Varianten können abweichen."
+      },
+      "10": {
+        "source": "usd10",
+        "front": "Alexander Hamilton.",
+        "back": "Gebäude des US-Finanzministeriums.",
+        "detail": "Beschrieben ist das Design, das 2006 erstmals ausgegeben wurde; ältere Varianten können abweichen."
+      },
+      "20": {
+        "source": "usd20",
+        "front": "Andrew Jackson.",
+        "back": "Das Weiße Haus.",
+        "detail": "Beschrieben ist das Design, das 2003 erstmals ausgegeben wurde; ältere Varianten können abweichen."
+      },
+      "50": {
+        "source": "usd50",
+        "front": "Ulysses S. Grant.",
+        "back": "Das Kapitol der Vereinigten Staaten.",
+        "detail": "Beschrieben ist das Design, das 2004 erstmals ausgegeben wurde; ältere Varianten können abweichen."
+      },
+      "100": {
+        "source": "usd100",
+        "front": "Benjamin Franklin.",
+        "back": "Independence Hall.",
+        "detail": "Beschrieben ist das Design, das 2013 erstmals ausgegeben wurde; ältere Varianten können abweichen."
+      }
+    },
+    "ca:frontiers": {
+      "5": {
+        "source": "ca-front",
+        "front": "Wilfrid Laurier.",
+        "back": "Canadarm2, Dextre und ein Astronaut an der Internationalen Raumstation.",
+        "detail": "Die Frontiers-Serie war Kanadas erste Polymer-Banknotenserie."
+      },
+      "10": {
+        "source": "ca-front",
+        "front": "John A. Macdonald.",
+        "back": "Der Zug „The Canadian“ in den Rocky Mountains.",
+        "detail": "Die Frontiers-Serie war Kanadas erste Polymer-Banknotenserie."
+      },
+      "20": {
+        "source": "ca-front",
+        "front": "Elisabeth II.",
+        "back": "Kanadische Gedenkstätte in Vimy, Frankreich, und Mohnblüten.",
+        "detail": "Die Frontiers-Serie war Kanadas erste Polymer-Banknotenserie."
+      },
+      "50": {
+        "source": "ca-front",
+        "front": "William Lyon Mackenzie King.",
+        "back": "Forschungseisbrecher „Amundsen“ und Motive der kanadischen Arktis.",
+        "detail": "Die Frontiers-Serie war Kanadas erste Polymer-Banknotenserie."
+      },
+      "100": {
+        "source": "ca-front",
+        "front": "Robert L. Borden.",
+        "back": "Medizinische Forschung, unter anderem mit Mikroskop und Insulinfläschchen.",
+        "detail": "Die Frontiers-Serie war Kanadas erste Polymer-Banknotenserie."
+      }
+    },
+    "ca:vertical": {
+      "10": {
+        "source": "ca-vertical",
+        "front": "Viola Desmond und ein Stadtplanausschnitt von Halifax.",
+        "back": "Das Canadian Museum for Human Rights in Winnipeg und ein Auszug aus der kanadischen Grundrechtecharta.",
+        "detail": "Der Schein ist hochkant gestaltet und kam im November 2018 in Umlauf."
+      }
+    },
+    "ca:queen": {
+      "20": {
+        "source": "ca-queen",
+        "front": "Im transparenten Fenster erscheint ein zusätzliches Porträt von Elisabeth II. mit Krone.",
+        "back": "Kanadische Gedenkstätte in Vimy und Mohnblüten.",
+        "detail": "Gedenkvariante zum 9. September 2015: Elisabeth II. übertraf an diesem Tag die Regierungsdauer Königin Victorias."
+      }
+    },
+    "ca:150": {
+      "10": {
+        "source": "ca-150",
+        "front": "John A. Macdonald, George-Étienne Cartier, Agnes Macphail und James Gladstone.",
+        "back": "Fünf kanadische Landschaften vor einem Nordlicht.",
+        "detail": "Gedenkschein zum 150. Jahrestag der kanadischen Konföderation."
+      }
+    },
+    "ca:first-en": {
+      "1": {
+        "source": "ca-1935",
+        "front": "König Georg V.",
+        "back": "Allegorie der Landwirtschaft.",
+        "detail": "Die Bank of Canada gab ihre erste Serie in getrennten Sprachfassungen heraus. Dies ist die Ausgabe mit englischer Beschriftung."
+      },
+      "2": {
+        "source": "ca-1935",
+        "front": "Königin Mary.",
+        "back": "Allegorie moderner Verkehrsmittel.",
+        "detail": "Die Bank of Canada gab ihre erste Serie in getrennten Sprachfassungen heraus. Dies ist die Ausgabe mit englischer Beschriftung."
+      },
+      "5": {
+        "source": "ca-1935",
+        "front": "Edward, Prince of Wales.",
+        "back": "Allegorie der Elektrizität.",
+        "detail": "Die Bank of Canada gab ihre erste Serie in getrennten Sprachfassungen heraus. Dies ist die Ausgabe mit englischer Beschriftung."
+      },
+      "10": {
+        "source": "ca-1935",
+        "front": "Prinzessin Mary.",
+        "back": "Eine Erntedarstellung.",
+        "detail": "Die Bank of Canada gab ihre erste Serie in getrennten Sprachfassungen heraus. Dies ist die Ausgabe mit englischer Beschriftung."
+      },
+      "20": {
+        "source": "ca-1935",
+        "front": "Die achtjährige Prinzessin Elisabeth, später Königin Elisabeth II.",
+        "back": "Eine allegorische Darstellung der Getreideernte.",
+        "detail": "Die Bank of Canada gab ihre erste Serie in getrennten Sprachfassungen heraus. Dies ist die Ausgabe mit englischer Beschriftung."
+      },
+      "50": {
+        "source": "ca-1935",
+        "front": "Prinz Albert, der spätere König Georg VI.",
+        "back": "Allegorie des Rundfunks.",
+        "detail": "Die Bank of Canada gab ihre erste Serie in getrennten Sprachfassungen heraus. Dies ist die Ausgabe mit englischer Beschriftung."
+      },
+      "100": {
+        "source": "ca-1935",
+        "front": "Prinz Henry, Duke of Gloucester.",
+        "back": "Allegorie der Industrie.",
+        "detail": "Die Bank of Canada gab ihre erste Serie in getrennten Sprachfassungen heraus. Dies ist die Ausgabe mit englischer Beschriftung."
+      },
+      "500": {
+        "source": "ca-1935",
+        "front": "John A. Macdonald.",
+        "back": "Ernteallegorie zum Thema Fruchtbarkeit.",
+        "detail": "Die Bank of Canada gab ihre erste Serie in getrennten Sprachfassungen heraus. Dies ist die Ausgabe mit englischer Beschriftung."
+      },
+      "1000": {
+        "source": "ca-1935",
+        "front": "Wilfrid Laurier.",
+        "back": "Allegorie von Sicherheit und Schutz.",
+        "detail": "Die Bank of Canada gab ihre erste Serie in getrennten Sprachfassungen heraus. Dies ist die Ausgabe mit englischer Beschriftung."
+      }
+    },
+    "ca:first-fr": {
+      "1": {
+        "source": "ca-1935",
+        "front": "König Georg V.",
+        "back": "Allegorie der Landwirtschaft.",
+        "detail": "Die Bank of Canada gab ihre erste Serie in getrennten Sprachfassungen heraus. Dies ist die Ausgabe mit französischer Beschriftung."
+      },
+      "2": {
+        "source": "ca-1935",
+        "front": "Königin Mary.",
+        "back": "Allegorie moderner Verkehrsmittel.",
+        "detail": "Die Bank of Canada gab ihre erste Serie in getrennten Sprachfassungen heraus. Dies ist die Ausgabe mit französischer Beschriftung."
+      },
+      "5": {
+        "source": "ca-1935",
+        "front": "Edward, Prince of Wales.",
+        "back": "Allegorie der Elektrizität.",
+        "detail": "Die Bank of Canada gab ihre erste Serie in getrennten Sprachfassungen heraus. Dies ist die Ausgabe mit französischer Beschriftung."
+      },
+      "10": {
+        "source": "ca-1935",
+        "front": "Prinzessin Mary.",
+        "back": "Eine Erntedarstellung.",
+        "detail": "Die Bank of Canada gab ihre erste Serie in getrennten Sprachfassungen heraus. Dies ist die Ausgabe mit französischer Beschriftung."
+      },
+      "20": {
+        "source": "ca-1935",
+        "front": "Die achtjährige Prinzessin Elisabeth, später Königin Elisabeth II.",
+        "back": "Eine allegorische Darstellung der Getreideernte.",
+        "detail": "Die Bank of Canada gab ihre erste Serie in getrennten Sprachfassungen heraus. Dies ist die Ausgabe mit französischer Beschriftung."
+      },
+      "50": {
+        "source": "ca-1935",
+        "front": "Prinz Albert, der spätere König Georg VI.",
+        "back": "Allegorie des Rundfunks.",
+        "detail": "Die Bank of Canada gab ihre erste Serie in getrennten Sprachfassungen heraus. Dies ist die Ausgabe mit französischer Beschriftung."
+      },
+      "100": {
+        "source": "ca-1935",
+        "front": "Prinz Henry, Duke of Gloucester.",
+        "back": "Allegorie der Industrie.",
+        "detail": "Die Bank of Canada gab ihre erste Serie in getrennten Sprachfassungen heraus. Dies ist die Ausgabe mit französischer Beschriftung."
+      },
+      "500": {
+        "source": "ca-1935",
+        "front": "John A. Macdonald.",
+        "back": "Ernteallegorie zum Thema Fruchtbarkeit.",
+        "detail": "Die Bank of Canada gab ihre erste Serie in getrennten Sprachfassungen heraus. Dies ist die Ausgabe mit französischer Beschriftung."
+      },
+      "1000": {
+        "source": "ca-1935",
+        "front": "Wilfrid Laurier.",
+        "back": "Allegorie von Sicherheit und Schutz.",
+        "detail": "Die Bank of Canada gab ihre erste Serie in getrennten Sprachfassungen heraus. Dies ist die Ausgabe mit französischer Beschriftung."
+      }
+    },
+    "ca:bilingual": {
+      "1": {
+        "source": "ca-1937",
+        "front": "König Georg VI.",
+        "back": "Allegorie der Landwirtschaft.",
+        "detail": "Englisch und Französisch stehen gemeinsam auf der Note."
+      },
+      "2": {
+        "source": "ca-1937",
+        "front": "König Georg VI.",
+        "back": "Eine Erntedarstellung.",
+        "detail": "Englisch und Französisch stehen gemeinsam auf der Note."
+      },
+      "5": {
+        "source": "ca-1937",
+        "front": "König Georg VI.",
+        "back": "Allegorie der Elektrizität.",
+        "detail": "Englisch und Französisch stehen gemeinsam auf der Note."
+      },
+      "10": {
+        "source": "ca-1937",
+        "front": "König Georg VI.",
+        "back": "Allegorie moderner Verkehrsmittel.",
+        "detail": "Englisch und Französisch stehen gemeinsam auf der Note."
+      },
+      "20": {
+        "source": "ca-1937",
+        "front": "König Georg VI.",
+        "back": "Allegorie landwirtschaftlicher Fruchtbarkeit.",
+        "detail": "Englisch und Französisch stehen gemeinsam auf der Note."
+      },
+      "50": {
+        "source": "ca-1937",
+        "front": "König Georg VI.",
+        "back": "Allegorie des Rundfunks und moderner Erfindungen.",
+        "detail": "Englisch und Französisch stehen gemeinsam auf der Note."
+      },
+      "100": {
+        "source": "ca-1937",
+        "front": "John A. Macdonald.",
+        "back": "Allegorie der Industrie.",
+        "detail": "Englisch und Französisch stehen gemeinsam auf der Note."
+      },
+      "1000": {
+        "source": "ca-1937",
+        "front": "Wilfrid Laurier.",
+        "back": "Allegorie des Schutzes.",
+        "detail": "Englisch und Französisch stehen gemeinsam auf der Note."
+      }
+    },
+    "ca:landscape": {
+      "1": {
+        "source": "ca-1954",
+        "front": "Elisabeth II. nach einer Fotografie von Yousuf Karsh.",
+        "back": "Prärie in Saskatchewan.",
+        "detail": "Bei späteren Ausgaben dieser Serie wurde die Gravur des Porträts überarbeitet."
+      },
+      "2": {
+        "source": "ca-1954",
+        "front": "Elisabeth II. nach einer Fotografie von Yousuf Karsh.",
+        "back": "Richmond im Tal des Saint-François in Québec.",
+        "detail": "Bei späteren Ausgaben dieser Serie wurde die Gravur des Porträts überarbeitet."
+      },
+      "5": {
+        "source": "ca-1954",
+        "front": "Elisabeth II. nach einer Fotografie von Yousuf Karsh.",
+        "back": "Otter Falls nahe dem Alaska Highway im Yukon.",
+        "detail": "Bei späteren Ausgaben dieser Serie wurde die Gravur des Porträts überarbeitet."
+      },
+      "10": {
+        "source": "ca-1954",
+        "front": "Elisabeth II. nach einer Fotografie von Yousuf Karsh.",
+        "back": "Mount Burgess im Yoho-Nationalpark.",
+        "detail": "Bei späteren Ausgaben dieser Serie wurde die Gravur des Porträts überarbeitet."
+      },
+      "20": {
+        "source": "ca-1954",
+        "front": "Elisabeth II. nach einer Fotografie von Yousuf Karsh.",
+        "back": "Laurentinisches Gebirge in Québec.",
+        "detail": "Bei späteren Ausgaben dieser Serie wurde die Gravur des Porträts überarbeitet."
+      },
+      "50": {
+        "source": "ca-1954",
+        "front": "Elisabeth II. nach einer Fotografie von Yousuf Karsh.",
+        "back": "Crescent Beach bei Lockeport, Nova Scotia.",
+        "detail": "Bei späteren Ausgaben dieser Serie wurde die Gravur des Porträts überarbeitet."
+      },
+      "100": {
+        "source": "ca-1954",
+        "front": "Elisabeth II. nach einer Fotografie von Yousuf Karsh.",
+        "back": "Okanagan Lake im südlichen British Columbia.",
+        "detail": "Bei späteren Ausgaben dieser Serie wurde die Gravur des Porträts überarbeitet."
+      },
+      "1000": {
+        "source": "ca-1954",
+        "front": "Elisabeth II. nach einer Fotografie von Yousuf Karsh.",
+        "back": "L’Anse-Saint-Jean am Saguenay-Fjord in Québec.",
+        "detail": "Bei späteren Ausgaben dieser Serie wurde die Gravur des Porträts überarbeitet."
+      }
+    },
+    "ca:centennial": {
+      "1": {
+        "source": "ca-1967",
+        "front": "Elisabeth II. nach einer Fotografie von Yousuf Karsh.",
+        "back": "Der Mittelbau der ursprünglichen Parlamentsgebäude.",
+        "detail": "Gedenkschein zum hundertjährigen Bestehen der kanadischen Konföderation."
+      }
+    },
+    "ca:scenes": {
+      "1": {
+        "source": "ca-scenes",
+        "detail": "Kam im Juni 1974 in Umlauf. Diese Ausgabe war die letzte Ein-Dollar-Banknote der Bank of Canada."
+      },
+      "2": {
+        "source": "ca-scenes",
+        "back": "Inuit-Jagdszene nach einem Foto von Doug Wilkinson bei Pond Inlet auf der Baffininsel."
+      },
+      "5": {
+        "source": "ca-scenes",
+        "front": "Wilfrid Laurier, graviert von C. Gordon Yorke.",
+        "detail": "Ausgabe im Dezember 1972."
+      },
+      "10": {
+        "source": "ca-scenes",
+        "front": "John A. Macdonald.",
+        "back": "Standort der Polymer Corporation in Sarnia, Ontario."
+      },
+      "20": {
+        "source": "ca-scenes",
+        "front": "Elisabeth II., graviert von George Gundersen.",
+        "detail": "Die erste Fassung kam im Juni 1970 in Umlauf."
+      },
+      "50": {
+        "source": "ca-scenes",
+        "front": "William Lyon Mackenzie King.",
+        "back": "Royal Canadian Mounted Police."
+      },
+      "100": {
+        "source": "ca-scenes",
+        "front": "Robert Borden.",
+        "back": "Hafen von Lunenburg, Nova Scotia."
+      }
+    },
+    "ca:birds": {
+      "2": {
+        "source": "ca-birds",
+        "front": "Elisabeth II., graviert von Henry S. Doubtfire.",
+        "detail": "Ausgabe im September 1986."
+      },
+      "5": {
+        "source": "ca-birds",
+        "front": "Wilfrid Laurier und der damalige Mittelbau des kanadischen Parlaments."
+      },
+      "10": {
+        "source": "ca-birds",
+        "front": "John A. Macdonald, graviert von Thomas Hipschen.",
+        "detail": "Ausgabe im Juni 1989."
+      },
+      "20": {
+        "source": "ca-birds",
+        "front": "Elisabeth II. und die Parlamentsbibliothek."
+      },
+      "50": {
+        "source": "ca-birds",
+        "detail": "Diese im Dezember 1989 ausgegebene Note führte als erste der Serie den optisch veränderlichen Metallfleck ein."
+      },
+      "100": {
+        "source": "ca-birds",
+        "detail": "Die Note kam im Dezember 1990 in Umlauf und war die zweite der Serie mit optisch veränderlichem Metallfleck."
+      },
+      "1000": {
+        "source": "ca-birds",
+        "front": "Elisabeth II. und eine Ansicht der Parlamentsgebäude."
+      }
+    },
+    "ca:journey": {
+      "5": {
+        "source": "ca-journey",
+        "front": "Wilfrid Laurier und der West Block der Parlamentsgebäude.",
+        "detail": "Die Erstfassung kam im März 2002 in Umlauf."
+      },
+      "10": {
+        "source": "ca-journey",
+        "front": "John A. Macdonald und die Parlamentsbibliothek."
+      },
+      "20": {
+        "source": "ca-journey",
+        "front": "Elisabeth II. nach einer für diese Note aufgenommenen Fotografie.",
+        "detail": "Ausgabe im September 2004."
+      },
+      "50": {
+        "source": "ca-journey",
+        "front": "William Lyon Mackenzie King.",
+        "detail": "Ausgabe im November 2004."
+      },
+      "100": {
+        "source": "ca-journey",
+        "front": "Robert Borden, graviert nach einem Aquarell von Jorge Peral."
+      }
+    },
+    "au:8": {
+      "5": {
+        "source": "au-next",
+        "front": "Elisabeth II.",
+        "back": "Australisches Parlamentsgebäude und sein Vorplatzmosaik.",
+        "detail": "Erstausgabe: September 2016."
+      },
+      "10": {
+        "source": "au-next",
+        "front": "Banjo Paterson und ein Reiter.",
+        "back": "Mary Gilmore und Motive aus dem australischen Buschland.",
+        "detail": "Erstausgabe: September 2017."
+      },
+      "20": {
+        "source": "au-next",
+        "front": "Mary Reibey und eine historische Hafenszene in Sydney.",
+        "back": "John Flynn und ein Flugzeug des Typs de Havilland Dragon.",
+        "detail": "Erstausgabe: Oktober 2019."
+      },
+      "50": {
+        "source": "au-next",
+        "front": "David Unaipon und die Kirche von Raukkan.",
+        "back": "Edith Cowan und Motive ihres sozialen und politischen Engagements.",
+        "detail": "Erstausgabe: Oktober 2018."
+      },
+      "100": {
+        "source": "au-next",
+        "front": "Opernsängerin Nellie Melba.",
+        "back": "John Monash und das Shrine of Remembrance in Melbourne.",
+        "detail": "Erstausgabe: Oktober 2020."
+      }
+    },
+    "nz:7": {
+      "5": {
+        "source": "nz7",
+        "front": "Edmund Hillary und Aoraki / Mount Cook.",
+        "back": "Gelbaugenpinguin und Campbell Island."
+      },
+      "10": {
+        "source": "nz7",
+        "front": "Kate Sheppard und Kamelienblüten.",
+        "back": "Blaue Neuseelandente (Whio) und Pflanzenmotive."
+      },
+      "20": {
+        "source": "nz7",
+        "front": "Elisabeth II. und die Parlamentsgebäude in Wellington.",
+        "back": "Neuseelandfalke und Mount Tapuaenuku."
+      },
+      "50": {
+        "source": "nz7",
+        "front": "Apirana Ngata und das Versammlungshaus Porourangi.",
+        "back": "Kōkako und die Landschaft des Pureora Forest Park."
+      },
+      "100": {
+        "source": "nz7",
+        "front": "Ernest Rutherford und seine Nobelpreismedaille.",
+        "back": "Gelbköpfchen (Mōhua), Eglinton Valley und eine Südbuche."
+      }
+    },
+    "br:2": {
+      "2": {
+        "source": "brl2",
+        "front": "Allegorische Büste der Republik.",
+        "back": "Echte Karettschildkröte."
+      },
+      "5": {
+        "source": "brl2",
+        "front": "Allegorische Büste der Republik.",
+        "back": "Silberreiher."
+      },
+      "10": {
+        "source": "brl2",
+        "front": "Allegorische Büste der Republik.",
+        "back": "Grünflügelara."
+      },
+      "20": {
+        "source": "brl2",
+        "front": "Allegorische Büste der Republik.",
+        "back": "Goldgelbes Löwenäffchen."
+      },
+      "50": {
+        "source": "brl2",
+        "front": "Allegorische Büste der Republik.",
+        "back": "Jaguar."
+      },
+      "100": {
+        "source": "brl2",
+        "front": "Allegorische Büste der Republik.",
+        "back": "Brauner Zackenbarsch."
+      },
+      "200": {
+        "source": "brl2",
+        "front": "Allegorische Büste der Republik.",
+        "back": "Mähnenwolf."
+      }
+    },
+    "mx:g-independence": {
+      "20": {
+        "source": "mxn20",
+        "front": "Der Einzug der Armee der Drei Garantien in Mexiko-Stadt 1821.",
+        "back": "Mangroven von Sian Ka’an mit Krokodil und Rosalöffler."
+      }
+    },
+    "mx:g": {
+      "50": {
+        "source": "mxn50",
+        "front": "Ein Adler auf einem Feigenkaktus und eine Ansicht von Tenochtitlan.",
+        "back": "Axolotl und Mais in der Wasserlandschaft von Xochimilco."
+      },
+      "100": {
+        "source": "mxn100",
+        "front": "Sor Juana Inés de la Cruz und das ehemalige Colegio de San Ildefonso.",
+        "back": "Monarchfalter im Biosphärenreservat Mariposa Monarca."
+      },
+      "200": {
+        "source": "mxn200",
+        "front": "Miguel Hidalgo und José María Morelos mit der Glocke von Dolores.",
+        "back": "Steinadler in der Wüstenlandschaft von El Pinacate und Gran Desierto de Altar."
+      },
+      "500": {
+        "source": "mxn500",
+        "front": "Benito Juárez und sein Einzug in Mexiko-Stadt 1867.",
+        "back": "Grauwal und Kalb im Biosphärenreservat El Vizcaíno."
+      },
+      "1000": {
+        "source": "mxn1000",
+        "front": "Francisco I. Madero, Hermila Galindo und Carmen Serdán; dazu eine Lokomotive.",
+        "back": "Jaguar im tropischen Wald von Calakmul."
+      }
+    },
+    "za:2023": {
+      "10": {
+        "source": "sarb",
+        "front": "Nelson Mandela.",
+        "back": "Nashornfamilie.",
+        "detail": "Diese Überarbeitung der Mandela-Serie zeigt das Tier der jeweiligen Stückelung als Familiengruppe."
+      },
+      "20": {
+        "source": "sarb",
+        "front": "Nelson Mandela.",
+        "back": "Elefantenfamilie.",
+        "detail": "Diese Überarbeitung der Mandela-Serie zeigt das Tier der jeweiligen Stückelung als Familiengruppe."
+      },
+      "50": {
+        "source": "sarb",
+        "front": "Nelson Mandela.",
+        "back": "Löwenfamilie.",
+        "detail": "Diese Überarbeitung der Mandela-Serie zeigt das Tier der jeweiligen Stückelung als Familiengruppe."
+      },
+      "100": {
+        "source": "sarb",
+        "front": "Nelson Mandela.",
+        "back": "Kapbüffelfamilie.",
+        "detail": "Diese Überarbeitung der Mandela-Serie zeigt das Tier der jeweiligen Stückelung als Familiengruppe."
+      },
+      "200": {
+        "source": "sarb",
+        "front": "Nelson Mandela.",
+        "back": "Leopardenfamilie.",
+        "detail": "Diese Überarbeitung der Mandela-Serie zeigt das Tier der jeweiligen Stückelung als Familiengruppe."
+      }
+    },
+    "hk:hsbc-2018": {
+      "20": {
+        "source": "hkma18",
+        "back": "Dim Sum und Teekultur.",
+        "detail": "Ausgegeben von HSBC. Die drei Ausgabebanken teilen das Thema der hochkant gestalteten Rückseite; die konkrete Illustration ist je Bank verschieden."
+      },
+      "50": {
+        "source": "hkma18",
+        "back": "In Hongkong heimische Schmetterlinge.",
+        "detail": "Ausgegeben von HSBC. Die drei Ausgabebanken teilen das Thema der hochkant gestalteten Rückseite; die konkrete Illustration ist je Bank verschieden."
+      },
+      "100": {
+        "source": "hkma18",
+        "back": "Kantonesische Oper.",
+        "detail": "Ausgegeben von HSBC. Die drei Ausgabebanken teilen das Thema der hochkant gestalteten Rückseite; die konkrete Illustration ist je Bank verschieden."
+      },
+      "500": {
+        "source": "hkma18",
+        "back": "Hongkongs UNESCO Global Geopark.",
+        "detail": "Ausgegeben von HSBC. Die drei Ausgabebanken teilen das Thema der hochkant gestalteten Rückseite; die konkrete Illustration ist je Bank verschieden."
+      },
+      "1000": {
+        "source": "hkma18",
+        "back": "Hongkong als internationales Finanzzentrum.",
+        "detail": "Ausgegeben von HSBC. Die drei Ausgabebanken teilen das Thema der hochkant gestalteten Rückseite; die konkrete Illustration ist je Bank verschieden."
+      }
+    },
+    "hk:sc-2018": {
+      "20": {
+        "source": "hkma18",
+        "back": "Dim Sum und Teekultur.",
+        "detail": "Ausgegeben von Standard Chartered. Die drei Ausgabebanken teilen das Thema der hochkant gestalteten Rückseite; die konkrete Illustration ist je Bank verschieden."
+      },
+      "50": {
+        "source": "hkma18",
+        "back": "In Hongkong heimische Schmetterlinge.",
+        "detail": "Ausgegeben von Standard Chartered. Die drei Ausgabebanken teilen das Thema der hochkant gestalteten Rückseite; die konkrete Illustration ist je Bank verschieden."
+      },
+      "100": {
+        "source": "hkma18",
+        "back": "Kantonesische Oper.",
+        "detail": "Ausgegeben von Standard Chartered. Die drei Ausgabebanken teilen das Thema der hochkant gestalteten Rückseite; die konkrete Illustration ist je Bank verschieden."
+      },
+      "500": {
+        "source": "hkma18",
+        "back": "Hongkongs UNESCO Global Geopark.",
+        "detail": "Ausgegeben von Standard Chartered. Die drei Ausgabebanken teilen das Thema der hochkant gestalteten Rückseite; die konkrete Illustration ist je Bank verschieden."
+      },
+      "1000": {
+        "source": "hkma18",
+        "back": "Hongkong als internationales Finanzzentrum.",
+        "detail": "Ausgegeben von Standard Chartered. Die drei Ausgabebanken teilen das Thema der hochkant gestalteten Rückseite; die konkrete Illustration ist je Bank verschieden."
+      }
+    },
+    "hk:boc-2018": {
+      "20": {
+        "source": "hkma18",
+        "back": "Dim Sum und Teekultur.",
+        "detail": "Ausgegeben von Bank of China (Hong Kong). Die drei Ausgabebanken teilen das Thema der hochkant gestalteten Rückseite; die konkrete Illustration ist je Bank verschieden."
+      },
+      "50": {
+        "source": "hkma18",
+        "back": "In Hongkong heimische Schmetterlinge.",
+        "detail": "Ausgegeben von Bank of China (Hong Kong). Die drei Ausgabebanken teilen das Thema der hochkant gestalteten Rückseite; die konkrete Illustration ist je Bank verschieden."
+      },
+      "100": {
+        "source": "hkma18",
+        "back": "Kantonesische Oper.",
+        "detail": "Ausgegeben von Bank of China (Hong Kong). Die drei Ausgabebanken teilen das Thema der hochkant gestalteten Rückseite; die konkrete Illustration ist je Bank verschieden."
+      },
+      "500": {
+        "source": "hkma18",
+        "back": "Hongkongs UNESCO Global Geopark.",
+        "detail": "Ausgegeben von Bank of China (Hong Kong). Die drei Ausgabebanken teilen das Thema der hochkant gestalteten Rückseite; die konkrete Illustration ist je Bank verschieden."
+      },
+      "1000": {
+        "source": "hkma18",
+        "back": "Hongkong als internationales Finanzzentrum.",
+        "detail": "Ausgegeben von Bank of China (Hong Kong). Die drei Ausgabebanken teilen das Thema der hochkant gestalteten Rückseite; die konkrete Illustration ist je Bank verschieden."
+      }
+    },
+    "th:17-paper": {
+      "20": {
+        "source": "th17",
+        "front": "König Maha Vajiralongkorn (Rama X.) in Luftwaffenuniform.",
+        "back": "König Rama I. und König Rama II.",
+        "detail": "Papierfassung der 17. Serie."
+      },
+      "50": {
+        "source": "th17",
+        "front": "König Maha Vajiralongkorn (Rama X.) in Luftwaffenuniform.",
+        "back": "König Rama III. und König Rama IV.",
+        "detail": "Papierfassung der 17. Serie."
+      },
+      "100": {
+        "source": "th17",
+        "front": "König Maha Vajiralongkorn (Rama X.) in Luftwaffenuniform.",
+        "back": "König Rama V. und König Rama VI.",
+        "detail": "Papierfassung der 17. Serie."
+      },
+      "500": {
+        "source": "th17",
+        "front": "König Maha Vajiralongkorn (Rama X.) in Luftwaffenuniform.",
+        "back": "König Rama VII. und König Rama VIII.",
+        "detail": "Papierfassung der 17. Serie."
+      },
+      "1000": {
+        "source": "th17",
+        "front": "König Maha Vajiralongkorn (Rama X.) in Luftwaffenuniform.",
+        "back": "König Rama IX. und König Rama X.",
+        "detail": "Papierfassung der 17. Serie."
+      }
+    },
+    "th:17-polymer": {
+      "20": {
+        "source": "th17",
+        "front": "König Maha Vajiralongkorn (Rama X.) in Luftwaffenuniform.",
+        "back": "König Rama I. und König Rama II.",
+        "detail": "Polymerfassung. Im Umlauf seit 24. März 2022."
+      },
+      "50": {
+        "source": "th17",
+        "front": "König Maha Vajiralongkorn (Rama X.) in Luftwaffenuniform.",
+        "back": "König Rama III. und König Rama IV.",
+        "detail": "Polymerfassung. Im Umlauf seit 21. November 2025."
+      },
+      "100": {
+        "source": "th17",
+        "front": "König Maha Vajiralongkorn (Rama X.) in Luftwaffenuniform.",
+        "back": "König Rama V. und König Rama VI.",
+        "detail": "Polymerfassung. Im Umlauf seit 21. November 2025."
+      }
+    },
+    "de:bbk1": {
+      "5": {
+        "source": "bbk1-notes",
+        "front": "„Junge Venezianerin“ nach Albrecht Dürer.",
+        "back": "Ein Eichenzweig mit Eicheln."
+      },
+      "10": {
+        "source": "bbk1-notes",
+        "front": "Das Bildnis eines jungen Mannes.",
+        "back": "Das Segelschulschiff „Gorch Fock“."
+      },
+      "20": {
+        "source": "bbk1-notes",
+        "front": "Elsbeth Tucher nach Albrecht Dürer.",
+        "back": "Violine und Klarinette."
+      },
+      "50": {
+        "source": "bbk1-notes",
+        "front": "Hans Urmiller nach Barthel Beham.",
+        "back": "Das Lübecker Holstentor."
+      },
+      "100": {
+        "source": "bbk1-notes",
+        "front": "Sebastian Münster nach Christoph Amberger.",
+        "back": "Ein Bundesadler mit ausgebreiteten Schwingen."
+      },
+      "500": {
+        "source": "bbk1-notes",
+        "front": "Bildnis eines bartlosen Mannes nach Hans Maler zu Schwaz.",
+        "back": "Burg Eltz."
+      },
+      "1000": {
+        "source": "bbk1-notes",
+        "front": "Männerporträt nach Lucas Cranach dem Älteren; die Identität des Dargestellten ist nicht eindeutig geklärt.",
+        "back": "Der Limburger Dom."
+      }
+    },
+    "de:bbk3a": {
+      "50": {
+        "source": "bbk3a",
+        "front": "Balthasar Neumann und Würzburger Bauten.",
+        "back": "Treppenhaus der Würzburger Residenz und Längsschnitt der Abteikirche Neresheim.",
+        "detail": "Überarbeitete Ausgabe. Die Hauptmotive blieben gegenüber BBk III gleich."
+      },
+      "100": {
+        "source": "bbk3a",
+        "front": "Clara Schumann und das historische Leipzig.",
+        "back": "Konzertflügel und Hoch’sches Konservatorium, an dem Clara Schumann lehrte.",
+        "detail": "Überarbeitete Ausgabe. Die Hauptmotive blieben gegenüber BBk III gleich."
+      },
+      "200": {
+        "source": "bbk3a",
+        "front": "Paul Ehrlich und historische Gebäude Frankfurts.",
+        "back": "Ein Mikroskop als Hinweis auf Ehrlichs Arbeit.",
+        "detail": "Überarbeitete Ausgabe. Die Hauptmotive blieben gegenüber BBk III gleich."
+      }
+    },
+    "dk:2009": {
+      "50": {
+        "source": "dk-current",
+        "front": "Sallingsundbrücke zwischen der Halbinsel Salling und der Insel Mors.",
+        "back": "Tongefäß von Skarpsalling aus der Jungsteinzeit.",
+        "detail": "Die erste Fassung kam 2009 in Umlauf."
+      },
+      "100": {
+        "source": "dk-current",
+        "front": "Alte Brücke über den Kleinen Belt.",
+        "back": "Feuersteindolch von Hindsgavl.",
+        "detail": "Die erste Fassung kam 2010 in Umlauf."
+      },
+      "200": {
+        "source": "dk-current",
+        "front": "Knippelsbro in Kopenhagen.",
+        "back": "Bronzezeitliche Gürtelplatte von Langstrup.",
+        "detail": "Die erste Fassung kam 2010 in Umlauf."
+      },
+      "500": {
+        "source": "dk-current",
+        "front": "Dronning Alexandrines Bro zwischen Seeland und Møn.",
+        "back": "Bronzeeimer von Keldby.",
+        "detail": "Die erste Fassung kam 2011 in Umlauf."
+      },
+      "1000": {
+        "source": "dk-older",
+        "front": "Brücke über den Großen Belt.",
+        "back": "Sonnenwagen von Trundholm.",
+        "detail": "Ausgabe von 2011."
+      }
+    },
+    "dk:2009a": {
+      "50": {
+        "source": "dk-current",
+        "front": "Sallingsundbrücke zwischen der Halbinsel Salling und der Insel Mors.",
+        "back": "Tongefäß von Skarpsalling aus der Jungsteinzeit.",
+        "detail": "Sicherheitsüberarbeitung des ursprünglichen Designs, im Umlauf ab Februar 2026."
+      },
+      "100": {
+        "source": "dk-current",
+        "front": "Alte Brücke über den Kleinen Belt.",
+        "back": "Feuersteindolch von Hindsgavl.",
+        "detail": "Sicherheitsüberarbeitung des ursprünglichen Designs, im Umlauf ab Februar 2024."
+      },
+      "200": {
+        "source": "dk-current",
+        "front": "Knippelsbro in Kopenhagen.",
+        "back": "Bronzezeitliche Gürtelplatte von Langstrup.",
+        "detail": "Sicherheitsüberarbeitung des ursprünglichen Designs, im Umlauf ab Februar 2024."
+      },
+      "500": {
+        "source": "dk-current",
+        "front": "Dronning Alexandrines Bro zwischen Seeland und Møn.",
+        "back": "Bronzeeimer von Keldby.",
+        "detail": "Sicherheitsüberarbeitung des ursprünglichen Designs, im Umlauf ab November 2020."
+      }
+    },
+    "dk:1997": {
+      "50": {
+        "source": "dk-older",
+        "front": "Karen Blixen.",
+        "back": "Kentaur aus der Landet-Kirche auf Tåsinge."
+      },
+      "100": {
+        "source": "dk-older",
+        "front": "Carl Nielsen.",
+        "back": "Basilisk aus der Kirche von Tømmerby."
+      },
+      "200": {
+        "source": "dk-older",
+        "front": "Johanne Luise Heiberg.",
+        "back": "Löwe aus der Apsis des Doms zu Viborg."
+      },
+      "500": {
+        "source": "dk-older",
+        "front": "Niels Bohr.",
+        "back": "Ein Ritter und ein Drache nach dem Taufbecken von Lihme."
+      },
+      "1000": {
+        "source": "dk-older",
+        "front": "Anna und Michael Ancher.",
+        "back": "Turnierszene aus der Kirche von Bislev."
+      }
+    },
+    "dk:1972": {
+      "10": {
+        "source": "dk-older",
+        "front": "Cathrine Sophie Kirchhoff.",
+        "back": "Eine Prachteiderente."
+      },
+      "20": {
+        "source": "dk-older",
+        "front": "Pauline Tutein.",
+        "back": "Sperlinge."
+      },
+      "50": {
+        "source": "dk-older",
+        "front": "Engelke Charlotte Ryberg.",
+        "back": "Eine Karausche."
+      },
+      "100": {
+        "source": "dk-older",
+        "front": "Selbstporträt von Jens Juel.",
+        "back": "Das Rote Ordensband, ein Nachtfalter."
+      },
+      "500": {
+        "source": "dk-older",
+        "front": "Porträt einer Frau, vermutlich Franziska Genoveva von Qualen.",
+        "back": "Eine Eidechse."
+      },
+      "1000": {
+        "source": "dk-older",
+        "front": "Thomasine Heiberg.",
+        "back": "Ein Eichhörnchen."
+      }
+    },
+    "dk:1952": {
+      "5": {
+        "source": "dk-older",
+        "front": "Bertel Thorvaldsen und seine Skulptur „Die drei Grazien“.",
+        "back": "Liebfrauenkirche in Kalundborg."
+      },
+      "10": {
+        "source": "dk-older",
+        "front": "Hans Christian Andersen und ein Storchennest.",
+        "back": "Windmühle von Egeskov."
+      },
+      "50": {
+        "source": "dk-older",
+        "front": "Ole Rømer und der Runde Turm in Kopenhagen.",
+        "back": "Steinzeitliches Langgrab bei Stenvad."
+      },
+      "100": {
+        "source": "dk-older",
+        "front": "Hans Christian Ørsted und ein Kompass mit einem darüber verlaufenden Draht.",
+        "back": "Schloss Kronborg."
+      },
+      "500": {
+        "source": "dk-older",
+        "front": "Christian Ditlev Frederik Reventlow sowie ein Landwirt mit Pferd und Pflug.",
+        "back": "Dom zu Roskilde."
+      }
+    },
+    "dk:1944": {
+      "5": {
+        "source": "dk-older",
+        "front": "Ineinander verschlungene Fünfen.",
+        "back": "Rosetten mit dem kleinen Wappen."
+      },
+      "10": {
+        "source": "dk-older",
+        "detail": "1945 bis 1947 ausgegeben. Die Überarbeitung zeigt vorne eine Algenornamentik, hinten Rosetten mit dem kleinen Wappen."
+      },
+      "50": {
+        "source": "dk-older",
+        "front": "Boot mit Fischern.",
+        "back": "Rosetten mit dem kleinen Wappen."
+      },
+      "100": {
+        "source": "dk-older",
+        "front": "Von Delfinen eingerahmte Algenornamentik.",
+        "back": "Rosetten mit dem kleinen Wappen."
+      },
+      "500": {
+        "source": "dk-older",
+        "front": "Landwirt hinter einem Pferdepflug.",
+        "back": "Rosetten mit dem kleinen Wappen."
+      }
+    },
+    "hk:gov-2002": {
+      "10": {
+        "source": "hkma-history",
+        "detail": "Die Regierung gab die violette Papierbanknote 2002 heraus. Wegen ihrer Farbe bekam sie den Spitznamen „bunte Krabbe“."
+      }
+    },
+    "hk:gov-2007": {
+      "10": {
+        "source": "hkma-history",
+        "detail": "Die Regierung brachte die Polymerfassung 2007 zusätzlich zur Papierbanknote in Umlauf."
+      }
+    },
+    "hk:sc-150": {
+      "150": {
+        "source": "hkma-history",
+        "detail": "Standard Chartered gab diesen Gedenkschein 2009 zum 150-jährigen Bestehen ihrer Tätigkeit in Hongkong heraus."
+      }
+    },
+    "hk:hsbc-150": {
+      "150": {
+        "source": "hkma-history",
+        "detail": "Die HSBC gab diesen Gedenkschein 2015 zu ihrem 150-jährigen Bestehen heraus."
+      }
+    },
+    "hk:hsbc-2003": {
+      "20": {
+        "source": "hkma-history",
+        "detail": "Grundfarbe dieser Stückelung: Blau. Die HKMA nennt als Gestaltungsthema dieser Bank: Hongkonger Wahrzeichen und Landschaften."
+      },
+      "50": {
+        "source": "hkma-history",
+        "detail": "Grundfarbe dieser Stückelung: Grün. Die HKMA nennt als Gestaltungsthema dieser Bank: Hongkonger Wahrzeichen und Landschaften."
+      },
+      "100": {
+        "source": "hkma-history",
+        "detail": "Grundfarbe dieser Stückelung: Rot. Die HKMA nennt als Gestaltungsthema dieser Bank: Hongkonger Wahrzeichen und Landschaften."
+      },
+      "500": {
+        "source": "hkma-history",
+        "detail": "Grundfarbe dieser Stückelung: Braun. Die HKMA nennt als Gestaltungsthema dieser Bank: Hongkonger Wahrzeichen und Landschaften."
+      },
+      "1000": {
+        "source": "hkma-history",
+        "detail": "Grundfarbe dieser Stückelung: Goldgelb. Die HKMA nennt als Gestaltungsthema dieser Bank: Hongkonger Wahrzeichen und Landschaften."
+      }
+    },
+    "hk:sc-2003": {
+      "20": {
+        "source": "hkma-history",
+        "detail": "Grundfarbe dieser Stückelung: Blau. Die HKMA nennt als Gestaltungsthema dieser Bank: Ansichten des Peak und des Victoria Harbour im Wandel der Zeit."
+      },
+      "50": {
+        "source": "hkma-history",
+        "detail": "Grundfarbe dieser Stückelung: Grün. Die HKMA nennt als Gestaltungsthema dieser Bank: Ansichten des Peak und des Victoria Harbour im Wandel der Zeit."
+      },
+      "100": {
+        "source": "hkma-history",
+        "detail": "Grundfarbe dieser Stückelung: Rot. Die HKMA nennt als Gestaltungsthema dieser Bank: Ansichten des Peak und des Victoria Harbour im Wandel der Zeit."
+      },
+      "500": {
+        "source": "hkma-history",
+        "detail": "Grundfarbe dieser Stückelung: Braun. Die HKMA nennt als Gestaltungsthema dieser Bank: Ansichten des Peak und des Victoria Harbour im Wandel der Zeit."
+      },
+      "1000": {
+        "source": "hkma-history",
+        "detail": "Grundfarbe dieser Stückelung: Goldgelb. Die HKMA nennt als Gestaltungsthema dieser Bank: Ansichten des Peak und des Victoria Harbour im Wandel der Zeit."
+      }
+    },
+    "hk:boc-2003": {
+      "20": {
+        "source": "hkma-history",
+        "detail": "Grundfarbe dieser Stückelung: Blau. Die HKMA nennt als Gestaltungsthema dieser Bank: Markante Bauwerke Hongkongs."
+      },
+      "50": {
+        "source": "hkma-history",
+        "detail": "Grundfarbe dieser Stückelung: Grün. Die HKMA nennt als Gestaltungsthema dieser Bank: Markante Bauwerke Hongkongs."
+      },
+      "100": {
+        "source": "hkma-history",
+        "detail": "Grundfarbe dieser Stückelung: Rot. Die HKMA nennt als Gestaltungsthema dieser Bank: Markante Bauwerke Hongkongs."
+      },
+      "500": {
+        "source": "hkma-history",
+        "detail": "Grundfarbe dieser Stückelung: Braun. Die HKMA nennt als Gestaltungsthema dieser Bank: Markante Bauwerke Hongkongs."
+      },
+      "1000": {
+        "source": "hkma-history",
+        "detail": "Grundfarbe dieser Stückelung: Goldgelb. Die HKMA nennt als Gestaltungsthema dieser Bank: Markante Bauwerke Hongkongs."
+      }
+    },
+    "hk:hsbc-2010": {
+      "20": {
+        "source": "hkma10-a",
+        "detail": "Diese Fassung von HSBC kam am 11. Januar 2012 in Umlauf. Die Jahreszahl im Seriennamen ist nicht zwingend das Umlaufdatum dieser Stückelung."
+      },
+      "50": {
+        "source": "hkma10-b",
+        "detail": "Diese Fassung von HSBC kam am 22. November 2011 in Umlauf. Die Jahreszahl im Seriennamen ist nicht zwingend das Umlaufdatum dieser Stückelung."
+      },
+      "100": {
+        "source": "hkma10-a",
+        "detail": "Diese Fassung von HSBC kam am 11. Januar 2012 in Umlauf. Die Jahreszahl im Seriennamen ist nicht zwingend das Umlaufdatum dieser Stückelung."
+      },
+      "500": {
+        "source": "hkma10-c",
+        "detail": "Diese Fassung von HSBC kam am 22. Februar 2011 in Umlauf. Die Jahreszahl im Seriennamen ist nicht zwingend das Umlaufdatum dieser Stückelung."
+      },
+      "1000": {
+        "source": "hkma10-d",
+        "detail": "Diese Fassung von HSBC kam am 7. Dezember 2010 in Umlauf. Die Jahreszahl im Seriennamen ist nicht zwingend das Umlaufdatum dieser Stückelung."
+      }
+    },
+    "hk:sc-2010": {
+      "20": {
+        "source": "hkma10-a",
+        "detail": "Diese Fassung von Standard Chartered kam am 11. Januar 2012 in Umlauf. Die Jahreszahl im Seriennamen ist nicht zwingend das Umlaufdatum dieser Stückelung."
+      },
+      "50": {
+        "source": "hkma10-b",
+        "detail": "Diese Fassung von Standard Chartered kam am 22. November 2011 in Umlauf. Die Jahreszahl im Seriennamen ist nicht zwingend das Umlaufdatum dieser Stückelung."
+      },
+      "100": {
+        "source": "hkma10-b",
+        "detail": "Diese Fassung von Standard Chartered kam am 22. November 2011 in Umlauf. Die Jahreszahl im Seriennamen ist nicht zwingend das Umlaufdatum dieser Stückelung."
+      },
+      "500": {
+        "source": "hkma10-c",
+        "detail": "Diese Fassung von Standard Chartered kam am 22. Februar 2011 in Umlauf. Die Jahreszahl im Seriennamen ist nicht zwingend das Umlaufdatum dieser Stückelung."
+      },
+      "1000": {
+        "source": "hkma10-d",
+        "detail": "Diese Fassung von Standard Chartered kam am 7. Dezember 2010 in Umlauf. Die Jahreszahl im Seriennamen ist nicht zwingend das Umlaufdatum dieser Stückelung."
+      }
+    },
+    "hk:boc-2010": {
+      "20": {
+        "source": "hkma10-a",
+        "detail": "Diese Fassung von Bank of China (Hong Kong) kam am 11. Januar 2012 in Umlauf. Die Jahreszahl im Seriennamen ist nicht zwingend das Umlaufdatum dieser Stückelung."
+      },
+      "50": {
+        "source": "hkma10-b",
+        "detail": "Diese Fassung von Bank of China (Hong Kong) kam am 22. November 2011 in Umlauf. Die Jahreszahl im Seriennamen ist nicht zwingend das Umlaufdatum dieser Stückelung."
+      },
+      "100": {
+        "source": "hkma10-b",
+        "detail": "Diese Fassung von Bank of China (Hong Kong) kam am 22. November 2011 in Umlauf. Die Jahreszahl im Seriennamen ist nicht zwingend das Umlaufdatum dieser Stückelung."
+      },
+      "500": {
+        "source": "hkma10-c",
+        "detail": "Diese Fassung von Bank of China (Hong Kong) kam am 22. Februar 2011 in Umlauf. Die Jahreszahl im Seriennamen ist nicht zwingend das Umlaufdatum dieser Stückelung."
+      },
+      "1000": {
+        "source": "hkma10-d",
+        "detail": "Diese Fassung von Bank of China (Hong Kong) kam am 7. Dezember 2010 in Umlauf. Die Jahreszahl im Seriennamen ist nicht zwingend das Umlaufdatum dieser Stückelung."
+      }
+    },
+    "in:new-gandhi": {
+      "10": {
+        "source": "rupee-heritage",
+        "back": "Der Sonnentempel von Konark im Bundesstaat Odisha."
+      },
+      "20": {
+        "source": "rupee-heritage",
+        "back": "Die Felsentempel von Ellora in Maharashtra."
+      },
+      "50": {
+        "source": "rupee-heritage",
+        "back": "Der steinerne Wagen im Vittala-Tempelkomplex in Hampi."
+      },
+      "100": {
+        "source": "rupee-heritage",
+        "back": "Der Stufenbrunnen Rani ki Vav in Gujarat."
+      },
+      "200": {
+        "source": "rupee-heritage",
+        "back": "Der buddhistische Stupa von Sanchi in Madhya Pradesh."
+      },
+      "500": {
+        "source": "rupee-heritage",
+        "back": "Das Rote Fort in Delhi."
+      }
+    }
+  }
+}
