@@ -97,7 +97,7 @@ export function Album({ countries, onboarded }: { countries: CountryGroup[]; onb
       <div className="album-content">
         <label className="search-field">
           <Icon name="search" /> <span className="sr-only">Banknoten durchsuchen</span>
-          <input type="search" value={search} onChange={event => { clearTarget(); setSearch(event.target.value); }} placeholder="Suche nach Land, Serie, Jahr, Seriennummer oder Motiv" />
+          <input type="search" value={search} onChange={event => { clearTarget(); setSearch(event.target.value); }} placeholder="Suche nach Land, Serie, Jahr, Motiv oder Herkunft" />
         </label>
         {searching && <p role="status" className="result-caption">{resultCount} {resultCount === 1 ? 'Schein gefunden' : 'Scheine gefunden'} · Fehlende Slots ausgeblendet</p>}
         {!filtered.length && <section className="panel empty-state"><h2>Keine passenden Scheine</h2><p>Ändere den Suchbegriff oder setze die Länderfilter zurück.</p>

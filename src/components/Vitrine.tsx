@@ -21,8 +21,6 @@ function LightTable({ note, tableId }: { note: Note; tableId: string }) {
   const zoomed = magnified && Boolean(blob);
   const motif = side === 'front' ? note.frontMotif : note.backMotif;
   const comment = side === 'front' ? note.frontNote : note.backNote;
-  const dimensions = [note.widthMm && `${formatDenomination(note.widthMm)} mm breit`,
-    note.heightMm && `${formatDenomination(note.heightMm)} mm hoch`].filter(Boolean).join(' · ');
 
   useEffect(() => {
     const el = viewer.current;
@@ -75,10 +73,11 @@ function LightTable({ note, tableId }: { note: Note; tableId: string }) {
       <button type="button" className="vitrine-zoom" disabled={!blob} aria-pressed={zoomed} aria-controls={tableId}
         onClick={() => setMagnified(value => !value)}><Icon name="search" size={17} /> Zoom 2×</button>
     </div>
-    {(motif || comment || note.year || note.serial || dimensions) && <div className="vitrine-caption">
+    {(motif || comment || note.originNote || note.year || note.serial) && <div className="vitrine-caption">
       {(motif || comment) && <div>{motif && <p className="vitrine-motif">{motif}</p>}{comment && <p className="vitrine-comment">{comment}</p>}</div>}
-      {(note.year || note.serial || dimensions) && <p className="vitrine-specs">{[
-        note.year && `Druckjahr ${note.year}`, note.serial && `Seriennummer ${note.serial}`, dimensions,
+      {note.originNote && <div><p className="vitrine-origin-label">Herkunft</p><p className="vitrine-comment vitrine-origin">{note.originNote}</p></div>}
+      {(note.year || note.serial) && <p className="vitrine-specs">{[
+        note.year && `Druckjahr ${note.year}`, note.serial && `Seriennummer ${note.serial}`,
       ].filter(Boolean).join(' · ')}</p>}
     </div>}
   </>;

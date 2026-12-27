@@ -86,3 +86,6 @@ html:has(.vitrine[open]) { overflow: hidden; }
   .vitrine-tools { column-gap: 10px; }
   .vitrine-caption { margin-top: 15px; }
 }
+
+.vitrine-origin-label { margin: 0; font-weight: 700; }
+.vitrine-origin { white-space: pre-wrap; overflow-wrap: anywhere; }

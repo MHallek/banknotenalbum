@@ -7,6 +7,8 @@ export type Note = {
   denomination: string; // Exakter Dezimalstring, z. B. "0.5" oder "500000".
   year?: number;
   serial?: string;
+  originNote?: string;
+  // Nur zur verlustfreien Übernahme alter Einträge und Backups; nicht mehr in der UI.
   widthMm?: string;
   heightMm?: string;
   frontMotif?: string;
@@ -90,7 +92,7 @@ export function countryLetter(country: string) {
 }
 export function matchesNote(note: Note, series: Series, query: string) {
   const text = searchable([series.country, series.currency, series.name, note.year, note.serial,
-    note.frontMotif, note.backMotif, note.frontNote, note.backNote, note.denomination,
+    note.originNote, note.frontMotif, note.backMotif, note.frontNote, note.backNote, note.denomination,
     formatDenomination(note.denomination)].join(' '));
   return searchable(query).trim().split(/\s+/u).every(token => text.includes(token));
 }

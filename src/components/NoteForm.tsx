@@ -2,18 +2,20 @@ import { useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { deleteNote, errorText, saveNote } from '../lib/db';
-import { compressPhoto } from '../lib/images';
+import { openPhotoForCrop, suggestCrop } from '../lib/images';
+import { PhotoCrop } from './PhotoCrop';
+import type { CropDraft } from './PhotoCrop';
 import { usePhotos } from '../lib/usePhotos';
 import { decimal, NOTE_LIMIT, parseEur, TEXT_LIMIT } from '../lib/model';
 import type { Note, PhotoChanges, Series, SeriesIdentity, Side } from '../lib/model';
 import type { CatalogEntry } from '../lib/catalog';
 import { albumPath, BackLink, ErrorMessage, Field, Icon, IdentityFields, PageTitle, PhotoImage } from './ui';
 
-type TextKey = 'denomination' | 'year' | 'serial' | 'widthMm' | 'heightMm' | 'frontMotif' | 'frontNote' | 'backMotif' | 'backNote' | 'eurCents' | 'condition';
+type TextKey = 'denomination' | 'year' | 'serial' | 'originNote' | 'frontMotif' | 'frontNote' | 'backMotif' | 'backNote' | 'eurCents' | 'condition';
 function initialFields(note?: Note, preset = ''): Record<TextKey, string> {
   return {
     denomination: (note?.denomination ?? preset).replace('.', ','), year: String(note?.year ?? ''), serial: note?.serial ?? '',
-    widthMm: (note?.widthMm ?? '').replace('.', ','), heightMm: (note?.heightMm ?? '').replace('.', ','),
+    originNote: note?.originNote ?? '',
     frontMotif: note?.frontMotif ?? '', frontNote: note?.frontNote ?? '', backMotif: note?.backMotif ?? '', backNote: note?.backNote ?? '',
     eurCents: note?.eurCents === undefined ? '' : (note.eurCents / 100).toFixed(2).replace('.', ','),
     condition: String(note?.condition ?? ''),
@@ -24,29 +26,44 @@ const sideLabels = { front: 'Vorderseite', back: 'Rückseite' };
 function PhotoField({ side, blob, update, pending }: { side: Side; blob?: Blob; update: (value: Blob | null) => void; pending: (delta: number) => void }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [draft, setDraft] = useState<(CropDraft & { input: Blob }) | null>(null);
+  const [original, setOriginal] = useState<Blob>();
   const label = sideLabels[side];
-  async function choose(event: ChangeEvent<HTMLInputElement>) {
+  async function prepare(file: Blob) {
+    if (busy || draft) return;
+    setBusy(true); pending(1); setError('');
+    try {
+      const source = await openPhotoForCrop(file);
+      let suggestion: CropDraft['suggestion'];
+      try { suggestion = suggestCrop(source); } catch { /* Der manuelle Zuschnitt bleibt verfügbar. */ }
+      setDraft({ source, suggestion, input: file });
+    } catch (err) { pending(-1); setError(errorText(err)); }
+    finally { setBusy(false); }
+  }
+  function choose(event: ChangeEvent<HTMLInputElement>) {
     const file = event.currentTarget.files?.[0];
     event.currentTarget.value = '';
-    if (!file) return;
-    setBusy(true); pending(1); setError('');
-    try { update(await compressPhoto(file)); }
-    catch (err) { setError(errorText(err)); }
-    finally { setBusy(false); pending(-1); }
+    if (file) void prepare(file);
   }
+  function closeCrop() { setDraft(null); pending(-1); }
   return <div className="photo-field">
     <div className="photo-preview"><PhotoImage blob={blob} alt={`Foto der ${label}`} />{!blob && <span>Kein Foto</span>}</div>
     <div className="photo-buttons">
       <label className="btn secondary compact file-button"><Icon name="upload" size={17} /> Datei wählen
-        <input className="sr-only" type="file" accept="image/*" aria-label={`${label}: Bilddatei wählen`} onChange={choose} disabled={busy} />
+        <input className="sr-only" type="file" accept="image/*" aria-label={`${label}: Bilddatei wählen`} onChange={choose} disabled={busy || Boolean(draft)} />
       </label>
       <label className="btn secondary compact file-button"><Icon name="camera" size={17} /> Kamera
-        <input className="sr-only" type="file" accept="image/*" capture="environment" aria-label={`${label}: Kamera öffnen`} onChange={choose} disabled={busy} />
+        <input className="sr-only" type="file" accept="image/*" capture="environment" aria-label={`${label}: Kamera öffnen`} onChange={choose} disabled={busy || Boolean(draft)} />
       </label>
-      {blob && <button className="btn quiet compact" type="button" disabled={busy} onClick={() => { update(null); setError(''); }}>Foto entfernen</button>}
+      {blob && <>
+        <button className="btn secondary compact" type="button" disabled={busy || Boolean(draft)} onClick={() => void prepare(original ?? blob)}>Zuschneiden</button>
+        <button className="btn quiet compact" type="button" disabled={busy || Boolean(draft)} onClick={() => { update(null); setOriginal(undefined); setError(''); }}>Foto entfernen</button>
+      </>}
     </div>
-    {busy && <p role="status" className="muted text-sm">Foto wird komprimiert …</p>}
+    {busy && <p role="status" className="muted text-sm">Foto wird geöffnet und nach Kanten durchsucht …</p>}
     <ErrorMessage text={error} />
+    {draft && <PhotoCrop draft={draft} sideLabel={label} onCancel={closeCrop}
+      onAccept={image => { setOriginal(draft.input); update(image); closeCrop(); }} />}
   </div>;
 }
 
@@ -73,10 +90,11 @@ export function NoteForm({ series, note, initialSeries, catalogEntry, preset = '
     try {
       const rawYear = fields.year.trim();
       if (rawYear && (!/^\d{1,4}$/.test(rawYear) || Number(rawYear) < 1)) throw new Error('Druckjahr: Bitte ein Jahr zwischen 1 und 9999 eingeben.');
-      const dimension = (key: 'widthMm' | 'heightMm', label: string) => fields[key].trim() ? decimal(fields[key], label) : undefined;
       const id = await saveNote(identity, {
         denomination: decimal(fields.denomination), year: rawYear ? Number(rawYear) : undefined, serial: optionalText('serial'),
-        widthMm: dimension('widthMm', 'Breite'), heightMm: dimension('heightMm', 'Höhe'),
+        originNote: optionalText('originNote'),
+        ...(note?.widthMm !== undefined ? { widthMm: note.widthMm } : {}),
+        ...(note?.heightMm !== undefined ? { heightMm: note.heightMm } : {}),
         frontMotif: optionalText('frontMotif'), frontNote: optionalText('frontNote'),
         backMotif: optionalText('backMotif'), backNote: optionalText('backNote'),
         eurCents: parseEur(fields.eurCents), condition: fields.condition === '' ? undefined : Number(fields.condition),
@@ -110,8 +128,6 @@ export function NoteForm({ series, note, initialSeries, catalogEntry, preset = '
         <div className="fields-grid">
           <Field label="Druckjahr"><input {...input('year')} inputMode="numeric" maxLength={4} placeholder="z. B. 1992" /></Field>
           <Field label="Seriennummer"><input {...input('serial')} maxLength={TEXT_LIMIT} autoCapitalize="characters" spellCheck={false} /></Field>
-          <Field label="Breite (mm)"><input {...input('widthMm')} inputMode="decimal" maxLength={24} /></Field>
-          <Field label="Höhe (mm)"><input {...input('heightMm')} inputMode="decimal" maxLength={24} /></Field>
           <Field label="Geschätzter Wert in EUR" hint="Manuell eingetragener Wert, kein Wechselkurs."><input {...input('eurCents')} inputMode="decimal" maxLength={12} placeholder="z. B. 12,50" /></Field>
           <Field label="Zustand" hint="0 = perfekt · 10 = sehr schlecht">
             <select value={fields.condition} onChange={event => update('condition', event.target.value)}>
@@ -123,6 +139,12 @@ export function NoteForm({ series, note, initialSeries, catalogEntry, preset = '
       </fieldset>
       {note && storedPhotos === undefined && !photoError && <p role="status" className="muted">Gespeicherte Fotos werden geladen …</p>}
       {photoError && <div><ErrorMessage text={photoError} /><button type="button" className="btn secondary compact" onClick={retryPhotos}>Fotos erneut laden</button></div>}
+      <fieldset disabled={busy} className="panel form-panel">
+        <legend>Herkunft</legend>
+        <Field label="Woher kommt der Schein?" hint="Optional: zum Beispiel Geschenk, Urlaubsfund, Tausch, Flohmarkt oder Kaufdatum.">
+          <textarea value={fields.originNote} rows={3} maxLength={NOTE_LIMIT} onChange={event => update('originNote', event.target.value)} />
+        </Field>
+      </fieldset>
       <div className="fields-grid sides-grid">
         {(['front', 'back'] as const).map(side => <fieldset key={side} disabled={busy} className="panel form-panel">
           <legend>{sideLabels[side]}</legend>

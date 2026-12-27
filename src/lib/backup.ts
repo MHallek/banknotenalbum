@@ -93,6 +93,7 @@ export async function decodeBackup(input: unknown, inspectImage = verifyBackupPh
     return {
       id: noteId, seriesId, denomination: decimal(str(item.denomination, 'Nennwert', 24)),
       year: integer(item.year, 'Druckjahr', 1, 9999), serial: optionalText(item.serial, 'Seriennummer', TEXT_LIMIT),
+      originNote: optionalText(item.originNote, 'Herkunft', NOTE_LIMIT),
       widthMm: optionalDimension(item.widthMm, 'Breite'), heightMm: optionalDimension(item.heightMm, 'Höhe'),
       frontMotif: optionalText(item.frontMotif, 'Motiv vorne', TEXT_LIMIT), frontNote: optionalText(item.frontNote, 'Notiz vorne', NOTE_LIMIT),
       backMotif: optionalText(item.backMotif, 'Motiv hinten', TEXT_LIMIT), backNote: optionalText(item.backNote, 'Notiz hinten', NOTE_LIMIT),
