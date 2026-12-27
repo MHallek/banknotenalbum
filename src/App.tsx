@@ -54,7 +54,7 @@ export function App() {
 }
 
 function PrivateAlbum({ session }: { session: Session }) {
-  const [data, setData] = useState<AlbumData>();
+  const [data, setData] = useState<AlbumData & { loadedAt: number }>();
   const [failure, setFailure] = useState('');
   const [logoutError, setLogoutError] = useState('');
   const [leaving, setLeaving] = useState(false);
@@ -83,7 +83,7 @@ function PrivateAlbum({ session }: { session: Session }) {
       const run = ++last;
       setBusy(true); setFailure('');
       void readAlbum().then(
-        result => { if (active && last === run) { setData(result); setBusy(false); } },
+        result => { if (active && last === run) { setData({ ...result, loadedAt: Date.now() }); setBusy(false); } },
         err => { if (active && last === run) {
           const text = errorText(err);
           if (text === 'Dieses Konto ist nicht für das Album freigegeben.' || (err && typeof err === 'object' && 'code' in err && err.code === '42501')) setData(undefined);
@@ -141,7 +141,7 @@ function PrivateAlbum({ session }: { session: Session }) {
         <Route path="/schein/:id" element={<EditNote series={data.series} notes={data.notes} />} />
         <Route path="/serie/neu" element={<SeriesForm series={data.series} />} />
         <Route path="/serie/:id" element={<EditSeries series={data.series} />} />
-        <Route path="/statistik" element={<Statistics countries={groups} />} />
+        <Route path="/statistik" element={<Statistics countries={groups} loadedAt={data.loadedAt} />} />
         <Route path="/zeitmaschine" element={<TimeMachine series={data.series} notes={data.notes} />} />
         <Route path="/backup" element={<Backup />} />
         <Route path="*" element={<MissingPage />} />

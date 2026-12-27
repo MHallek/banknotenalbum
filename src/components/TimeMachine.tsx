@@ -1,112 +1,203 @@
-import { useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { collectYears, decadeOf, pickedPair, printYear } from '../lib/chronology';
-import { de, formatDenomination, labelKey } from '../lib/model';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { collectYears, decadeOf, edgePair, printYear, toggleComparison } from '../lib/chronology';
+import type { Comparison } from '../lib/chronology';
+import { de, formatDenomination, labelKey, matchesNote } from '../lib/model';
 import type { Note, Series, Side } from '../lib/model';
 import { usePhotos } from '../lib/usePhotos';
-import { ErrorMessage, Icon, PageTitle, PhotoImage } from './ui';
+import { Icon, PhotoImage } from './ui';
 import './TimeMachine.css';
 
 type Entry = Note & { series: Series };
-type Period = 'all' | 'unknown' | number;
-const labels = { front: 'Vorderseite', back: 'Rückseite' };
-const caption = (entry: Entry) => `${formatDenomination(entry.denomination)} · ${entry.series.currency}`;
-const dateCaption = (entry: Entry) => printYear(entry.year) ?? 'Jahr unbekannt';
-
-function Comparator({ a, b }: { a: Entry; b: Entry }) {
-  const first = usePhotos(a.id);
-  const second = usePhotos(b.id);
-  const [side, setSide] = useState<Side>('front');
-  const [blend, setBlend] = useState(50);
-  const imgA = first.photos?.[side];
-  const imgB = second.photos?.[side];
-  const hasPair = Boolean(imgA && imgB);
-  return <div className="time-comparator">
-    <div className="time-switch" aria-label="Banknotenseite" role="group">
-      {(['front', 'back'] as const).map(item => <button key={item} type="button" className="time-chip" aria-pressed={item === side} onClick={() => setSide(item)}>{labels[item]}</button>)}
-    </div>
-    {hasPair ? <>
-      <div className="time-stage" aria-label={`Überblendung · ${labels[side]}`}>
-        <div className="time-layer" style={{ opacity: (100 - blend) / 100 }}><PhotoImage blob={imgA} alt={`A: ${caption(a)}, ${labels[side]}`} /></div>
-        <div className="time-layer" style={{ opacity: blend / 100 }}><PhotoImage blob={imgB} alt={`B: ${caption(b)}, ${labels[side]}`} /></div>
-      </div>
-      <label className="time-range"><span>A</span><input type="range" min="0" max="100" value={blend} onChange={event => setBlend(Number(event.target.value))}
-        aria-label="Überblendung von Schein A zu Schein B" aria-valuetext={`${100 - blend} Prozent A, ${blend} Prozent B`} /><span>B</span></label>
-      <p className="time-subtle">Zieh den Regler von A nach B. Die Fotos sind eingepasst, nicht maßstabsgetreu.</p>
-    </> : <div className="time-pair-grid">
-      {([{ letter: 'A', asset: first, blob: imgA, entry: a }, { letter: 'B', asset: second, blob: imgB, entry: b }]).map(({ letter, asset, blob, entry }) =>
-        <div className="time-no-pair" key={letter}>
-          <div className="time-image-slot">{blob ? <PhotoImage blob={blob} alt={`${letter}: ${caption(entry)}, ${labels[side]}`} /> :
-            asset.error ? <><ErrorMessage text={asset.error} /><button type="button" className="time-chip" onClick={asset.retry}>Erneut laden</button></> :
-            <p role="status">{asset.photos === undefined ? 'Foto wird geladen …' : `Kein Foto der ${labels[side]}`}</p>}</div>
-        </div>)}
-    </div>}
-  </div>;
+const sides = { front: 'Vorderseite', back: 'Rückseite' };
+const positions = ['Links', 'Rechts'] as const;
+const dateLabel = (year?: number) => printYear(year) ?? 'Ohne Druckjahr';
+const title = (entry: Entry) => `${formatDenomination(entry.denomination)} · ${entry.series.currency}`;
+const selectorLabel = (entry: Entry) => `${title(entry)} · ${entry.series.country} · ${entry.series.name}${entry.serial ? ` · ${entry.serial}` : ''}`;
+const yearNumber = new Intl.NumberFormat('de-DE');
+const pageSize = 18;
+const compareNumber = (value: number) => yearNumber.format(value);
+function matchesDecade(item: Entry, filter: string) {
+  return !filter || (filter === 'unknown' ? printYear(item.year) === undefined : decadeOf(item.year) === Number(filter));
 }
 
-export function TimeMachine({ notes, series }: { notes: Note[]; series: Series[] }) {
-  const [country, setCountry] = useState('');
-  const [period, setPeriod] = useState<Period>('all');
-  const [pair, setPair] = useState<string[]>([]);
-  const labHeading = useRef<HTMLHeadingElement>(null);
-  const entries = useMemo(() => {
-    const byId = new Map(series.map(row => [row.id, row]));
-    return notes.flatMap(note => { const row = byId.get(note.seriesId); return row ? [{ ...note, series: row }] : []; });
-  }, [notes, series]);
-  const countries = [...new Map(entries.map(item => [labelKey(item.series.country), item.series.country])).entries()].sort(([, a], [, b]) => de.compare(a, b));
-  const activeCountry = countries.some(([id]) => id === country) ? country : '';
-  const filtered = activeCountry ? entries.filter(item => labelKey(item.series.country) === activeCountry) : entries;
-  const periods = [...new Set(filtered.flatMap(item => { const decade = decadeOf(item.year); return decade === undefined ? [] : [decade]; }))].sort((a, b) => a - b);
-  const hasUnknown = filtered.some(item => printYear(item.year) === undefined);
-  const activePeriod = (typeof period === 'number' && !periods.includes(period)) || (period === 'unknown' && !hasUnknown) ? 'all' : period;
-  const rows = collectYears(filtered.filter(item => activePeriod === 'all' || (activePeriod === 'unknown'
-    ? printYear(item.year) === undefined : activePeriod === decadeOf(item.year))));
-  const dated = filtered.length - filtered.filter(item => printYear(item.year) === undefined).length;
-  const oldest = filtered.reduce((min, item) => Math.min(min, printYear(item.year) ?? Infinity), Infinity);
-  const newest = filtered.reduce((max, item) => Math.max(max, printYear(item.year) ?? -Infinity), -Infinity);
-  const validPair = pair.filter(id => entries.some(item => item.id === id));
-  const picks = validPair.map(id => entries.find(item => item.id === id)!);
-  const [a, b] = picks;
-  function compareLink() { labHeading.current?.focus(); labHeading.current?.scrollIntoView({ block: 'start' }); }
+type Option = { id: string; label: string };
 
-  return <>
-    <PageTitle kicker="AUSSTELLUNG NR. 01" title="Zeitmaschine" description="Reise durch die Druckjahre deiner Sammlung. Wähle zwei Scheine und lass auf dem Leuchttisch ein Design ins andere übergehen." />
-    {!entries.length ? <section className="panel empty-state"><span className="empty-icon"><Icon name="album" size={30} /></span><h2>Deine Zeitreise beginnt hier</h2>
-      <p>Trag deinen ersten Schein ein. Mit einem Druckjahr bekommt er einen Platz auf dem Zeitstrahl, mit einem Foto kannst du ihn später überblenden.</p>
-      <Link className="btn primary" to="/neu">Schein hinzufügen</Link></section> : <div className="time-machine">
-      <section className="time-hero" aria-label="Zeitraum der gefilterten Sammlung"><div><p className="time-eyebrow">DRUCKJAHRE IN DEINEM ALBUM</p>
-        <p className="time-years">{dated ? oldest === newest ? oldest : `${oldest} — ${newest}` : 'Noch ohne Druckjahre'}</p>
-        <p className="time-subtle">{dated} mit Druckjahr · {filtered.length - dated} ohne Druckjahr</p></div>
-        <label className="time-country">Land / Ausgabegebiet<select value={activeCountry} onChange={event => { setCountry(event.target.value); setPeriod('all'); }}>
-          <option value="">Alle Länder</option>{countries.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>
-      </section>
-      <section className="time-lab" aria-labelledby="time-lab-title">
-        <div className="time-lab-heading"><div><p className="time-eyebrow">A/B · VERGLEICHSLABOR</p>
-          <h2 id="time-lab-title" ref={labHeading} tabIndex={-1}>Design im Wandel</h2></div>
-          {picks.length > 0 && <button className="time-chip" type="button" onClick={() => setPair([])}>Auswahl leeren</button>}</div>
-        <div className="time-pair-grid">{([a, b] as const).map((item, i) => <div className="time-pick" key={i}>
-          <span className="time-letter">{i === 0 ? 'A' : 'B'}</span>{item ? <div><Link to={`/schein/${encodeURIComponent(item.id)}`}>{caption(item)}</Link>
-            <small>{dateCaption(item)} · {item.series.country} · {item.series.name}</small></div> : <span>Schein auf dem Zeitstrahl wählen</span>}
-        </div>)}</div>
-        {a && b && <Comparator key={`${a.id}/${b.id}`} a={a} b={b} />}
-      </section>
-      <section className="time-history" aria-labelledby="time-history-title"><h2 id="time-history-title">Zeitstrahl</h2>
-        <div className="time-periods" role="group" aria-label="Druckzeitraum filtern">
-          <button type="button" className="time-chip" aria-pressed={activePeriod === 'all'} onClick={() => setPeriod('all')}>Alle Jahre</button>
-          {periods.map(item => <button type="button" key={item} className="time-chip" aria-pressed={activePeriod === item} onClick={() => setPeriod(item)}>{item === 0 ? '1–9' : `${item}er`}</button>)}
-          {hasUnknown && <button type="button" className="time-chip" aria-pressed={activePeriod === 'unknown'} onClick={() => setPeriod('unknown')}>Ohne Druckjahr</button>}
-        </div>
-        <ol className="time-track">{rows.map(([year, group]) => <li key={year ?? 'unknown'} className="time-era"><h3>{year ?? 'Ohne Druckjahr'}</h3><ul className="time-notes">
-          {group.map(item => {
-            const index = validPair.indexOf(item.id);
-            return <li key={item.id} className="time-note"><div><strong>{caption(item)}</strong><small>{item.series.country} · {item.series.name}{item.serial && ` · ${item.serial}`}</small></div>
-              <button type="button" className="time-chip" aria-pressed={index >= 0} aria-label={`${caption(item)}, ${item.series.name}, ${dateCaption(item)} ${index >= 0 ? 'aus Vergleich entfernen' : 'vergleichen'}`}
-                onClick={() => setPair(pickedPair(validPair, item.id))}>{index === 0 ? 'A gewählt' : index === 1 ? 'B gewählt' : 'Vergleichen'}</button></li>;
-          })}
-        </ul></li>)}</ol>
-      </section>
-      {picks.length > 0 && <div className="time-dock"><span role="status">{picks.length} / 2 gewählt</span>
-        <button type="button" className="time-chip time-dock-btn" onClick={compareLink}>Zum Vergleich ↑</button></div>}
+type LargePhoto = { blob: Blob; caption: string; opener: HTMLButtonElement };
+function LargeView({ photo, close }: { photo: LargePhoto; close: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    if (!dialog.open) dialog.showModal();
+    closeButton.current?.focus();
+    return () => { if (dialog.open) dialog.close(); if (photo.opener.isConnected) photo.opener.focus({ preventScroll: true }); };
+  }, [photo]);
+  return <dialog ref={ref} aria-labelledby="tm-large-title" className="tm-dialog" onCancel={event => { event.preventDefault(); close(); }}>
+    <div className="tm-dialog-top"><h2 id="tm-large-title">{photo.caption}</h2><button ref={closeButton} className="btn secondary" type="button" onClick={close}>Schließen</button></div>
+    <div className="tm-dialog-image"><PhotoImage blob={photo.blob} alt={photo.caption}/></div>
+  </dialog>;
+}
+function CompareCard({ item, other, position, groups, side, change, enlarge }: {
+  item?: Entry; other: string; position: 0 | 1; groups: [number | undefined, Option[]][]; side: Side;
+  change: (id: string) => void; enlarge: (photo: LargePhoto) => void;
+}) {
+  const { photos, error, retry } = usePhotos(item?.id);
+  const [broken, setBroken] = useState<Blob>();
+  const blob = photos?.[side];
+  const caption = item ? `${sides[side]} · ${title(item)} · ${dateLabel(item.year)}${item.serial ? ` · ${item.serial}` : ''}` : '';
+  const busy = Boolean(item && photos === undefined && !error);
+  const failed = Boolean(error || (blob && blob === broken));
+  const label = positions[position];
+  return <article className="tm-specimen" aria-label={`Banknote ${label.toLowerCase()}`}>
+    <label className="tm-choose"><span><b>{label}</b><span className="tm-choose-nr" aria-hidden="true">0{position + 1}</span></span>
+      <select aria-label={`Banknote ${label.toLowerCase()}`} value={item?.id ?? ''} onChange={event => change(event.target.value)}>
+        <option value="">Schein wählen …</option>
+        {groups.map(([year, entries]) => <optgroup key={year ?? 'unknown'} label={String(dateLabel(year))}>
+          {entries.map(entry => <option key={entry.id} value={entry.id} disabled={entry.id === other}>{entry.label}</option>)}
+        </optgroup>)}
+      </select>
+    </label>
+    <div className="tm-picture" aria-busy={busy}>
+      {item && blob && !failed ? <button type="button" className="tm-photo-button" aria-label={`${sides[side]} ${label.toLowerCase()} vergrößern`}
+        onErrorCapture={() => setBroken(blob)} onClick={event => enlarge({ blob, caption, opener: event.currentTarget })}>
+        <PhotoImage blob={blob} alt={caption}/><span className="tm-enlarge"><Icon name="search" size={14}/><span>Vergrößern</span></span>
+      </button> : <div className="tm-placeholder">
+        <Icon name="image" size={23}/>
+        {!item ? <span>Noch kein Schein gewählt</span> : busy ? <span role="status">Foto wird geladen …</span> : failed ? <><span>Foto konnte nicht geladen werden.</span><button className="tm-retry" type="button" onClick={() => { setBroken(undefined); retry(); }} title={error || undefined}>Erneut versuchen</button></> : <span>Keine {sides[side]} hinterlegt</span>}
+      </div>}
+    </div>
+    {item && <div className="tm-specimen-meta"><div className="tm-specimen-title"><strong>{title(item)}</strong><span>{dateLabel(item.year)}</span></div>
+      <p>{item.series.country} · {item.series.name}{item.serial && ` · ${item.serial}`}</p>
+      {item[`${side}Motif`] && <p className="tm-motif">{item[`${side}Motif`]}</p>}
+      <Link className="tm-text-link" to={`/schein/${encodeURIComponent(item.id)}`}>Schein bearbeiten <span aria-hidden="true">↗</span></Link>
     </div>}
-  </>;
+  </article>;
+}
+
+export function TimeMachine({ series, notes }: { series: Series[]; notes: Note[] }) {
+  const [params] = useSearchParams();
+  const entries = useMemo(() => {
+    const index = new Map(series.map(item => [item.id, item]));
+    return notes.flatMap(note => { const item = index.get(note.seriesId); return item ? [{ ...note, series: item }] : []; })
+      .sort((a, b) => (printYear(a.year) ?? Infinity) - (printYear(b.year) ?? Infinity) || de.compare(selectorLabel(a), selectorLabel(b)) || de.compare(a.id, b.id));
+  }, [series, notes]);
+  const countries = useMemo(() => [...new Map(entries.map(item => [labelKey(item.series.country), item.series.country]))].sort(([, a], [, b]) => de.compare(a, b)), [entries]);
+  const seededCountry = params.get('land') ?? '';
+  const seededDecade = params.get('dekade') ?? '';
+  const [country, setCountry] = useState(() => countries.some(([key]) => key === seededCountry) ? seededCountry : '');
+  const [period, setPeriod] = useState(seededDecade);
+  const [query, setQuery] = useState('');
+  const [descending, setDescending] = useState(false);
+  const [side, setSide] = useState<Side>('front');
+  const [painted, setPainted] = useState(pageSize);
+  const [photo, setPhoto] = useState<LargePhoto>();
+  const compare = useRef<HTMLElement>(null);
+  const matches = useMemo(() => entries.filter(item => !country || labelKey(item.series.country) === country), [entries, country]);
+  const decades = useMemo(() => [...new Set(matches.flatMap(item => { const decade = decadeOf(item.year); return decade === undefined ? [] : [decade]; }))].sort((a, b) => a - b), [matches]);
+  const hasUnknown = matches.some(item => printYear(item.year) === undefined);
+  const visible = useMemo(() => matches.filter(item => matchesDecade(item, period) && (!query.trim() || matchesNote(item, item.series, query))), [matches, period, query]);
+  const [selection, setSelection] = useState<Comparison>(() => edgePair(visible.length ? visible : entries));
+  const compareOptions = useMemo<[number | undefined, Option[]][]>(() => collectYears(entries).map(([year, list]) => {
+    const totals = new Map<string, number>();
+    const seen = new Map<string, number>();
+    const options = list.map(entry => {
+      const label = selectorLabel(entry);
+      totals.set(label, (totals.get(label) ?? 0) + 1);
+      return { id: entry.id, label };
+    });
+    return [year, options.map(option => {
+      if (totals.get(option.label) === 1) return option;
+      const index = (seen.get(option.label) ?? 0) + 1;
+      seen.set(option.label, index);
+      return { ...option, label: `${option.label} (Exemplar ${index})` };
+    })];
+  }), [entries]);
+  const left = entries.find(item => item.id === selection[0]);
+  const right = entries.find(item => item.id === selection[1]);
+  const actual: Comparison = [left?.id ?? '', right?.id ?? ''];
+  const leftYear = printYear(left?.year), rightYear = printYear(right?.year);
+  const delta = leftYear !== undefined && rightYear !== undefined ? Math.abs(leftYear - rightYear) : undefined;
+  const dated = useMemo(() => entries.flatMap(item => printYear(item.year) ?? []), [entries]);
+  const chronological = useMemo(() => {
+    const grouped = collectYears(visible);
+    const known = grouped.filter(([year]) => year !== undefined);
+    return [...(descending ? known.reverse() : known), ...grouped.filter(([year]) => year === undefined)].flatMap(([, group]) => group);
+  }, [visible, descending]);
+  const timeline = useMemo(() => {
+    const groups = collectYears(chronological.slice(0, painted));
+    if (!descending) return groups;
+    return [...groups.filter(([year]) => year !== undefined).reverse(), ...groups.filter(([year]) => year === undefined)];
+  }, [chronological, painted, descending]);
+  function change(index: 0 | 1, id: string) {
+    if (id && id === actual[1 - index]) return;
+    setSelection(index === 0 ? [id, actual[1]] : [actual[0], id]);
+  }
+  function jumpToCompare() {
+    compare.current?.focus({ preventScroll: true });
+    compare.current?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+  // Bei einem Link aus der Statistik kann ein Jahrzehnt gewählt sein, das im
+  // Album nicht mehr existiert. Die Auswahl bleibt sichtbar und löschbar.
+  const periodListed = !period || (period === 'unknown' ? hasUnknown : decades.some(value => String(value) === period));
+  return <div className="tm-page">
+    <header className="tm-hero"><div><p className="tm-kicker">DEIN BANKNOTENARCHIV</p><h1>Zeitmaschine</h1><p>Vergleiche Banknoten aus verschiedenen Druckjahren.</p></div>
+      {!!entries.length && <div className="tm-timespan"><strong>{dated.length ? dated[0] === dated[dated.length - 1] ? dated[0] : `${dated[0]}–${dated[dated.length - 1]}` : 'Ohne Druckjahr'}</strong><span>{dated.length ? 'Druckjahre deiner Sammlung' : 'Trag ein Druckjahr ein, um die Chronik zu füllen'}</span></div>}
+    </header>
+    {!entries.length ? <section className="panel empty-state"><h2>Hier beginnt deine Sammlung</h2><p>Füge einen Schein hinzu. Sobald du zwei Banknoten hast, kannst du sie nebeneinander ansehen.</p><Link className="btn primary" to="/neu">Schein hinzufügen</Link></section> : <>
+      <section className="tm-compare" ref={compare} tabIndex={-1} aria-labelledby="tm-compare-title">
+        <header className="tm-section-head"><div><p className="tm-kicker">DIREKTER VERGLEICH</p><h2 id="tm-compare-title">Zwei Scheine nebeneinander</h2></div>
+          {left && right && <p className="tm-time-gap" role="status">{delta === undefined ? 'Nicht beide Druckjahre bekannt' : delta === 0 ? 'Gleiches Druckjahr' : `${compareNumber(delta)} ${delta === 1 ? 'Jahr' : 'Jahre'} Abstand`}</p>}
+        </header>
+        <div className="tm-actions">
+          <div className="tm-side-switch" role="group" aria-label="Ansicht für beide Banknoten">
+            <button type="button" aria-pressed={side === 'front'} onClick={() => setSide('front')}>Vorderseite</button>
+            <button type="button" aria-pressed={side === 'back'} onClick={() => setSide('back')}>Rückseite</button>
+          </div>
+          <div className="tm-quick-actions">
+            {left && right && <button className="tm-action" type="button" onClick={() => setSelection([right.id, left.id])}><span aria-hidden="true">⇆</span> Tauschen</button>}
+            {visible.filter(item => printYear(item.year) !== undefined).length > 1 && <button className="tm-action" type="button" onClick={() => setSelection(edgePair(visible))}>Ältester &amp; jüngster</button>}
+          </div>
+        </div>
+        <div className="tm-specimens">
+          <CompareCard position={0} item={left} other={actual[1]} groups={compareOptions} side={side} change={id => change(0, id)} enlarge={setPhoto}/>
+          <CompareCard position={1} item={right} other={actual[0]} groups={compareOptions} side={side} change={id => change(1, id)} enlarge={setPhoto}/>
+        </div>
+        {entries.length === 1 && <p className="tm-after-compare">Du hast bisher einen Schein. <Link className="tm-text-link" to="/neu">Zweiten Schein hinzufügen</Link></p>}
+      </section>
+      <section className="panel tm-archive" aria-labelledby="tm-archive-title">
+        <header className="tm-section-head"><div><p className="tm-kicker">CHRONIK</p><h2 id="tm-archive-title">Druckjahre entdecken</h2><p>{dated.length ? 'Wähle einen Schein für den Vergleich. Ein dritter ersetzt den Schein rechts.' : 'Kein Druckjahr hinterlegt. Vergleichen kannst du die Scheine trotzdem.'}</p></div></header>
+        <div className="tm-filters">
+          <label><span>Ausgabegebiet</span><select value={country} onChange={event => { setCountry(event.target.value); setPeriod(''); setPainted(pageSize); }}>
+            <option value="">Alle Gebiete</option>{countries.map(([key, name]) => <option key={key} value={key}>{name}</option>)}
+          </select></label>
+          <label><span>Druckjahrzehnt</span><select value={period} onChange={event => { setPeriod(event.target.value); setPainted(pageSize); }}>
+            <option value="">Alle Jahre</option>{decades.map(value => <option key={value} value={value}>{value}–{value + 9}</option>)}
+            {(hasUnknown || period === 'unknown') && <option value="unknown">Ohne Druckjahr</option>}
+            {!periodListed && period !== 'unknown' && <option value={period}>Keine Scheine im gewählten Jahrzehnt</option>}
+          </select></label>
+          <label className="tm-query"><span>Chronik durchsuchen</span><input value={query} onChange={event => { setQuery(event.target.value); setPainted(pageSize); }} type="search" placeholder="Serie, Jahr, Motiv …"/></label>
+          <label><span>Sortierung</span><select value={descending ? 'desc' : 'asc'} onChange={event => { setDescending(event.target.value === 'desc'); setPainted(pageSize); }}><option value="asc">Älteste zuerst</option><option value="desc">Neueste zuerst</option></select></label>
+        </div>
+        <div className="tm-result"><p role="status">{compareNumber(visible.length)} {visible.length === 1 ? 'Schein' : 'Scheine'}</p>
+          {(country || period || query) && <button className="tm-text-link" type="button" onClick={() => { setCountry(''); setPeriod(''); setQuery(''); setPainted(pageSize); }}>Filter zurücksetzen</button>}
+          {(left || right) && <button className="tm-text-link" type="button" onClick={jumpToCompare}>Zum Vergleich <span aria-hidden="true">↑</span></button>}
+        </div>
+        {visible.length ? <ol className="tm-timeline">
+          {timeline.map(([year, list]) => <li className="tm-era" key={year ?? 'unknown'}>
+            <h3>{dateLabel(year)}</h3><ul>{list.map(item => {
+              const index = actual.indexOf(item.id);
+              return <li key={item.id}><button type="button" className="tm-pick" aria-pressed={index >= 0} onClick={() => setSelection(toggleComparison(actual, item.id))}>
+                <span className="tm-pick-description"><strong>{title(item)}</strong><small>{item.series.country} · {item.series.name}{item.serial && ` · ${item.serial}`}</small></span>
+                <span className="tm-pick-status">{index === -1 ? '+ Vergleichen' : `${positions[index]} gewählt`}</span>
+              </button></li>;
+            })}</ul>
+          </li>)}
+        </ol> : <p className="tm-no-results">Für diese Filter wurden keine Scheine gefunden.</p>}
+        {visible.length > painted && <button type="button" className="btn secondary" onClick={() => setPainted(n => n + pageSize)}>Mehr Scheine anzeigen</button>}
+      </section>
+    </>}
+    {photo && <LargeView photo={photo} close={() => setPhoto(undefined)}/>}
+  </div>;
 }

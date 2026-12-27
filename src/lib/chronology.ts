@@ -18,3 +18,16 @@ export function collectYears<T extends { year?: number }>(rows: readonly T[]) {
   }
   return [...groups].sort(([a], [b]) => (a ?? Infinity) - (b ?? Infinity));
 }
+
+export type Comparison = [string, string];
+export function edgePair<T extends { id: string; year?: number }>(items: readonly T[]): Comparison {
+  const known = items.filter(item => printYear(item.year) !== undefined).sort((a, b) => a.year! - b.year!);
+  if (known.length > 1) return [known[0].id, known[known.length - 1].id];
+  const first = known[0] ?? items[0];
+  return [first?.id ?? '', items.find(item => item.id !== first?.id)?.id ?? ''];
+}
+export function toggleComparison(pair: Comparison, id: string): Comparison {
+  if (pair[0] === id) return ['', pair[1]];
+  if (pair[1] === id) return [pair[0], ''];
+  return pair[0] ? [pair[0], id] : [id, pair[1]];
+}
