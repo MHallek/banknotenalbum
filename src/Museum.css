@@ -149,6 +149,7 @@ progress::-moz-progress-bar { background:linear-gradient(90deg,#58c0a8,#99e5d2);
 .page-help-button:hover { background:rgb(147 173 205 / .13); }
 .page-help-button:focus-visible { outline:2px solid var(--aqua); outline-offset:2px; }
 .page-help-dialog { box-sizing:border-box; padding:0; position:fixed; inset:0; margin:auto; width:min(100% - 24px, 560px); max-height:min(85dvh, 680px); color:var(--ink); background:var(--panel); border:1px solid var(--line); border-radius:18px; overflow:auto; }
+.page-help-dialog:not([open]) { display:none; }
 .page-help-dialog::backdrop { background:rgb(3 8 16 / .86); backdrop-filter:blur(3px); }
 .page-help-content { padding:clamp(18px, 4vw, 26px); }
 .page-help-content header { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:16px; }

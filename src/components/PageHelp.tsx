@@ -1,4 +1,5 @@
-import { useId, useRef } from 'react';
+import { useId, useLayoutEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { catalogTotals } from '../lib/catalog';
 import { BACKUP_LIMIT_MIB } from '../lib/backup';
 
@@ -69,19 +70,23 @@ export function helpFor(pathname: string): Help | undefined {
   }
 }
 
-export function PageHelp({ info }: { info: Help }) {
+export function PageHelp({ pathname, info }: { pathname: string; info: Help }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useId();
+  useLayoutEffect(() => {
+    const element = dialog.current;
+    if (element?.open) element.close();
+  }, [pathname]);
   return <>
     <button type="button" className="page-help-button" aria-label={`Info: ${info.title}`} aria-haspopup="dialog"
       onClick={() => dialog.current?.showModal()}><span aria-hidden="true">i</span></button>
-    <dialog className="page-help-dialog" ref={dialog} aria-labelledby={title}
+    {createPortal(<dialog className="page-help-dialog" ref={dialog} aria-labelledby={title}
       onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
       <div className="page-help-content">
         <header><h2 id={title}>Info: {info.title}</h2><button type="button" className="btn secondary compact" autoFocus
           onClick={() => dialog.current?.close()}>Schließen</button></header>
         <dl>{info.items.map(([label, text]) => <div key={label}><dt>{label}</dt><dd>{text}</dd></div>)}</dl>
       </div>
-    </dialog>
+    </dialog>, document.body)}
   </>;
 }

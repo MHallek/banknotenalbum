@@ -1,0 +1,60 @@
+diff --git a/src/App.tsx b/src/App.tsx
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -135,7 +135,7 @@
+         </details>
+       </nav>
+       <div className="topbar-tools">
+-        {data && help && <PageHelp key={pathname} info={help} />}
++        {data && help && <PageHelp pathname={pathname} info={help} />}
+         {data && <AddEntry key={pathname} />}
+       </div>
+     </div></header>
+diff --git a/src/components/PageHelp.tsx b/src/components/PageHelp.tsx
+--- a/src/components/PageHelp.tsx
++++ b/src/components/PageHelp.tsx
+@@ -1,4 +1,5 @@
+-import { useId, useRef } from 'react';
++import { useId, useLayoutEffect, useRef } from 'react';
++import { createPortal } from 'react-dom';
+ import { catalogTotals } from '../lib/catalog';
+ import { BACKUP_LIMIT_MIB } from '../lib/backup';
+ 
+@@ -69,19 +70,23 @@
+   }
+ }
+ 
+-export function PageHelp({ info }: { info: Help }) {
++export function PageHelp({ pathname, info }: { pathname: string; info: Help }) {
+   const dialog = useRef<HTMLDialogElement>(null);
+   const title = useId();
++  useLayoutEffect(() => {
++    const element = dialog.current;
++    if (element?.open) element.close();
++  }, [pathname]);
+   return <>
+     <button type="button" className="page-help-button" aria-label={`Info: ${info.title}`} aria-haspopup="dialog"
+       onClick={() => dialog.current?.showModal()}><span aria-hidden="true">i</span></button>
+-    <dialog className="page-help-dialog" ref={dialog} aria-labelledby={title}
++    {createPortal(<dialog className="page-help-dialog" ref={dialog} aria-labelledby={title}
+       onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
+       <div className="page-help-content">
+         <header><h2 id={title}>Info: {info.title}</h2><button type="button" className="btn secondary compact" autoFocus
+           onClick={() => dialog.current?.close()}>Schließen</button></header>
+         <dl>{info.items.map(([label, text]) => <div key={label}><dt>{label}</dt><dd>{text}</dd></div>)}</dl>
+       </div>
+-    </dialog>
++    </dialog>, document.body)}
+   </>;
+ }
+diff --git a/src/Museum.css b/src/Museum.css
+--- a/src/Museum.css
++++ b/src/Museum.css
+@@ -149,6 +149,7 @@
+ .page-help-button:hover { background:rgb(147 173 205 / .13); }
+ .page-help-button:focus-visible { outline:2px solid var(--aqua); outline-offset:2px; }
+ .page-help-dialog { box-sizing:border-box; padding:0; position:fixed; inset:0; margin:auto; width:min(100% - 24px, 560px); max-height:min(85dvh, 680px); color:var(--ink); background:var(--panel); border:1px solid var(--line); border-radius:18px; overflow:auto; }
++.page-help-dialog:not([open]) { display:none; }
+ .page-help-dialog::backdrop { background:rgb(3 8 16 / .86); backdrop-filter:blur(3px); }
+ .page-help-content { padding:clamp(18px, 4vw, 26px); }
+ .page-help-content header { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:16px; }

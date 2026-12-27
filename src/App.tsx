@@ -135,7 +135,7 @@ function PrivateAlbum({ session }: { session: Session }) {
         </details>
       </nav>
       <div className="topbar-tools">
-        {data && help && <PageHelp key={pathname} info={help} />}
+        {data && help && <PageHelp pathname={pathname} info={help} />}
         {data && <AddEntry key={pathname} />}
       </div>
     </div></header>
