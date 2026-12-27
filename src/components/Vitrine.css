@@ -102,12 +102,11 @@ html:has(.vitrine[open]) { overflow: hidden; }
   border-color: hsl(var(--v-hue) 38% 44% / .56);
 }
 .vitrine-orbit {
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+  position: relative;
   height: 100%;
   background: linear-gradient(160deg, hsl(var(--v-hue) 30% 10%), #070910 80%);
 }
-.vitrine-orbit-window { min-height: 0; overflow: hidden; }
+.vitrine-orbit-window { height: 100%; overflow: hidden; }
 .vitrine-orbit-help {
   position: absolute;
   width: 1px;
@@ -178,24 +177,33 @@ html:has(.vitrine[open]) { overflow: hidden; }
 .vitrine-orbit-edge.is-top, .vitrine-orbit-edge.is-bottom { left: 0; right: 0; height: calc(2 * var(--half-edge)); }
 .vitrine-orbit-edge.is-top { top: calc(-1 * var(--half-edge)); transform: rotateX(90deg); }
 .vitrine-orbit-edge.is-bottom { bottom: calc(-1 * var(--half-edge)); transform: rotateX(90deg); }
-.vitrine-orbit-meta {
-  display: flex;
-  align-items: center;
-  gap: 6px 12px;
-  padding: 7px clamp(6px, 1.5vw, 14px);
-  border-top: 1px solid hsl(var(--v-hue) 32% 57% / .25);
-  background: hsl(var(--v-hue) 22% 7% / .53);
+/* Overlay controls leave the full stage available for the artwork. */
+.vitrine .vitrine-turn {
+  position: absolute;
+  z-index: 1;
+  inset-inline-end: 8px;
+  inset-block-end: 8px;
+  color: var(--v-highlight);
+  touch-action: manipulation;
 }
-.vitrine-orbit-hint { flex: 1; color: var(--v-muted); font-size: .79rem; line-height: 1.25; }
-.vitrine-orbit-touch-hint { display: none; }
-.vitrine .vitrine-turn { color: var(--v-highlight); touch-action: manipulation; }
-.vitrine-orbit-percent { color: var(--v-highlight); font-variant-numeric: tabular-nums; font-size: .78rem; white-space: nowrap; }
-@media (pointer: coarse) {
-  .vitrine-orbit-wheel-hint { display: none; }
-  .vitrine-orbit-touch-hint { display: inline; }
+.vitrine-orbit-percent {
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: 10px;
+  inset-block-end: 10px;
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: var(--v-underlay);
+  color: var(--v-highlight);
+  font-variant-numeric: tabular-nums;
+  font-size: .78rem;
+  white-space: nowrap;
+  pointer-events: none;
 }
-@media (max-width: 420px) {
-  .vitrine-orbit-handle { --paper-width: 89cqw; }
-  .vitrine-orbit-meta { gap: 7px; }
-  .vitrine-orbit-hint { font-size: .74rem; }
+@media (max-width: 560px) {
+  .vitrine:has(.vitrine-stage.is-orbit) {
+    width: calc(100% - 12px);
+    padding-inline: 8px;
+  }
+  .vitrine-orbit-handle { --paper-width: 96cqw; }
 }

@@ -238,15 +238,9 @@ export function VitrineOrbit({ id, front, back, initialSide, onSide }: {
       </div>
     </div>
     <p id={helpId} className="vitrine-orbit-help">Ziehen oder Pfeiltasten: drehen. Mausrad, zwei Finger oder Plus und Minus: zoomen. Beim Zoomen mit zwei Fingern oder mit Umschalt und Ziehen beziehungsweise den Pfeiltasten verschieben. Null: Zoom zurücksetzen. Eingabetaste: wenden.</p>
-    <div className="vitrine-orbit-meta">
-      <button type="button" className="vitrine-turn" aria-label="Wenden" onClick={turn}>
-        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round"><path d="M4 11a8 8 0 1 1 2.3 6.6M4 5v6h6" /></svg><span>Wenden</span>
-      </button>
-      <span className="vitrine-orbit-hint" aria-hidden="true">
-        <span className="vitrine-orbit-wheel-hint">Ziehen zum Drehen · Scrollen zum Zoomen</span>
-        <span className="vitrine-orbit-touch-hint">Ziehen zum Drehen · Zwei Finger zum Zoomen</span>
-      </span>
-      {zoomPercent !== 100 && <span className="vitrine-orbit-percent" aria-hidden="true">{zoomPercent} %</span>}
-    </div>
+    <button type="button" className="vitrine-turn" aria-label="Wenden" onClick={turn}>
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round"><path d="M4 11a8 8 0 1 1 2.3 6.6M4 5v6h6" /></svg><span>Wenden</span>
+    </button>
+    {zoomPercent !== 100 && <span className="vitrine-orbit-percent" aria-hidden="true">{zoomPercent} %</span>}
   </div>;
 }
