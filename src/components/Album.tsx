@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { usePhotos, useThumbnail } from '../lib/usePhotos';
 import { Link, useSearchParams } from 'react-router-dom';
-import { errorText, loadStarterData, startEmpty } from '../lib/db';
+import { errorText, startEmpty } from '../lib/db';
 import { albumSlots, countryLetter, formatDenomination, sumMetrics } from '../lib/model';
 import type { CountryGroup, Note, Series } from '../lib/model';
 import { CountryIndex } from './CountryIndex';
@@ -83,9 +83,9 @@ export function Album({ countries, onboarded }: { countries: CountryGroup[]; onb
     {!countries.length ? <section className="panel empty-state">
       <span className="empty-icon"><Icon name="album" size={30} /></span>
       <h2>{onboarded ? 'Noch keine Banknoten' : 'Dein Album ist noch leer'}</h2>
-      <p>{onboarded ? 'Lege einen Schein an oder definiere zuerst die Nominale einer Serie.' : 'Starte leer oder lade Euro- und DM-Serien als Vorlagen. Dabei werden keine Banknoten eingetragen.'}</p>
+      <p>{onboarded ? 'Lege einen Schein an oder definiere zuerst die Nominale einer Serie.' : 'Schlag deine Scheine im Weltkatalog nach oder starte mit einem eigenen Eintrag. Der Katalog zählt nicht als Besitz.'}</p>
       <div className="flex flex-wrap justify-center gap-2">
-        <button className="btn secondary" disabled={busy} onClick={() => void setup(loadStarterData)}>Beispielserien laden</button>
+        <Link className="btn secondary" to="/katalog">Im Weltkatalog stöbern</Link>
         {!onboarded && <button className="btn quiet" disabled={busy} onClick={() => void setup(startEmpty)}>Leer starten</button>}
         {onboarded && <Link className="btn quiet" to="/backup">Backup importieren</Link>}
       </div>

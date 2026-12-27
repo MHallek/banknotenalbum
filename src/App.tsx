@@ -6,6 +6,7 @@ import { Album } from './components/Album';
 import { AuthGate } from './components/AuthGate';
 import { TimeMachine } from './components/TimeMachine';
 import { Backup } from './components/Backup';
+import { Catalog } from './components/Catalog';
 import { NoteForm } from './components/NoteForm';
 import { SeriesForm } from './components/SeriesForm';
 import { Statistics } from './components/Statistics';
@@ -15,6 +16,7 @@ import type { AlbumData } from './lib/db';
 import { supabase } from './lib/supabase';
 import { PhotoRevision } from './lib/usePhotos';
 import { groupCollection } from './lib/model';
+import { catalogById, catalogCollectionIndex, matchingCatalogSeries } from './lib/catalog';
 import type { Note, Series } from './lib/model';
 
 function MissingPage({ title = 'Seite nicht gefunden' }: { title?: string }) {
@@ -22,10 +24,13 @@ function MissingPage({ title = 'Seite nicht gefunden' }: { title?: string }) {
 }
 function NewNote({ series }: { series: Series[] }) {
   const [params] = useSearchParams();
-  const initialSeries = series.find(row => row.id === params.get('serie'));
+  const entry = catalogById(params.get('katalog'));
+  const initialSeries = entry ? matchingCatalogSeries(entry, catalogCollectionIndex(series)) : series.find(row => row.id === params.get('serie'));
   const candidate = params.get('nennwert') ?? '';
-  const preset = initialSeries?.expected.includes(candidate) ? candidate : '';
-  return <NoteForm key={`${initialSeries?.id ?? 'new'}:${preset}`} series={series} initialSeries={initialSeries} preset={preset} />;
+  const expected = entry?.expected ?? initialSeries?.expected ?? [];
+  const preset = expected.includes(candidate) ? candidate : '';
+  return <NoteForm key={JSON.stringify([entry?.id ?? initialSeries?.id, preset])} series={series}
+    initialSeries={initialSeries} catalogEntry={entry} preset={preset} />;
 }
 function EditNote({ series, notes }: { series: Series[]; notes: Note[] }) {
   const { id } = useParams();
@@ -35,8 +40,12 @@ function EditNote({ series, notes }: { series: Series[]; notes: Note[] }) {
 }
 function EditSeries({ series }: { series: Series[] }) {
   const { id } = useParams();
+  const [params] = useSearchParams();
   const row = series.find(item => item.id === id);
-  return row ? <SeriesForm key={row.id} series={series} existing={row} /> : <MissingPage title="Serie nicht gefunden" />;
+  if (!row) return <MissingPage title="Serie nicht gefunden" />;
+  const entry = catalogById(params.get('katalog'));
+  const suggestion = entry && !row.expected.length && matchingCatalogSeries(entry, catalogCollectionIndex(series))?.id === row.id ? entry : undefined;
+  return <SeriesForm key={JSON.stringify([row.id, suggestion?.id])} series={series} existing={row} suggested={suggestion?.expected} />;
 }
 
 export function App() {
@@ -87,7 +96,7 @@ function PrivateAlbum({ session }: { session: Session }) {
     <header className="topbar"><div className="shell-width topbar-body">
       <Link to="/" className="brand"><span className="brand-icon"><Icon name="album" size={21} /></span> Banknotenalbum</Link>
       <nav aria-label="Hauptnavigation">
-        <NavLink to="/" end>Album</NavLink><NavLink to="/zeitmaschine">Zeitmaschine</NavLink><NavLink to="/statistik">Statistik</NavLink><NavLink to="/backup">Backup</NavLink>
+        <NavLink to="/" end>Album</NavLink><NavLink to="/katalog">Weltkatalog</NavLink><NavLink to="/zeitmaschine">Zeitmaschine</NavLink><NavLink to="/statistik">Statistik</NavLink><NavLink to="/backup">Backup</NavLink>
       </nav>
       <button className="btn quiet compact account-exit" type="button" disabled={leaving} onClick={() => void logout()}>Abmelden</button>
     </div></header>
@@ -99,6 +108,7 @@ function PrivateAlbum({ session }: { session: Session }) {
       {!data && busy && <p role="status" className="panel content-panel">Dein Album wird geladen …</p>}
       {data && <PhotoRevision.Provider value={data.revision}><Routes>
         <Route path="/" element={<Album countries={groups} onboarded={data.onboarded} />} />
+        <Route path="/katalog" element={<Catalog series={data.series} notes={data.notes} />} />
         <Route path="/neu" element={<NewNote series={data.series} />} />
         <Route path="/schein/:id" element={<EditNote series={data.series} notes={data.notes} />} />
         <Route path="/serie/neu" element={<SeriesForm series={data.series} />} />

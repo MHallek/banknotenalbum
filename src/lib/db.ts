@@ -1,4 +1,3 @@
-import starter from '../starter-data.json';
 import { checkedIdentity, labelKey, seriesKey, sides } from './model';
 import type { Note, PhotoChanges, Photos, Series, SeriesIdentity, Side, Snapshot } from './model';
 import { PHOTO_MIME, STORED_PHOTO_LIMIT } from './images';
@@ -67,8 +66,10 @@ export async function startEmpty() {
   unwrap(await client().rpc('banknote_start', { p_rows: [] }));
   changed();
 }
-export async function loadStarterData() {
-  unwrap(await client().rpc('banknote_start', { p_rows: starter.map(row => ({ ...row, key: seriesKey(row), id: crypto.randomUUID() })) }));
+export async function addCatalogTarget(input: SeriesIdentity, expected: string[]) {
+  const identity = await canonicalIdentity(input);
+  // Der bestehende RPC ignoriert Namenskonflikte; eigene Soll-Nennwerte bleiben unverändert.
+  unwrap(await client().rpc('banknote_start', { p_rows: [{ ...identity, expected, key: seriesKey(identity), id: crypto.randomUUID() }] }));
   changed();
 }
 async function canonicalIdentity(value: SeriesIdentity, omitId?: string) {

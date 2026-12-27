@@ -6,9 +6,9 @@ import { parseSlots } from '../lib/model';
 import type { Series, SeriesIdentity } from '../lib/model';
 import { albumPath, BackLink, ErrorMessage, Field, IdentityFields, PageTitle } from './ui';
 
-export function SeriesForm({ series, existing }: { series: Series[]; existing?: Series }) {
+export function SeriesForm({ series, existing, suggested }: { series: Series[]; existing?: Series; suggested?: string[] }) {
   const [identity, setIdentity] = useState<SeriesIdentity>(() => existing ?? { country: '', currency: '', name: '' });
-  const [slots, setSlots] = useState(() => existing?.expected.map(value => value.replace('.', ',')).join('; ') ?? '');
+  const [slots, setSlots] = useState(() => (suggested ?? existing?.expected ?? []).map(value => value.replace('.', ',')).join('; '));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const navigate = useNavigate();
@@ -31,6 +31,7 @@ export function SeriesForm({ series, existing }: { series: Series[]; existing?: 
     <BackLink id={existing?.id} />
     <PageTitle kicker="SAMMELZIELE" title={existing ? 'Serie bearbeiten' : 'Neue Serie'}
       description="Lege fest, welche Nennwerte du sammeln möchtest. Änderungen an den Soll-Nominalen löschen keine bereits erfassten Scheine." />
+    {suggested && <p className="inline-message">Vorschlag aus dem Weltkatalog. Passe die Soll-Nennwerte bei Bedarf an und bestätige mit „Serie speichern“.</p>}
     <form className="form-stack" onSubmit={submit}>
       <fieldset disabled={busy} className="panel form-panel">
         <legend>Serie</legend>

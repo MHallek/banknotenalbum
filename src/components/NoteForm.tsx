@@ -6,6 +6,7 @@ import { compressPhoto } from '../lib/images';
 import { usePhotos } from '../lib/usePhotos';
 import { decimal, NOTE_LIMIT, parseEur, TEXT_LIMIT } from '../lib/model';
 import type { Note, PhotoChanges, Series, SeriesIdentity, Side } from '../lib/model';
+import type { CatalogEntry } from '../lib/catalog';
 import { albumPath, BackLink, ErrorMessage, Field, Icon, IdentityFields, PageTitle, PhotoImage } from './ui';
 
 type TextKey = 'denomination' | 'year' | 'serial' | 'widthMm' | 'heightMm' | 'frontMotif' | 'frontNote' | 'backMotif' | 'backNote' | 'eurCents' | 'condition';
@@ -49,8 +50,11 @@ function PhotoField({ side, blob, update, pending }: { side: Side; blob?: Blob; 
   </div>;
 }
 
-export function NoteForm({ series, note, initialSeries, preset = '' }: { series: Series[]; note?: Note; initialSeries?: Series; preset?: string }) {
-  const [identity, setIdentity] = useState<SeriesIdentity>(() => ({ country: initialSeries?.country ?? '', currency: initialSeries?.currency ?? '', name: initialSeries?.name ?? '' }));
+export function NoteForm({ series, note, initialSeries, catalogEntry, preset = '' }: {
+  series: Series[]; note?: Note; initialSeries?: Series; catalogEntry?: CatalogEntry; preset?: string;
+}) {
+  const picked = initialSeries ?? catalogEntry;
+  const [identity, setIdentity] = useState<SeriesIdentity>(() => ({ country: picked?.country ?? '', currency: picked?.currency ?? '', name: picked?.name ?? '' }));
   const [fields, setFields] = useState(() => initialFields(note, preset));
   const [photos, setPhotos] = useState<PhotoChanges>({});
   const [pending, setPending] = useState(0);
@@ -89,9 +93,10 @@ export function NoteForm({ series, note, initialSeries, preset = '' }: { series:
     finally { setBusy(false); }
   }
   return <>
-    <BackLink id={initialSeries?.id} />
+    {catalogEntry ? <Link className="btn quiet compact" to="/katalog">← Zum Weltkatalog</Link> : <BackLink id={initialSeries?.id} />}
     <PageTitle kicker="BANKNOTE" title={note ? 'Schein bearbeiten' : 'Schein hinzufügen'}
       description="Für einen Eintrag reichen Land, Währung, Serie und Nennwert. Alles andere ist optional." />
+    {catalogEntry && <p className="inline-message">Aus dem Weltkatalog vorausgefüllt. Erst „Schein speichern“ legt dein Exemplar an.</p>}
     <form onSubmit={submit} className="form-stack">
       <fieldset disabled={busy} className="panel form-panel">
         <legend>Grunddaten</legend>
@@ -129,7 +134,7 @@ export function NoteForm({ series, note, initialSeries, preset = '' }: { series:
       <ErrorMessage text={error} />
       <div className="form-actions">
         <button type="submit" className="btn primary" disabled={busy || pending > 0}>{busy ? 'Wird gespeichert …' : 'Schein speichern'}</button>
-        <Link to={albumPath(initialSeries?.id)} className="btn secondary">Abbrechen</Link>
+        <Link to={catalogEntry ? '/katalog' : albumPath(initialSeries?.id)} className="btn secondary">Abbrechen</Link>
         {note && <button type="button" className="btn danger" disabled={busy || pending > 0} onClick={() => void remove()}>Schein löschen</button>}
       </div>
     </form>
