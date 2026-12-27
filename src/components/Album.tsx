@@ -5,9 +5,11 @@ import { errorText, startEmpty } from '../lib/db';
 import { albumSlots, countryLetter, formatDenomination, sumMetrics } from '../lib/model';
 import type { CountryGroup, Note, Series } from '../lib/model';
 import { issueArea } from '../lib/atlas';
+import { referenceForSeries } from '../lib/catalog';
 import { CountryIndex } from './CountryIndex';
+import { SeriesReference } from './SeriesReference';
 import { Vitrine } from './Vitrine';
-import { ErrorMessage, Icon, PhotoImage, Progress, Summary } from './ui';
+import { ErrorMessage, Icon, PhotoImage, Progress } from './ui';
 
 function NoteCard({ note, currency, open }: { note: Note; currency: string; open: () => void }) {
   const { ref, visible } = useThumbnail();
@@ -79,9 +81,15 @@ export function Album({ countries, onboarded }: { countries: CountryGroup[]; onb
   const resultCount = searching ? filtered.reduce((count, row) => count + row.currencies.reduce((sum, currency) =>
     sum + currency.series.reduce((total, group) => total + group.lots.reduce((n, [, copies]) => n + copies.length, 0), 0), 0), 0) : 0;
 
+  const totals = sumMetrics(countries);
   return <>
-    <div className="album-page-actions"><Link className="btn secondary compact" to="/serie/neu">Neue Serie</Link></div>
-    <Summary metrics={sumMetrics(countries)} />
+    <div className="collection-toolbar">
+      <div className="collection-heading"><h2>Meine Sammlung</h2><p>{totals.copies} {totals.copies === 1 ? 'Schein' : 'Scheine'}{totals.total ? ` · ${totals.owned} / ${totals.total} im Sammelziel` : ''}</p></div>
+      <div className="collection-actions">
+        <Link className="btn secondary compact" to="/flohmarkt"><Icon name="search" size={16} /> Flohmarkt-Check</Link>
+        <Link className="btn quiet compact" to="/serie/neu"><Icon name="plus" size={16} /> Neue Serie</Link>
+      </div>
+    </div>
     {!countries.length ? <section className="panel empty-state">
       <span className="empty-icon"><Icon name="album" size={30} /></span>
       <h2>{onboarded ? 'Noch keine Banknoten' : 'Dein Album ist noch leer'}</h2>
@@ -122,23 +130,21 @@ export function Album({ countries, onboarded }: { countries: CountryGroup[]; onb
           {row.currencies.map(currency => <section className="currency-section" key={currency.key}>
             <h3>{currency.label}</h3>
             {currency.series.map(group => {
-              const firstNote = group.lots.find(([, copies]) => copies.length)?.[1][0];
+              const reference = referenceForSeries(group.series);
               return <section className="panel series-panel" key={group.series.id} id={`serie-${group.series.id}`}>
                 <div className="series-header">
                   <div><h4>{group.series.name}</h4><Progress metrics={group.metrics} title={group.series.name} /></div>
                   <div className="flex flex-wrap items-center gap-2">
-                    {firstNote && <button type="button" className="btn quiet compact" aria-haspopup="dialog" onClick={() => setVitrine({ seriesId: group.series.id, startId: firstNote.id })}>
-                      <Icon name="image" size={16} /> Vitrine
-                    </button>}
                     <Link className="btn quiet compact" to={`/serie/${group.series.id}`}>Serie bearbeiten</Link>
                     <Link className="btn secondary compact" to={`/neu?serie=${group.series.id}`}><Icon name="plus" size={17} /> Schein</Link>
                   </div>
                 </div>
+                <SeriesReference reference={reference} baseline={group.series.archive?.baseline} />
                 {group.lots.length ? <div className="note-grid">{group.lots.flatMap(([value, copies]) => copies.length
                   ? copies.map(note => <NoteCard key={note.id} note={note} currency={group.series.currency}
                     open={() => setVitrine({ seriesId: group.series.id, startId: note.id })} />)
                   : [<MissingCard key={`missing-${value}`} series={group.series} value={value} />])}</div>
-                  : <p className="series-empty">Noch keine Scheine. Unter „Serie bearbeiten“ kannst du die Soll-Nominale festlegen.</p>}
+                  : <p className="series-empty">Noch keine Scheine. Unter „Serie bearbeiten“ kannst du ein Sammelziel festlegen.</p>}
               </section>;
             })}
           </section>)}

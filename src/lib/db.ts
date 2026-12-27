@@ -1,5 +1,5 @@
 import { checkedIdentity, labelKey, seriesKey, sides } from './model';
-import type { Note, PhotoChanges, Photos, Series, SeriesIdentity, Side, Snapshot } from './model';
+import type { LiveSeries, Note, PhotoChanges, Photos, SeriesIdentity, SeriesReference, Side, Snapshot } from './model';
 import { PHOTO_MIME, STORED_PHOTO_LIMIT } from './images';
 import { supabase } from './supabase';
 
@@ -45,7 +45,7 @@ async function readPages<T>(query: (start: number, end: number) => PromiseLike<A
   return rows;
 }
 function allSeries() {
-  return readPages<Series>((from, to) => client().from('banknote_series').select('id,key,country,currency,name,expected').order('id').range(from, to));
+  return readPages<LiveSeries>((from, to) => client().from('banknote_series').select('id,key,country,currency,name,expected,archive,edit_token').order('id').range(from, to));
 }
 async function allNotes(): Promise<Note[]> {
   const rows = await readPages<NoteRow>((from, to) => client().from('banknote_notes').select('id,series_id,data').order('id').range(from, to));
@@ -66,10 +66,10 @@ export async function startEmpty() {
   unwrap(await client().rpc('banknote_start', { p_rows: [] }));
   changed();
 }
-export async function addCatalogTarget(input: SeriesIdentity, expected: string[]) {
+export async function addCatalogTarget(input: SeriesIdentity, expected: string[], reference: SeriesReference) {
   const identity = await canonicalIdentity(input);
-  // Der bestehende RPC ignoriert Namenskonflikte; eigene Soll-Nennwerte bleiben unverändert.
-  unwrap(await client().rpc('banknote_start', { p_rows: [{ ...identity, expected, key: seriesKey(identity), id: crypto.randomUUID() }] }));
+  // Namenskonflikte werden weiterhin ignoriert; ein persönliches Ziel bleibt unberührt.
+  unwrap(await client().rpc('banknote_start', { p_rows: [{ ...identity, expected, archive: { reference }, key: seriesKey(identity), id: crypto.randomUUID() }] }));
   changed();
 }
 async function canonicalIdentity(value: SeriesIdentity, omitId?: string) {
@@ -79,11 +79,14 @@ async function canonicalIdentity(value: SeriesIdentity, omitId?: string) {
   const currency = rows.find(row => labelKey(row.country) === labelKey(identity.country) && labelKey(row.currency) === labelKey(identity.currency));
   return { ...identity, country: country?.country ?? identity.country, currency: currency?.currency ?? identity.currency };
 }
-export async function saveSeries(input: SeriesIdentity, expected: string[], id?: string) {
-  const identity = await canonicalIdentity(input, id);
-  const target = id ?? crypto.randomUUID();
-  unwrap(await client().rpc('banknote_save_series', { p_id: target, p_edit: Boolean(id), p_key: seriesKey(identity),
-    p_country: identity.country, p_currency: identity.currency, p_name: identity.name, p_expected: expected }));
+export async function saveSeries(input: SeriesIdentity, expected: string[], existing?: { id: string; token: string }, reference?: SeriesReference) {
+  const identity = await canonicalIdentity(input, existing?.id);
+  const target = existing?.id ?? crypto.randomUUID();
+  const result = await client().rpc('banknote_save_series_archive', { p_id: target, p_edit: Boolean(existing), p_key: seriesKey(identity),
+    p_country: identity.country, p_currency: identity.currency, p_name: identity.name, p_expected: expected,
+    p_token: existing?.token ?? null, p_reference: reference ?? null });
+  if (result.error && typeof result.error === 'object' && 'code' in result.error && result.error.code === 'PT409') changed();
+  unwrap(result);
   changed();
   return target;
 }
@@ -145,7 +148,7 @@ export async function readSnapshot(): Promise<Snapshot> {
   const photos: Photos[] = [];
   for (let i = 0; i < ids.length; i += 4) photos.push(...await readPhotoBatch(ids.slice(i, i + 4)));
   if ((await membership()).revision !== revision) throw new Error('Das Album wurde während des Exports geändert. Starte den Export erneut.');
-  return { series, notes, photos };
+  return { series: series.map(({ edit_token: _token, ...rest }) => rest), notes, photos };
 }
 
 async function* photoRows(photos: Photos[]) {
@@ -195,6 +198,7 @@ export async function replaceSnapshot(snapshot: Snapshot) {
 }
 export function errorText(error: unknown) {
   const message = error && typeof error === 'object' && 'message' in error && typeof error.message === 'string' ? error.message : '';
+  if (/banknote_series\.(archive|edit_token)|banknote_save_series_archive/.test(message)) return 'Das Serienarchiv fehlt in Supabase. Führe zuerst die Datei serienarchiv.sql im SQL Editor aus.';
   if (/failed to fetch|load failed|networkerror|network error/i.test(message)) return 'Supabase ist gerade nicht erreichbar. Prüfe die Verbindung und versuche es erneut.';
   return message || 'Die Aktion war nicht möglich.';
 }

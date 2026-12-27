@@ -1,7 +1,7 @@
 import { banknoteProfile } from './catalogProfiles';
 import rows from '../data/banknote-catalog.json';
 import { de, decimal, seriesKey } from './model';
-import type { Series, SeriesIdentity } from './model';
+import type { Series, SeriesArchive, SeriesIdentity, SeriesReference } from './model';
 
 export const catalogKinds = {
   regular: 'Reguläre Ausgabe', historical: 'Frühere Ausgabe', special: 'Sonderausgabe',
@@ -13,6 +13,10 @@ export type CatalogEntry = SeriesIdentity & {
 };
 const entries = rows as CatalogEntry[];
 const byId = new Map(entries.map(row => [row.id, row]));
+const byIdentity = new Map(entries.map(row => [seriesKey(row), row]));
+// Genau diese beiden Katalogeinträge haben alte Vorlagen unter „Deutschland“.
+const legacyEuro = new Map(entries.filter(row => row.id === 'eur:first' || row.id === 'eur:europa')
+  .map(row => [seriesKey({ ...row, country: 'Deutschland' }), row]));
 const kindOrder: CatalogKind[] = ['regular', 'historical', 'special', 'partial', 'overview'];
 export const catalog = [...entries].sort((a, b) => de.compare(a.country, b.country)
   || de.compare(a.currency, b.currency) || kindOrder.indexOf(a.kind) - kindOrder.indexOf(b.kind) || de.compare(a.name, b.name));
@@ -61,11 +65,36 @@ export function searchCatalog({ query = '', region = '', country = '', kind = ''
 }
 
 export function catalogCollectionIndex(series: Series[]) {
-  return new Map(series.map(row => [seriesKey(row), row]));
+  const index = new Map(series.map(row => [seriesKey(row), row]));
+  for (const row of series) {
+    const reference = row.archive?.reference;
+    if (reference?.kind === 'catalog') {
+      const key = `catalog:${reference.catalogId}`;
+      // Existieren mehrere persönliche Alben derselben Ausgabe, hat die exakte Identität Vorrang.
+      if (!index.has(key) || byIdentity.get(seriesKey(row))?.id === reference.catalogId) index.set(key, row);
+    }
+  }
+  return index;
 }
 export function matchingCatalogSeries(entry: CatalogEntry, idx: ReadonlyMap<string, Series>) {
-  // The first starter pack stored common Euro issues under Deutschland. Reuse those IDs, if present.
-  return idx.get(seriesKey(entry)) ?? (entry.code === 'EUR' ? idx.get(seriesKey({ ...entry, country: 'Deutschland' })) : undefined);
+  const exact = idx.get(seriesKey(entry));
+  const legacyKey = seriesKey({ ...entry, country: 'Deutschland' });
+  const legacy = legacyEuro.get(legacyKey)?.id === entry.id ? idx.get(legacyKey) : undefined;
+  const unchanged = (row?: Series) => {
+    const saved = row?.archive?.reference;
+    return saved?.kind !== 'catalog' || saved.catalogId === entry.id ? row : undefined;
+  };
+  return unchanged(exact) ?? idx.get(`catalog:${entry.id}`) ?? unchanged(legacy);
+}
+export function referenceFromCatalog(entry: CatalogEntry): SeriesReference {
+  const coverage = entry.kind === 'partial' || entry.kind === 'overview' ? entry.kind : 'entry';
+  return { kind: 'catalog', catalogId: entry.id, coverage, source: entry.source, values: entry.expected };
+}
+export function referenceForSeries(series: SeriesIdentity & { archive?: SeriesArchive }): SeriesReference | undefined {
+  if (series.archive?.reference) return series.archive.reference;
+  const key = seriesKey(series);
+  const entry = byIdentity.get(key) ?? legacyEuro.get(key);
+  return entry ? referenceFromCatalog(entry) : undefined;
 }
 export function catalogById(id: string | null) { return id ? byId.get(id) : undefined; }
 export function catalogNotePath(entry: CatalogEntry, value: string) {

@@ -51,3 +51,20 @@ Wenn nach dem ersten Deploy noch die alte Oberfläche erscheint: dieselbe Adress
 4. **Zeitmaschine:** Trage zwei Scheine mit unterschiedlichen Druckjahren und mindestens einem gemeinsamen fotografierten Seitentyp ein. Filtere nach Jahrzehnten, wähle beide im Zeitstrahl und öffne **Zum Vergleich**. Der A/B-Regler überblendet die Fotos; ein fehlendes Bild oder Druckjahr wird ausdrücklich angezeigt.
 
 Die Bilder werden vor dem Upload auf bis zu 1.000 px und WebP komprimiert, dann als Binärdaten in Supabase Postgres gespeichert. Dadurch werden Schein und Fotos gemeinsam geschrieben und es sind kein Bucket und keine öffentlichen Fotolinks nötig. Für Sammlungen mit vielen Bildern: Der Free-Tarif hat derzeit 500 MB Datenbankgröße je Projekt und 5 GB Egress. Supabase kann ein ungenutztes Free-Projekt pausieren; der Free-Tarif enthält keine automatischen Backups. Nutze bei Bedarf den JSON-Export und beobachte die Auslastung unter **Usage**.
+
+## Serienarchiv und Flohmarkt-Check
+
+Bei einer Erstinstallation nach `supabase/schema.sql` auch `supabase/serienarchiv.sql`
+im SQL Editor ausführen. Bei einer bestehenden Supabase-Installation genügt
+für dieses Update **nur** `supabase/serienarchiv.sql`. Es legt zusätzliche Felder
+und Schreibroutinen an und ersetzt keine bestehenden Sammelziele, Scheine oder Fotos.
+
+- **Meine Sammlung → Serie bearbeiten** ändert die persönliche Zielliste. Sie bestimmt
+  Fortschritt und Fehlplätze, niemals den Bestand. Bekannte Kataloglisten sind getrennt
+  archiviert. Bei eigenen Ausgaben kann eine getrennte Referenz hinterlegt werden.
+- Fehlt eine Katalogzuordnung, sichert das Archiv beim nächsten Schreibvorgang die
+  älteste noch verfügbare nichtleere Zielliste. Das ist kein historischer Nachweis.
+- Der **Flohmarkt-Check** zeigt offene Sammelziele und durchsucht bereits angelegte
+  Serien. Er unterscheidet weder Druckvarianten eines Nennwerts noch bestätigt er Echtheit.
+- JSON-Backups im neuen Format (Version 2) enthalten auch Serienarchive. Das Update
+  importiert weiter Backups der Version 1. Alte App-Versionen lesen keine V2-Dateien.

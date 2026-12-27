@@ -7,6 +7,7 @@ const number = new Intl.NumberFormat('de-DE');
 const album: Help = { title: 'Album', items: [
   ['Sammlung', 'Deine Scheine sind nach Ausgabegebiet, Währung und Serie sortiert. Tippe auf einen vorhandenen Schein, um Vorder- und Rückseite in der Vitrine zu sehen.'],
   ['Sammelziele', 'Graue Plätze stehen für fehlende Nennwerte. Tippe auf einen Platz, um den Schein mit vorausgefüllten Feldern einzutragen. Mit „Nur vorhandene Scheine“ blendest du die Plätze aus.'],
+  ['Flohmarkt-Check', 'Die Suchliste zeigt deine offenen Ziele. Gib Nennwert, Währung oder Serie ein, um Besitz und Sammelziel einer Ausgabe direkt zu prüfen.'],
   ['Ausgabe nachschlagen', 'Der Weltkatalog hilft beim Zuordnen. Seine Einträge zählen erst dann als Besitz, wenn du einen Schein speicherst.'],
 ] };
 const atlas: Help = { title: 'Karte', items: [
@@ -38,13 +39,18 @@ const note = (edit: boolean): Help => ({ title: edit ? 'Schein bearbeiten' : 'Sc
   ['Herkunft und Wert', 'Unter „Woher kommt der Schein?“ kannst du z. B. Fundort, Geschenk oder Tausch festhalten. Der EUR-Wert ist deine eigene Schätzung.'],
 ] });
 const series = (edit: boolean): Help => ({ title: edit ? 'Serie bearbeiten' : 'Neue Serie', items: [
-  ['Soll-Nennwerte', 'Trenne einzelne Werte durch Semikolon, Zeilenumbruch oder Komma mit Leerzeichen. Dezimalwerte wie 0,5 sind möglich. Lass das Feld leer, wenn es noch kein Sammelziel gibt.'],
+  ['Mein Sammelziel', 'Nur dieses Feld bestimmt Fortschritt und fehlende Plätze. Trenne Nennwerte mit Semikolon. Dezimalwerte wie 0,5 sind möglich.'],
+  ['Nennwerte der Ausgabe', 'Die Katalogliste bzw. eine selbst hinterlegte Ausgabeliste wird getrennt vom Ziel archiviert. Fehlt eine sichere Quelle, steht die früheste gesicherte Zielliste separat da – sie ist kein historischer Beleg.'],
   ['Vorhandene Scheine', 'Änderst du die Soll-Nennwerte, werden bereits erfasste Scheine nicht gelöscht.'],
 ] });
 
 export function helpFor(pathname: string): Help | undefined {
   const route = pathname.replace(/\/+$/u, '').toLowerCase() || '/';
   switch (route) {
+    case '/flohmarkt': return { title: 'Flohmarkt-Check', items: [
+      ['Deine Suchliste', 'Ohne Suchbegriff siehst du deine offenen Sammelziele. Begonnene Serien mit wenigen offenen Nennwerten stehen zuerst.'],
+      ['Schein prüfen', 'Such nach dem Nennwert, der Währung oder der Serie, zum Beispiel 20 Euro oder 10 DM. Die Treffer beziehen sich auf deine angelegten Serien. Vergleiche die genaue Ausgabe, wenn mehrere passen.'],
+    ] };
     case '/': return album;
     case '/karte': return atlas;
     case '/katalog': return catalog;

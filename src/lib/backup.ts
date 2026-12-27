@@ -2,12 +2,12 @@ import { PHOTO_MIME, STORED_PHOTO_LIMIT, verifyBackupPhoto } from './images.ts';
 import {
   checkedIdentity, compareDecimals, decimal, MAX_EUR_CENTS, MAX_EXPECTED, NOTE_LIMIT, seriesKey, sides, TEXT_LIMIT,
 } from './model.ts';
-import type { Note, Photos, Series, Snapshot } from './model.ts';
+import type { Note, Photos, Series, SeriesArchive, Snapshot } from './model.ts';
 
 export const BACKUP_LIMIT_MIB = 128;
 export const BACKUP_LIMIT = BACKUP_LIMIT_MIB * 1024 * 1024;
 const FORMAT = 'banknotenalbum';
-const VERSION = 1;
+const VERSION = 2;
 const WEBP = `data:${PHOTO_MIME};base64,`;
 
 type RecordValue = Record<string, unknown>;
@@ -58,10 +58,44 @@ function decodePhoto(value: unknown): Blob | undefined {
   return new Blob([bytes], { type: PHOTO_MIME });
 }
 
+function archiveValues(raw: unknown, label: string) {
+  const input = list(raw, label);
+  if (input.length < 1 || input.length > MAX_EXPECTED) throw new Error(`${label}: ungültige Anzahl Nennwerte.`);
+  const values = input.map(value => decimal(str(value, label, 24))).sort(compareDecimals);
+  if (new Set(values).size !== values.length) throw new Error(`${label}: doppelte Nennwerte.`);
+  return values;
+}
+function readArchive(raw: unknown): SeriesArchive | undefined {
+  if (raw === undefined) return undefined;
+  const item = obj(raw, 'Serienarchiv');
+  if (Object.keys(item).some(key => key !== 'baseline' && key !== 'reference')) throw new Error('Serienarchiv: unbekanntes Feld.');
+  const archive: SeriesArchive = {};
+  if (item.baseline !== undefined) archive.baseline = archiveValues(item.baseline, 'Gesicherte Zielliste');
+  if (item.reference !== undefined) {
+    const ref = obj(item.reference, 'Nennwerte der Ausgabe');
+    const values = archiveValues(ref.values, 'Nennwerte der Ausgabe');
+    if (ref.kind === 'manual') {
+      archive.reference = { kind: 'manual', values };
+    } else if (ref.kind === 'catalog') {
+      const { coverage } = ref;
+      if (coverage !== 'entry' && coverage !== 'partial' && coverage !== 'overview') throw new Error('Katalogliste: ungültige Abdeckung.');
+      const catalogId = str(ref.catalogId, 'Katalog-ID', 120);
+      if (!/^[a-z0-9-]+:[a-z0-9-]+$/.test(catalogId)) throw new Error('Katalogliste: ungültige ID.');
+      const source = str(ref.source, 'Katalogquelle', 2048);
+      try {
+        const url = new URL(source);
+        if (!/^https:\/\/\S+$/.test(source) || url.protocol !== 'https:' || !url.hostname || url.username || url.password) throw new Error();
+      } catch { throw new Error('Katalogliste: ungültige HTTPS-Quelle.'); }
+      archive.reference = { kind: 'catalog', values, coverage, catalogId, source };
+    } else throw new Error('Serienarchiv: unbekannte Herkunft der Nennwertliste.');
+  }
+  return archive;
+}
+
 // Vollständig prüfen und decodieren, bevor die Wiederherstellung beginnt.
 export async function decodeBackup(input: unknown, inspectImage = verifyBackupPhoto): Promise<Snapshot> {
   const data = obj(input, 'Backup');
-  if (data.format !== FORMAT || data.version !== VERSION) throw new Error('Das ist kein unterstütztes Banknotenalbum-Backup (Version 1).');
+  if (data.format !== FORMAT || (data.version !== 1 && data.version !== VERSION)) throw new Error('Das ist kein unterstütztes Banknotenalbum-Backup (Version 1 oder 2).');
   const seriesIDs = new Set<string>();
   const keys = new Set<string>();
   const noteIDs = new Set<string>();
@@ -80,7 +114,8 @@ export async function decodeBackup(input: unknown, inspectImage = verifyBackupPh
     if (raw.length > MAX_EXPECTED) throw new Error(`${label}: zu viele Nominale.`);
     const expected = raw.map(value => decimal(str(value, 'Nominal', 24))).sort(compareDecimals);
     if (new Set(expected).size !== expected.length) throw new Error(`${label}: doppelte Nominale.`);
-    return { id: seriesId, ...identity, key, expected };
+    const archive = data.version === VERSION ? readArchive(item.archive) : undefined;
+    return { id: seriesId, ...identity, key, expected, ...(archive ? { archive } : {}) };
   });
 
   const notes = list(data.notes, 'Scheine').map((entry, i): Note => {
@@ -129,7 +164,7 @@ async function toDataUrl(blob: Blob) {
 }
 export async function encodeBackup({ series, notes, photos }: Snapshot) {
   const payload = { format: FORMAT, version: VERSION, exportedAt: new Date().toISOString(),
-    series: series.map(({ id, country, currency, name, expected }) => ({ id, country, currency, name, expected })), notes };
+    series: series.map(({ id, country, currency, name, expected, archive }) => ({ id, country, currency, name, expected, archive })), notes };
   // Dateigröße vor dem Base64-Kodieren prüfen, damit große Sammlungen nicht unnötig RAM verbrauchen.
   const meta = JSON.stringify(payload);
   let approx = new Blob([meta]).size + 32;

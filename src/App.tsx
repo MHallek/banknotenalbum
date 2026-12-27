@@ -10,6 +10,7 @@ import { Backup } from './components/Backup';
 import { Catalog } from './components/Catalog';
 import { NoteForm } from './components/NoteForm';
 import { SeriesForm } from './components/SeriesForm';
+import { MarketCheck } from './components/MarketCheck';
 import { Statistics } from './components/Statistics';
 import { BackLink, ErrorMessage, Icon, PageTitle } from './components/ui';
 import { PageHelp, helpFor } from './components/PageHelp';
@@ -19,7 +20,7 @@ import { supabase } from './lib/supabase';
 import { PhotoRevision } from './lib/usePhotos';
 import { groupCollection } from './lib/model';
 import { catalogById, catalogCollectionIndex, matchingCatalogSeries } from './lib/catalog';
-import type { Note, Series } from './lib/model';
+import type { LiveSeries, Note, Series } from './lib/model';
 
 function MissingPage({ title = 'Seite nicht gefunden' }: { title?: string }) {
   return <><BackLink /><PageTitle kicker="BANKNOTENALBUM" title={title} description="Vielleicht wurde der Eintrag gelöscht oder der Link gehört zu einer anderen Sammlung." /></>;
@@ -40,14 +41,16 @@ function EditNote({ series, notes }: { series: Series[]; notes: Note[] }) {
   const initialSeries = series.find(row => row.id === note?.seriesId);
   return note && initialSeries ? <NoteForm key={note.id} note={note} series={series} initialSeries={initialSeries} /> : <MissingPage title="Schein nicht gefunden" />;
 }
-function EditSeries({ series }: { series: Series[] }) {
+function EditSeries({ series, notes }: { series: LiveSeries[]; notes: Note[] }) {
   const { id } = useParams();
   const [params] = useSearchParams();
   const row = series.find(item => item.id === id);
   if (!row) return <MissingPage title="Serie nicht gefunden" />;
   const entry = catalogById(params.get('katalog'));
   const suggestion = entry && !row.expected.length && matchingCatalogSeries(entry, catalogCollectionIndex(series))?.id === row.id ? entry : undefined;
-  return <SeriesForm key={JSON.stringify([row.id, suggestion?.id])} series={series} existing={row} suggested={suggestion?.expected} />;
+  const inSeries = notes.filter(note => note.seriesId === row.id);
+  return <SeriesForm key={JSON.stringify([row.id, entry?.id])} series={series} existing={row} suggested={suggestion?.expected}
+    copies={inSeries.length} owned={new Set(inSeries.map(note => note.denomination))} />;
 }
 
 export function App() {
@@ -146,7 +149,8 @@ function PrivateAlbum({ session }: { session: Session }) {
         <Route path="/neu" element={<NewNote series={data.series} />} />
         <Route path="/schein/:id" element={<EditNote series={data.series} notes={data.notes} />} />
         <Route path="/serie/neu" element={<SeriesForm series={data.series} />} />
-        <Route path="/serie/:id" element={<EditSeries series={data.series} />} />
+        <Route path="/serie/:id" element={<EditSeries series={data.series} notes={data.notes} />} />
+        <Route path="/flohmarkt" element={<MarketCheck series={data.series} notes={data.notes} />} />
         <Route path="/statistik" element={<Statistics countries={groups} loadedAt={data.loadedAt} />} />
         <Route path="/zeitmaschine" element={<TimeMachine series={data.series} notes={data.notes} />} />
         <Route path="/backup" element={<Backup />} />

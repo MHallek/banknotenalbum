@@ -5,11 +5,12 @@ import { de, formatDenomination } from '../lib/model';
 import type { Note, Series } from '../lib/model';
 import {
   catalog, catalogCollectionIndex, catalogKinds, catalogNotePath, catalogRegions,
-  catalogValue, matchingCatalogSeries, searchCatalog,
+  catalogValue, matchingCatalogSeries, referenceFromCatalog, searchCatalog,
 } from '../lib/catalog';
 import type { CatalogEntry } from '../lib/catalog';
 import { albumPath, ErrorMessage, Field, Icon } from './ui';
 import { banknoteProfile, countSeriesProfiles } from '../lib/catalogProfiles';
+import { marketStatus } from '../lib/market';
 import './Catalog.css';
 
 const PAGE_SIZE = 15;
@@ -17,7 +18,7 @@ const integer = new Intl.NumberFormat('de-DE');
 const kindEntries = Object.entries(catalogKinds);
 type Filter = 'q' | 'region' | 'land' | 'art' | 'wert' | 'steckbrief';
 
-function ProfileDialog({ entry, value, close }: { entry: CatalogEntry; value: string; close: () => void }) {
+function ProfileDialog({ entry, value, existing, copies, close }: { entry: CatalogEntry; value: string; existing?: Series; copies: number; close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const dismiss = useRef<HTMLButtonElement>(null);
   const titleId = useId();
@@ -44,6 +45,10 @@ function ProfileDialog({ entry, value, close }: { entry: CatalogEntry; value: st
       </header>
       <div className="bank-profile-main" role="region" aria-label="Angaben und Quellen" tabIndex={0}>
         <p className="bank-profile-series">{entry.name}</p>
+        {existing && <p className="profile-collection-status">
+          {marketStatus(existing.expected.includes(value), copies, existing.expected.length > 0)}
+          {copies > 0 && !existing.expected.includes(value) && existing.expected.length > 0 && ' · außerhalb des Sammelziels'}
+        </p>}
         {data ? <>
           {(data.issued || data.color || data.material) && <dl className="bank-profile-quick">
             {data.issued && <div><dt>Ausgabe</dt><dd>{data.issued}</dd></div>}
@@ -67,7 +72,7 @@ function ProfileDialog({ entry, value, close }: { entry: CatalogEntry; value: st
   </dialog>;
 }
 
-function CatalogCard({ entry, existing, copies }: { entry: CatalogEntry; existing?: Series; copies?: Set<string> }) {
+function CatalogCard({ entry, existing, copies }: { entry: CatalogEntry; existing?: Series; copies?: ReadonlyMap<string, number> }) {
   const [selectedValue, setSelectedValue] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState('');
@@ -77,7 +82,7 @@ function CatalogCard({ entry, existing, copies }: { entry: CatalogEntry; existin
     if (saving || existing || notice) return;
     setSaving(true); setError('');
     try {
-      await addCatalogTarget(entry, entry.expected);
+      await addCatalogTarget(entry, entry.expected, referenceFromCatalog(entry));
       setNotice('Sammelziel gespeichert. Es wurden keine Scheine eingetragen.');
     } catch (err) { setError(errorText(err)); }
     finally { setSaving(false); }
@@ -109,7 +114,7 @@ function CatalogCard({ entry, existing, copies }: { entry: CatalogEntry; existin
     </div>
     {notice && <p role="status" className="catalog-saved text-sm">{notice}</p>}
     <ErrorMessage text={error} />
-    {selectedValue !== null && <ProfileDialog entry={entry} value={selectedValue} close={() => setSelectedValue(null)} />}
+    {selectedValue !== null && <ProfileDialog entry={entry} value={selectedValue} existing={existing} copies={copies?.get(selectedValue) ?? 0} close={() => setSelectedValue(null)} />}
   </article>;
 }
 
@@ -131,10 +136,10 @@ export function Catalog({ series, notes }: { series: Series[]; notes: Note[] }) 
   }, [query, country, region, kind, value, onlyProfiles]);
   const index = useMemo(() => catalogCollectionIndex(series), [series]);
   const own = useMemo(() => {
-    const out = new Map<string, Set<string>>();
+    const out = new Map<string, Map<string, number>>();
     for (const note of notes) {
-      const values = out.get(note.seriesId) ?? new Set<string>();
-      values.add(note.denomination); out.set(note.seriesId, values);
+      const values = out.get(note.seriesId) ?? new Map<string, number>();
+      values.set(note.denomination, (values.get(note.denomination) ?? 0) + 1); out.set(note.seriesId, values);
     }
     return out;
   }, [notes]);

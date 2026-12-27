@@ -1,5 +1,10 @@
 export type SeriesIdentity = { country: string; currency: string; name: string };
-export type Series = SeriesIdentity & { id: string; key: string; expected: string[] };
+export type SeriesReference = { values: string[] } & (
+  { kind: 'manual' } | { kind: 'catalog'; catalogId: string; coverage: 'entry' | 'partial' | 'overview'; source: string }
+);
+export type SeriesArchive = { baseline?: string[]; reference?: SeriesReference };
+export type Series = SeriesIdentity & { id: string; key: string; expected: string[]; archive?: SeriesArchive };
+export type LiveSeries = Series & { edit_token: string };
 
 export type Note = {
   id: string;
