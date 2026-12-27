@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { deleteNote, errorText, saveNote } from '../lib/db';
 import { openPhotoForCrop, suggestCrop } from '../lib/images';
 import { PhotoCrop } from './PhotoCrop';
+import { SeriesPicker } from './AddEntry';
 import type { CropDraft } from './PhotoCrop';
 import { usePhotos } from '../lib/usePhotos';
 import { isUnassigned, NO_SERIES_NAME } from '../lib/series-assignment';
@@ -134,17 +135,7 @@ export function NoteForm({ series, note, initialSeries, catalogEntry, preset = '
       <fieldset disabled={busy} className="panel form-panel">
         <legend>Grunddaten</legend>
         <div className="fields-grid">
-          <div className="note-series-choice"><Field label="Serie *">
-            <select required aria-label="Serie" value={choice} onChange={event => selectSeries(event.target.value)}>
-              <option value="" disabled>Bitte wählen …</option>
-              {options.length > 0 && <optgroup label="Meine Serien">{options.map(row =>
-                <option key={row.id} value={row.id}>{row.name} · {row.currency} · {row.country}</option>)}</optgroup>}
-              {choice && !choice.startsWith(':') && !linked && <option value={choice} disabled>Serie nicht mehr verfügbar</option>}
-              <option value=":new">+ Neue Serie erstellen</option>
-              <option value=":unassigned">Ohne Serie speichern</option>
-            </select>
-          </Field></div>
-          {linked && <p className="note-series-hint">{linked.country} · {linked.currency}</p>}
+          <SeriesPicker options={options} value={choice} select={selectSeries} />
           {(choice === ':new' || choice === ':unassigned') && <IdentityFields value={identity} change={setIdentity}
             series={choice === ':new' ? options : series} prefix="note" includeName={choice === ':new'} nameLabel="Name der neuen Serie *" />}
           {choice === ':unassigned' && <p className="note-series-hint">Der Schein bleibt unter „{NO_SERIES_NAME}“ sichtbar, bis du ihn einsortierst.</p>}

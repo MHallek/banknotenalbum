@@ -1,7 +1,7 @@
 import { Component, useEffect, useMemo, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import type { ReactNode } from 'react';
-import { Link, NavLink, Route, Routes, useLocation, useParams, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, NavLink, Route, Routes, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { AddEntry } from './components/AddEntry';
 import { Album } from './components/Album';
 import { Atlas, GlobeMark } from './components/Atlas';
@@ -136,7 +136,7 @@ function PrivateAlbum({ session }: { session: Session }) {
       </nav>
       <div className="topbar-tools">
         {data && help && <PageHelp key={pathname} info={help} />}
-        {data && <Link className="btn primary site-add" to="/hinzufuegen"><Icon name="plus" size={18}/> <span>Hinzufügen</span></Link>}
+        {data && <AddEntry key={pathname} />}
       </div>
     </div></header>
     <main className={`shell-width app-main${pathname === '/karte' ? ' app-main-atlas' : pathname === '/motive' ? ' mw-container' : ''}`} id="inhalt" ref={main} tabIndex={-1}>
@@ -150,7 +150,7 @@ function PrivateAlbum({ session }: { session: Session }) {
         <Route path="/" element={<Album countries={groups} onboarded={data.onboarded} />} />
         <Route path="/karte" element={<Atlas countries={groups} />} />
         <Route path="/katalog" element={<Catalog series={data.series} notes={data.notes} />} />
-        <Route path="/hinzufuegen" element={<AddEntry />} />
+        <Route path="/hinzufuegen" element={<Navigate to="/" replace />} />
         <Route path="/neu" element={<NewNote series={data.series} />} />
         <Route path="/schein/:id" element={<EditNote series={data.series} notes={data.notes} />} />
         <Route path="/serie/neu" element={<SeriesForm series={data.series} notes={data.notes} />} />

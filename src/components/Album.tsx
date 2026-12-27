@@ -90,7 +90,6 @@ export function Album({ countries, onboarded }: { countries: CountryGroup[]; onb
       <div className="collection-heading"><h2>Meine Sammlung</h2><p>{totals.copies} {totals.copies === 1 ? 'Schein' : 'Scheine'}{totals.total ? ` · ${totals.owned} / ${totals.total} im Sammelziel` : ''}</p></div>
       <div className="collection-actions">
         <Link className="btn secondary compact mw-entry" to="/motive"><MotifMark name="symbole" size={17} /> Motive entdecken</Link>
-        <Link className="btn quiet compact" to="/serie/neu"><Icon name="plus" size={16} /> Neue Serie</Link>
       </div>
     </div>
     {!countries.length ? <section className="panel empty-state">

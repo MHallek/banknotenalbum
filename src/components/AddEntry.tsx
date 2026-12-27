@@ -1,22 +1,107 @@
+import { useId, useRef, useState } from 'react';
+import type { ReactNode, Ref } from 'react';
 import { Link } from 'react-router-dom';
-import { BackLink, Icon } from './ui';
+import type { Series } from '../lib/model';
+import { Icon } from './ui';
 import './AddEntry.css';
 
-export function AddEntry() {
-  return <section className="add-entry" aria-labelledby="add-entry-title">
-    <BackLink />
-    <h1 id="add-entry-title">Was möchtest du hinzufügen?</h1>
-    <div className="add-entry-grid">
-      <Link className="add-entry-card" to="/serie/neu">
-        <span className="add-entry-icon"><Icon name="album" size={25} /></span>
-        <span><strong>Neue Serie</strong><small>Sammelziel festlegen oder vorhandene Scheine einsortieren.</small></span>
-        <Icon name="arrow" size={18} />
-      </Link>
-      <Link className="add-entry-card" to="/neu">
-        <span className="add-entry-icon"><Icon name="banknote" size={25} /></span>
-        <span><strong>Neuer Schein</strong><small>Ein Exemplar erfassen – mit oder ohne Serie.</small></span>
-        <Icon name="arrow" size={18} />
-      </Link>
+function PickerDialog({ dialog, title, children }: {
+  dialog: Ref<HTMLDialogElement>; title: string; children: ReactNode;
+}) {
+  const titleId = useId();
+  return <dialog ref={dialog} className="entry-popover" aria-labelledby={titleId}
+    onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
+    <div className="entry-popover-body">
+      <header className="entry-popover-head">
+        <h2 id={titleId}>{title}</h2>
+        <button type="button" className="entry-popover-close" aria-label="Schließen"
+          onClick={event => event.currentTarget.closest('dialog')?.close()}>×</button>
+      </header>
+      {children}
     </div>
-  </section>;
+  </dialog>;
+}
+
+export function AddEntry() {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const close = () => dialog.current?.close();
+  return <>
+    <button type="button" className="btn primary site-add" aria-haspopup="dialog"
+      onClick={() => dialog.current?.showModal()}><Icon name="plus" size={18} /> <span>Hinzufügen</span></button>
+    <PickerDialog dialog={dialog} title="Hinzufügen">
+      <div className="entry-options">
+        <Link className="entry-option" to="/neu" onClick={close}>
+          <span className="entry-option-mark"><Icon name="banknote" size={21} /></span>
+          <span><strong>Neuer Schein</strong><small>Ein Exemplar im Album erfassen</small></span>
+          <span aria-hidden="true">›</span>
+        </Link>
+        <Link className="entry-option" to="/serie/neu" onClick={close}>
+          <span className="entry-option-mark"><Icon name="album" size={21} /></span>
+          <span><strong>Neue Serie</strong><small>Ein Sammelziel anlegen oder Scheine zuordnen</small></span>
+          <span aria-hidden="true">›</span>
+        </Link>
+      </div>
+    </PickerDialog>
+  </>;
+}
+
+function searchKey(value: string) {
+  return value.toLocaleLowerCase('de').replace(/ß/g, 'ss').normalize('NFD').replace(/\p{M}/gu, '');
+}
+
+export function SeriesPicker({ options, value, select }: {
+  options: readonly Series[]; value: string; select: (value: string) => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const heading = useId();
+  const summary = useId();
+  const search = useId();
+  const [query, setQuery] = useState('');
+  const current = options.find(row => row.id === value);
+  const words = searchKey(query).trim().split(/\s+/u).filter(Boolean);
+  const results = words.length ? options.filter(row => {
+    const key = searchKey(`${row.name} ${row.currency} ${row.country}`);
+    return words.every(word => key.includes(word));
+  }) : options;
+  const label = current?.name ?? (value === ':new' ? 'Neue Serie erstellen' : value === ':unassigned' ? 'Ohne Serie speichern'
+    : value ? 'Serie nicht mehr verfügbar' : 'Serie auswählen …');
+  function choose(next: string) {
+    if (next !== value) select(next);
+    dialog.current?.close();
+  }
+  return <div className="note-series-choice">
+    <span className="entry-series-label" id={heading}>Serie *</span>
+    <button type="button" className="entry-series-trigger" aria-labelledby={`${heading} ${summary}`} aria-haspopup="dialog"
+      onClick={() => { setQuery(''); dialog.current?.showModal(); }}>
+      <span id={summary}><strong>{label}</strong>{current && <small>{current.country} · {current.currency}</small>}</span>
+      <span aria-hidden="true">⌄</span>
+    </button>
+    <PickerDialog dialog={dialog} title="Serie auswählen">
+      <div className="entry-series-choices">
+        <button type="button" className="entry-option" aria-pressed={value === ':new'} onClick={() => choose(':new')}>
+          <span className="entry-option-mark"><Icon name="plus" size={19} /></span>
+          <span><strong>Neue Serie erstellen</strong></span><span aria-hidden="true">{value === ':new' ? '✓' : '›'}</span>
+        </button>
+        <button type="button" className="entry-option" aria-pressed={value === ':unassigned'} onClick={() => choose(':unassigned')}>
+          <span className="entry-option-mark"><Icon name="banknote" size={19} /></span>
+          <span><strong>Ohne Serie speichern</strong></span><span aria-hidden="true">{value === ':unassigned' ? '✓' : '›'}</span>
+        </button>
+      </div>
+      <section className="entry-series-results" aria-label="Meine Serien">
+        <h3>Meine Serien</h3>
+        {options.length > 0 && <>
+          <label className="sr-only" htmlFor={search}>Meine Serien durchsuchen</label>
+          <input id={search} type="search" placeholder="Serie, Land oder Währung suchen …" value={query}
+            onChange={event => setQuery(event.currentTarget.value)}
+            onKeyDown={event => { if (event.key === 'Enter') event.preventDefault(); }} />
+        </>}
+        {results.length ? <ul className="entry-options entry-series-list">{results.map(row => <li key={row.id}>
+          <button type="button" className="entry-option entry-series-row" aria-pressed={value === row.id} onClick={() => choose(row.id)}>
+            <span><strong>{row.name}</strong><small>{row.country} · {row.currency}</small></span>
+            <span aria-hidden="true">{value === row.id ? '✓' : '›'}</span>
+          </button>
+        </li>)}</ul> : <p role="status">{options.length ? 'Keine passende Serie gefunden.' : 'Du hast noch keine Serien angelegt.'}</p>}
+      </section>
+    </PickerDialog>
+  </div>;
 }
