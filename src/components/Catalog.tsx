@@ -4,12 +4,12 @@ import { addCatalogTarget, errorText } from '../lib/db';
 import { de, formatDenomination } from '../lib/model';
 import type { Note, Series } from '../lib/model';
 import {
-  catalog, catalogCollectionIndex, catalogKinds, catalogNotePath, catalogRegions, catalogTotals,
+  catalog, catalogCollectionIndex, catalogKinds, catalogNotePath, catalogRegions,
   catalogValue, matchingCatalogSeries, searchCatalog,
 } from '../lib/catalog';
 import type { CatalogEntry } from '../lib/catalog';
-import { albumPath, ErrorMessage, Field, Icon, PageTitle } from './ui';
-import { banknoteProfile, countSeriesProfiles, profileCount } from '../lib/catalogProfiles';
+import { albumPath, ErrorMessage, Field, Icon } from './ui';
+import { banknoteProfile, countSeriesProfiles } from '../lib/catalogProfiles';
 import './Catalog.css';
 
 const PAGE_SIZE = 15;
@@ -35,24 +35,33 @@ function ProfileDialog({ entry, value, close }: { entry: CatalogEntry; value: st
     close();
   }
   return <dialog className="bank-profile" ref={dialog} aria-labelledby={titleId}
-    onCancel={event => { event.preventDefault(); closeDialog(); }}>
+    onCancel={event => { event.preventDefault(); closeDialog(); }}
+    onClick={event => { if (event.target === event.currentTarget) closeDialog(); }}>
     <div className="bank-profile-content">
       <header className="bank-profile-header">
-        <div><p className="eyebrow">Steckbrief · {entry.country}</p><h2 id={titleId}>{name}</h2></div>
+        <div><p className="eyebrow">{entry.country}</p><h2 id={titleId}>{name}</h2></div>
         <button ref={dismiss} type="button" className="btn secondary compact" onClick={closeDialog}>Schließen</button>
       </header>
-      <p className="bank-profile-series">{entry.name}</p>
-      {data ? <>
-        {(data.front || data.back) && <dl className="bank-profile-facts">
-          {data.front && <div><dt>Vorderseite</dt><dd>{data.front}</dd></div>}
-          {data.back && <div><dt>Rückseite</dt><dd>{data.back}</dd></div>}
-        </dl>}
-        {data.detail && <p className="bank-profile-detail">{data.detail}</p>}
-        <p className="bank-profile-reference">Belegt durch <a href={data.reference.url} target="_blank" rel="noopener noreferrer">{data.reference.name} ↗</a></p>
-      </> : <>
-        <p className="bank-profile-empty">Für diesen Nennwert ist noch kein belegter Steckbrief hinterlegt.</p>
-        <p className="bank-profile-reference"><a href={entry.source} target="_blank" rel="noopener noreferrer">Quelle zum Katalogeintrag ↗</a></p>
-      </>}
+      <div className="bank-profile-main" role="region" aria-label="Angaben und Quellen" tabIndex={0}>
+        <p className="bank-profile-series">{entry.name}</p>
+        {data ? <>
+          {(data.issued || data.color || data.material) && <dl className="bank-profile-quick">
+            {data.issued && <div><dt>Ausgabe</dt><dd>{data.issued}</dd></div>}
+            {data.color && <div><dt>Hauptfarbe</dt><dd>{data.color}</dd></div>}
+            {data.material && <div><dt>Material</dt><dd>{data.material}</dd></div>}
+          </dl>}
+          {(data.front || data.back) && <dl className="bank-profile-facts">
+            {data.front && <div><dt>Vorderseite</dt><dd>{data.front}</dd></div>}
+            {data.back && <div><dt>Rückseite</dt><dd>{data.back}</dd></div>}
+          </dl>}
+          {data.detail?.split('\n\n').map((paragraph, i) => <p key={i} className="bank-profile-detail">{paragraph}</p>)}
+          <div className="bank-profile-reference"><span>{data.references.length === 1 ? 'Quelle' : 'Quellen'}</span>
+            <ul>{data.references.map(reference => <li key={reference.url}><a href={reference.url} target="_blank" rel="noopener noreferrer">{reference.name} ↗</a></li>)}</ul>
+          </div>
+        </> : <>
+          <p className="bank-profile-reference"><a href={entry.source} target="_blank" rel="noopener noreferrer">Quelle zum Katalogeintrag ↗</a></p>
+        </>}
+      </div>
       <footer className="bank-profile-actions"><Link className="btn primary" to={catalogNotePath(entry, value)} onClick={closeDialog}>Schein ins Album eintragen</Link></footer>
     </div>
   </dialog>;
@@ -60,7 +69,6 @@ function ProfileDialog({ entry, value, close }: { entry: CatalogEntry; value: st
 
 function CatalogCard({ entry, existing, copies }: { entry: CatalogEntry; existing?: Series; copies?: Set<string> }) {
   const [selectedValue, setSelectedValue] = useState<string | null>(null);
-  const described = countSeriesProfiles(entry.id, entry.expected);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
@@ -78,20 +86,16 @@ function CatalogCard({ entry, existing, copies }: { entry: CatalogEntry; existin
     <div className="catalog-card-meta"><span>{entry.country}</span>{entry.code && <span className="catalog-code">{entry.code}</span>}</div>
     <h2>{entry.name}</h2>
     <p className="catalog-card-sub">{entry.currency} · {catalogKinds[entry.kind]}</p>
-    <p className="catalog-values-label">Nennwert antippen für Details.</p>
     <ul className="catalog-values" aria-label={`Nennwerte: ${entry.name}`}>
       {entry.expected.map(value => {
-        const hasProfile = Boolean(banknoteProfile(entry.id, value));
         const ownedValue = copies?.has(value);
         return <li key={value}><button type="button" aria-haspopup="dialog" onClick={() => setSelectedValue(value)}
-          className={`catalog-value${ownedValue ? ' is-owned' : ''}${hasProfile ? ' has-profile' : ''}`}
-          aria-label={`${formatDenomination(value)} ${entry.code || entry.currency} · ${hasProfile ? 'Steckbrief' : 'Katalogdetails'}${ownedValue ? ' · im Album' : ''}`}>
+          className={`catalog-value${ownedValue ? ' is-owned' : ''}`}
+          aria-label={`${formatDenomination(value)} ${entry.code || entry.currency}${ownedValue ? ' · im Album' : ''}`}>
           {ownedValue && <span aria-hidden="true">✓</span>}{formatDenomination(value)}
-          {hasProfile && <span aria-hidden="true" className="catalog-profile-dot" />}
         </button></li>;
       })}
     </ul>
-    {described > 0 && <p className="catalog-profile-coverage">{described} / {entry.expected.length} mit belegtem Steckbrief</p>}
     <div className="catalog-card-actions">
       {existing ? <><Link className="btn secondary compact" to={albumPath(existing.id)}>Im Album öffnen</Link>
         <p className="muted text-sm">{owned} / {entry.expected.length} Katalogwerte eingetragen</p></>
@@ -153,22 +157,11 @@ export function Catalog({ series, notes }: { series: Series[]; notes: Note[] }) 
     heading.current?.scrollIntoView({ block: 'start' });
   }
   return <>
-    <PageTitle kicker="NACHSCHLAGEWERK" title="Weltkatalog" description="Finde heraus, zu welcher Ausgabe dein Schein passen könnte. Der Katalog und deine Sammlung bleiben getrennt." />
-    <section className="panel catalog-intro" aria-label="Umfang des Weltkatalogs">
-      <div className="catalog-counts">
-        <span><strong>{integer.format(catalogTotals.areas)}</strong> Länder und Ausgabegebiete</span>
-        <span><strong>{integer.format(catalogTotals.entries)}</strong> Serien und Ausgaben</span>
-        <span><strong>{integer.format(catalogTotals.values)}</strong> Nennwerte im Katalog</span>
-        <span className="catalog-profile-counter"><strong>{integer.format(profileCount)}</strong> belegte Steckbriefe</span>
-      </div>
-      <p>Tippe einen Nennwert an. Ein goldener Punkt markiert einen Steckbrief mit Quelle. <strong>Teilauswahl</strong> heißt, dass im Katalog nicht alle Werte belegt sind. <strong>Mehrere Ausgaben</strong> bündelt Nennwerte, die keiner einzelnen Serie zugeordnet sind.</p>
-      <p className="muted text-sm">Historische Varianten, Notgeld und Kleinauflagen sind nicht vollständig erfasst. Die Kategorien sagen nichts über den heutigen Zahlungsstatus.</p>
-    </section>
     <section className="panel catalog-filters" aria-label="Weltkatalog filtern">
       <div className="fields-grid">
         <Field label="Land, Währung, Serie oder Motiv suchen"><input type="search" value={query} maxLength={100}
           onChange={event => filter('q', event.target.value)} placeholder="z. B. Japan, BBK3 oder Hokusai" /></Field>
-        <Field label="Nennwert" hint="Die Zahl auf dem Schein, ohne Währungssymbol."><input inputMode="decimal" value={value} maxLength={30}
+        <Field label="Nennwert"><input inputMode="decimal" value={value} maxLength={30}
           onChange={event => filter('wert', event.target.value)} aria-invalid={!validAmount} placeholder="z. B. 20 oder 0,5" /></Field>
         <Field label="Kontinent"><select value={region} onChange={event => filter('region', event.target.value)}>
           <option value="">Alle Kontinente</option>{catalogRegions.map(row => <option key={row}>{row}</option>)}
@@ -181,6 +174,7 @@ export function Catalog({ series, notes }: { series: Series[]; notes: Note[] }) 
         </select></Field>
       </div>
       <div className="catalog-filter-actions">
+        <Link className="btn secondary compact" to="/katalog?land=Euroraum">Euro</Link>
         <label className="catalog-profile-toggle"><input type="checkbox" checked={onlyProfiles}
           onChange={event => filter('steckbrief', event.target.checked ? '1' : '')} /> Nur Ausgaben mit Steckbrief</label>
         {Boolean(query || region || country || kind || value || onlyProfiles) && <button className="btn quiet compact" type="button" onClick={() => setParams({}, { replace: true })}>Filter zurücksetzen</button>}

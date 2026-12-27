@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import type { ChangeEvent } from 'react';
-import { BACKUP_LIMIT_MIB, downloadBackup, encodeBackup, readBackupFile } from '../lib/backup';
+import { downloadBackup, encodeBackup, readBackupFile } from '../lib/backup';
 import { errorText, readSnapshot, replaceSnapshot } from '../lib/db';
 import { sides } from '../lib/model';
 import type { Snapshot } from '../lib/model';
-import { ErrorMessage, Icon, PageTitle } from './ui';
+import { ErrorMessage, Icon } from './ui';
 
 export function Backup() {
   const [pending, setPending] = useState<{ snapshot: Snapshot; name: string }>();
@@ -33,11 +33,9 @@ export function Backup() {
   }
   const photoCount = pending?.snapshot.photos.reduce((count, row) => count + sides.filter(side => row[side]).length, 0);
   return <>
-    <PageTitle kicker="DATENSICHERUNG" title="Backup" description="Sichere deine Supabase-Sammlung inklusive Fotos als JSON-Datei. Frühere Banknotenalbum-Backups kannst du hier übernehmen." />
     <div className="fields-grid backup-grid">
       <section className="panel content-panel">
         <span className="empty-icon"><Icon name="download" /></span><h2>Backup exportieren</h2>
-        <p>Eine Datei enthält alle Serien, Scheine und Fotos. Die Datei ist nicht verschlüsselt. Bewahre sie an einem sicheren Ort auf.</p>
         <button className="btn primary" type="button" disabled={busy} onClick={() => void action(async () => {
           downloadBackup(await encodeBackup(await readSnapshot()));
           setNotice('Download wurde gestartet.');
@@ -45,7 +43,7 @@ export function Backup() {
       </section>
       <section className="panel content-panel">
         <span className="empty-icon"><Icon name="upload" /></span><h2>Backup importieren</h2>
-        <p>Wähle ein Banknotenalbum-Backup (max. {BACKUP_LIMIT_MIB} MiB). Du siehst eine Vorschau, bevor die aktuelle Sammlung ersetzt wird.</p>
+        <p>Der Import ersetzt nach deiner Bestätigung die aktuelle Sammlung.</p>
         <label className="btn secondary file-button"><Icon name="upload" size={18} /> JSON-Datei wählen
           <input type="file" className="sr-only" accept=".json,application/json" aria-label="JSON-Backup auswählen" disabled={busy} onChange={choose} />
         </label>

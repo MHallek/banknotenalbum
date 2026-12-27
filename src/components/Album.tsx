@@ -5,10 +5,9 @@ import { errorText, startEmpty } from '../lib/db';
 import { albumSlots, countryLetter, formatDenomination, sumMetrics } from '../lib/model';
 import type { CountryGroup, Note, Series } from '../lib/model';
 import { issueArea } from '../lib/atlas';
-import { GlobeMark } from './Atlas';
 import { CountryIndex } from './CountryIndex';
 import { Vitrine } from './Vitrine';
-import { ErrorMessage, Icon, PageTitle, PhotoImage, Progress, Summary } from './ui';
+import { ErrorMessage, Icon, PhotoImage, Progress, Summary } from './ui';
 
 function NoteCard({ note, currency, open }: { note: Note; currency: string; open: () => void }) {
   const { ref, visible } = useThumbnail();
@@ -81,10 +80,8 @@ export function Album({ countries, onboarded }: { countries: CountryGroup[]; onb
     sum + currency.series.reduce((total, group) => total + group.lots.reduce((n, [, copies]) => n + copies.length, 0), 0), 0), 0) : 0;
 
   return <>
-    <PageTitle kicker="BANKNOTENALBUM" title="Meine Sammlung" description="Deine Scheine und Sammelziele, nach Ausgabegebiet, Währung und Serie sortiert."
-      actions={<><Link className="btn secondary" to="/serie/neu">Neue Serie</Link></>} />
+    <div className="album-page-actions"><Link className="btn secondary compact" to="/serie/neu">Neue Serie</Link></div>
     <Summary metrics={sumMetrics(countries)} />
-    <Link className="album-atlas-banner" to="/karte"><span className="album-atlas-logo"><GlobeMark size={25}/></span><span><strong>Deine Sammlung auf der Weltkarte</strong><small>Ausgabegebiete entdecken und Scheine ansehen.</small></span><span className="album-atlas-arrow" aria-hidden="true">↗</span></Link>
     {!countries.length ? <section className="panel empty-state">
       <span className="empty-icon"><Icon name="album" size={30} /></span>
       <h2>{onboarded ? 'Noch keine Banknoten' : 'Dein Album ist noch leer'}</h2>

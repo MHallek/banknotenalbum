@@ -54,7 +54,7 @@ export function searchCatalog({ query = '', region = '', country = '', kind = ''
     return (amount ? [amount] : row.expected).some(denomination => {
       const info = banknoteProfile(row.id, denomination);
       if (!info) return false;
-      const motifs = searchKey([info.front, info.back, info.detail].join(' '));
+      const motifs = searchKey([info.front, info.back, info.detail, info.issued, info.color, info.material].join(' '));
       return terms.every(term => motifs.includes(term));
     });
   }

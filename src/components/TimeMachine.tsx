@@ -142,12 +142,12 @@ export function TimeMachine({ series, notes }: { series: Series[]; notes: Note[]
   // Album nicht mehr existiert. Die Auswahl bleibt sichtbar und löschbar.
   const periodListed = !period || (period === 'unknown' ? hasUnknown : decades.some(value => String(value) === period));
   return <div className="tm-page">
-    <header className="tm-hero"><div><p className="tm-kicker">DEIN BANKNOTENARCHIV</p><h1>Zeitmaschine</h1><p>Vergleiche Banknoten aus verschiedenen Druckjahren.</p></div>
+    <div className="tm-hero compact-tools">
       {!!entries.length && <div className="tm-timespan"><strong>{dated.length ? dated[0] === dated[dated.length - 1] ? dated[0] : `${dated[0]}–${dated[dated.length - 1]}` : 'Ohne Druckjahr'}</strong><span>{dated.length ? 'Druckjahre deiner Sammlung' : 'Trag ein Druckjahr ein, um die Chronik zu füllen'}</span></div>}
-    </header>
+    </div>
     {!entries.length ? <section className="panel empty-state"><h2>Hier beginnt deine Sammlung</h2><p>Füge einen Schein hinzu. Sobald du zwei Banknoten hast, kannst du sie nebeneinander ansehen.</p><Link className="btn primary" to="/neu">Schein hinzufügen</Link></section> : <>
       <section className="tm-compare" ref={compare} tabIndex={-1} aria-labelledby="tm-compare-title">
-        <header className="tm-section-head"><div><p className="tm-kicker">DIREKTER VERGLEICH</p><h2 id="tm-compare-title">Zwei Scheine nebeneinander</h2></div>
+        <header className="tm-section-head"><div><h2 id="tm-compare-title">Zwei Scheine nebeneinander</h2></div>
           {left && right && <p className="tm-time-gap" role="status">{delta === undefined ? 'Nicht beide Druckjahre bekannt' : delta === 0 ? 'Gleiches Druckjahr' : `${compareNumber(delta)} ${delta === 1 ? 'Jahr' : 'Jahre'} Abstand`}</p>}
         </header>
         <div className="tm-actions">
@@ -167,7 +167,7 @@ export function TimeMachine({ series, notes }: { series: Series[]; notes: Note[]
         {entries.length === 1 && <p className="tm-after-compare">Du hast bisher einen Schein. <Link className="tm-text-link" to="/neu">Zweiten Schein hinzufügen</Link></p>}
       </section>
       <section className="panel tm-archive" aria-labelledby="tm-archive-title">
-        <header className="tm-section-head"><div><p className="tm-kicker">CHRONIK</p><h2 id="tm-archive-title">Druckjahre entdecken</h2><p>{dated.length ? 'Wähle einen Schein für den Vergleich. Ein dritter ersetzt den Schein rechts.' : 'Kein Druckjahr hinterlegt. Vergleichen kannst du die Scheine trotzdem.'}</p></div></header>
+        <header className="tm-section-head"><div><h2 id="tm-archive-title">Druckjahre entdecken</h2></div></header>
         <div className="tm-filters">
           <label><span>Ausgabegebiet</span><select value={country} onChange={event => { setCountry(event.target.value); setPeriod(''); setPainted(pageSize); }}>
             <option value="">Alle Gebiete</option>{countries.map(([key, name]) => <option key={key} value={key}>{name}</option>)}

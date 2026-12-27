@@ -134,8 +134,11 @@ export function Atlas({ countries }: { countries: CountryGroup[] }) {
   }
   return <div className="atlas-page">
     <header className="atlas-header">
-      <div><p className="eyebrow"><GlobeMark size={17} /> Sammlungsatlas</p><h1>Deine Banknotenwelt</h1><p className="intro">Entdecke die Ausgabegebiete deiner Sammlung. Tippe auf ein Land oder wähle es in der Liste.</p></div>
       <dl className="atlas-metrics"><div><dt>Scheine</dt><dd>{number(areas.reduce((n, area) => n + area.metrics.copies, 0))}</dd></div><div><dt>Gebiete</dt><dd>{number(areas.length)}</dd></div><div><dt>Auf der Karte</dt><dd>{number(mapped)}</dd></div></dl>
+      <div className="atlas-tools">
+        {areas.length > 1 && <button type="button" className="btn secondary compact" onClick={surprise}><span aria-hidden="true">✦</span> Zufallsfund</button>}
+        {selected && <button className="btn secondary compact atlas-detail-link" type="button" onClick={showDetail}>↓ {selected.label} ansehen</button>}
+      </div>
     </header>
     <div className="atlas-mobile-tabs" role="group" aria-label="Ansicht">
       <button type="button" aria-pressed={mobileView === 'map'} onClick={() => setMobileView('map')}><GlobeMark size={18}/> Karte</button>
@@ -143,20 +146,11 @@ export function Atlas({ countries }: { countries: CountryGroup[] }) {
     </div>
     <div className={`atlas-layout show-${mobileView}`}>
       <MapStage areas={areas} selected={selected} pick={pick} />
-      <aside className="panel atlas-sidebar" aria-labelledby="atlas-land-title">
-        <div className="atlas-sidebar-head"><div><p className="eyebrow">Deine Sammlung</p><h2 id="atlas-land-title">Ausgabegebiete</h2></div><span className="atlas-count">{number(areas.length)}</span></div>
-        <label className="search-field atlas-search"><Icon name="search" size={18} /><span className="sr-only">Ausgabegebiete filtern</span><input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Land oder Gebiet suchen" /></label>
-        {visible.length ? <div className="atlas-lands">
-          {!!visiblePlaced.length && <ul aria-label="Auf der Karte">{listRows(visiblePlaced)}</ul>}
-          {!!visibleOther.length && <><p className="atlas-other-title">Ohne Kartenposition</p><ul aria-label="Ohne Kartenposition">{listRows(visibleOther)}</ul></>}
-        </div> : <p className="atlas-list-empty" role="status">{areas.length ? 'Keine passenden Gebiete.' : 'Hier erscheinen deine gesammelten Ausgabegebiete.'}</p>}
-        {areas.length > 1 && <button type="button" className="btn secondary atlas-surprise" onClick={surprise}><span aria-hidden="true">✦</span> Zufallsfund</button>}
-      </aside>
     </div>
-    {selected && <button className="btn secondary compact atlas-jump" type="button" onClick={showDetail}>↓ {selected.label} ansehen</button>}
+    <div className={`atlas-below show-${mobileView}`}>
     {selected ? <section className="panel atlas-detail" ref={detail} tabIndex={-1} aria-label={`Auswahl: ${selected.label}`}>
       <div className="atlas-detail-head">
-        <div><p className="eyebrow">Aktuelle Auswahl</p><h2 aria-live="polite">{selected.label}</h2><p className="intro">{copies(selected.metrics.copies)} · {number(selected.series.length)} {selected.series.length === 1 ? 'Serie' : 'Serien'}
+        <div><h2 aria-live="polite">{selected.label}</h2><p className="intro">{copies(selected.metrics.copies)} · {number(selected.series.length)} {selected.series.length === 1 ? 'Serie' : 'Serien'}
           {!selected.location && (selected.known ? ' · Ohne eigene Fläche auf der heutigen Karte' : ' · Land nicht eindeutig für die Karte zugeordnet')}
         </p></div>
         <Link className="btn secondary" to={albumAreaPath(selected.id)}>Im Album öffnen <Icon name="arrow" size={16}/></Link>
@@ -164,8 +158,16 @@ export function Atlas({ countries }: { countries: CountryGroup[] }) {
       <div className="atlas-previews" aria-label="Banknotenvorschau">{preview.map(({ group, note }) => <AtlasNote key={note.id} group={group} note={note} open={() => setVitrine({ group, note })} />)}</div>
       <ul className="atlas-series" aria-label="Serien im ausgewählten Gebiet">{(expand ? selected.series : selected.series.slice(0, 5)).map(({ series }) => <li key={series.id}><Link to={`/?${new URLSearchParams({ gebiet: selected.id, serie: series.id })}`}>{series.name} <Icon name="arrow" size={14}/></Link></li>)}</ul>
       {selected.series.length > 5 && <button type="button" className="btn quiet compact" onClick={() => setExpand(current => !current)}>{expand ? 'Weniger Serien' : 'Alle Serien zeigen'}</button>}
-    </section> : <section className="panel empty-state atlas-empty"><GlobeMark size={34}/><h2>Deine Karte wartet auf den ersten Schein</h2><p>Nur tatsächlich gespeicherte Banknoten erscheinen hier – keine Katalogdaten und keine leeren Sammelziele.</p><Link className="btn primary" to="/neu">Schein hinzufügen</Link></section>}
-    <p className="atlas-footnote">Die Karte nutzt das eingetragene Ausgabegebiet, nicht die Herkunftsnotiz. Historische und gemeinsame Ausgabegebiete bleiben in der Liste; die Karte zeigt vereinfachte moderne Referenzgrenzen.</p>
+    </section> : <section className="panel empty-state atlas-empty"><GlobeMark size={34}/><h2>Deine Karte wartet auf den ersten Schein</h2><Link className="btn primary" to="/neu">Schein hinzufügen</Link></section>}
+      <aside className="panel atlas-sidebar" aria-labelledby="atlas-land-title">
+        <div className="atlas-sidebar-head"><div><h2 id="atlas-land-title">Ausgabegebiete</h2></div><span className="atlas-count">{number(areas.length)}</span></div>
+        <label className="search-field atlas-search"><Icon name="search" size={18} /><span className="sr-only">Ausgabegebiete filtern</span><input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Land oder Gebiet suchen" /></label>
+        {visible.length ? <div className="atlas-lands">
+          {!!visiblePlaced.length && <ul aria-label="Auf der Karte">{listRows(visiblePlaced)}</ul>}
+          {!!visibleOther.length && <><p className="atlas-other-title">Ohne Kartenposition</p><ul aria-label="Ohne Kartenposition">{listRows(visibleOther)}</ul></>}
+        </div> : <p className="atlas-list-empty" role="status">{areas.length ? 'Keine passenden Gebiete.' : 'Hier erscheinen deine gesammelten Ausgabegebiete.'}</p>}
+      </aside>
+    </div>
     {vitrine && <Vitrine series={vitrine.group.series} notes={vitrine.group.notes} startId={vitrine.note.id} close={() => setVitrine(null)} />}
   </div>;
 }

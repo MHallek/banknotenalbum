@@ -12,6 +12,7 @@ import { NoteForm } from './components/NoteForm';
 import { SeriesForm } from './components/SeriesForm';
 import { Statistics } from './components/Statistics';
 import { BackLink, ErrorMessage, Icon, PageTitle } from './components/ui';
+import { PageHelp, helpFor } from './components/PageHelp';
 import { errorText, onAlbumChange, readAlbum } from './lib/db';
 import type { AlbumData } from './lib/db';
 import { supabase } from './lib/supabase';
@@ -62,6 +63,7 @@ function PrivateAlbum({ session }: { session: Session }) {
   const [reload, setReload] = useState(0);
   const groups = useMemo(() => data ? groupCollection(data.series, data.notes) : [], [data]);
   const { pathname } = useLocation();
+  const help = helpFor(pathname);
   const more = useRef<HTMLDetailsElement>(null);
   const main = useRef<HTMLElement>(null);
   const moreActive = ['/zeitmaschine', '/statistik', '/backup'].includes(pathname);
@@ -109,7 +111,7 @@ function PrivateAlbum({ session }: { session: Session }) {
   return <div className="app-shell">
     <a className="skip-to-content" href="#inhalt" onClick={event => { event.preventDefault(); main.current?.focus(); }}>Zum Inhalt</a>
     <header className="topbar redesigned-topbar"><div className="shell-width topbar-body">
-      <Link to="/" className="brand"><span className="brand-icon"><Icon name="album" size={22} /></span><span>Banknotenalbum<small>Deine Sammlung</small></span></Link>
+      <Link to="/" className="brand"><span className="brand-icon"><Icon name="album" size={22} /></span><span>Banknotenalbum</span></Link>
       <nav aria-label="Hauptnavigation" className="site-nav">
         <NavLink to="/" end>Album</NavLink>
         <NavLink to="/karte"><GlobeMark size={17}/> Karte</NavLink>
@@ -125,14 +127,18 @@ function PrivateAlbum({ session }: { session: Session }) {
           </div>
         </details>
       </nav>
-      {data && <Link className="btn primary site-add" to="/neu"><Icon name="plus" size={18}/> <span><span className="site-add-extra">Schein </span>hinzufügen</span></Link>}
+      <div className="topbar-tools">
+        {data && help && <PageHelp key={pathname} info={help} />}
+        {data && <Link className="btn primary site-add" to="/neu" aria-label="Schein hinzufügen"><Icon name="plus" size={18}/> <span><span className="site-add-extra">Schein </span>hinzufügen</span></Link>}
+      </div>
     </div></header>
-    <main className="shell-width app-main" id="inhalt" ref={main} tabIndex={-1}>
+    <main className={`shell-width app-main${pathname === '/karte' ? ' app-main-atlas' : ''}`} id="inhalt" ref={main} tabIndex={-1}>
       <ErrorMessage text={logoutError} />
       {failure && <div className="panel content-panel connection-error"><ErrorMessage text={failure} />
         <button className="btn secondary" type="button" onClick={() => setReload(value => value + 1)}>Erneut versuchen</button>
       </div>}
       {!data && busy && <p role="status" className="panel content-panel">Dein Album wird geladen …</p>}
+      {data && help && <h1 className="sr-only">{help.title}</h1>}
       {data && <PhotoRevision.Provider value={data.revision}><Routes>
         <Route path="/" element={<Album countries={groups} onboarded={data.onboarded} />} />
         <Route path="/karte" element={<Atlas countries={groups} />} />

@@ -311,166 +311,623 @@
     "rupee-heritage": {
       "name": "The Times of India · Motive indischer Banknoten",
       "url": "https://timesofindia.indiatimes.com/articleshowprint/120339799.cms"
+    },
+    "ecb-now": {
+      "name": "EZB · Serien und 500-Euro-Schein",
+      "url": "https://www.ecb.europa.eu/euro/banknotes/current/html/index.de.html"
+    },
+    "eu-buba": {
+      "name": "Deutsche Bundesbank · Beide Serien und Ausgabetage",
+      "url": "https://www.bundesbank.de/de/aufgaben/bargeld/falschgeld/falschgelderkennung/falschgelderkennung-599486"
+    },
+    "eu1-5": {
+      "name": "Deutsche Bundesbank · 5 Euro, erste Serie",
+      "url": "https://www.bundesbank.de/de/aufgaben/bargeld/falschgeld/falschgelderkennung/sicherheitsmerkmale-der-5-banknote-erste-serie-755220"
+    },
+    "eu1-10": {
+      "name": "Deutsche Bundesbank · 10 Euro, erste Serie",
+      "url": "https://www.bundesbank.de/de/aufgaben/bargeld/falschgeld/falschgelderkennung/sicherheitsmerkmale-der-10-banknote-erste-serie-755232"
+    },
+    "eu1-20": {
+      "name": "Deutsche Bundesbank · 20 Euro, erste Serie",
+      "url": "https://www.bundesbank.de/de/aufgaben/bargeld/falschgeld/falschgelderkennung/sicherheitsmerkmale-der-20-banknote-erste-serie-755244"
+    },
+    "eu1-50": {
+      "name": "Deutsche Bundesbank · 50 Euro, erste Serie",
+      "url": "https://www.bundesbank.de/de/aufgaben/bargeld/falschgeld/falschgelderkennung/sicherheitsmerkmale-der-50-banknote-erste-serie-755252"
+    },
+    "eu1-100": {
+      "name": "Deutsche Bundesbank · 100 Euro, erste Serie",
+      "url": "https://www.bundesbank.de/de/aufgaben/bargeld/falschgeld/falschgelderkennung/sicherheitsmerkmale-der-100-banknote-erste-serie-755268"
+    },
+    "eu1-200": {
+      "name": "Deutsche Bundesbank · 200 Euro, erste Serie",
+      "url": "https://www.bundesbank.de/de/aufgaben/bargeld/falschgeld/falschgelderkennung/sicherheitsmerkmale-der-200-banknote-erste-serie-755278"
+    },
+    "eu1-500": {
+      "name": "Deutsche Bundesbank · 500 Euro, erste Serie",
+      "url": "https://www.bundesbank.de/de/aufgaben/bargeld/falschgeld/falschgelderkennung/sicherheitsmerkmale-der-500-banknote-erste-serie-755290"
+    },
+    "eu2-5": {
+      "name": "Deutsche Bundesbank · 5 Euro, Europa-Serie",
+      "url": "https://www.bundesbank.de/de/aufgaben/bargeld/falschgeld/falschgelderkennung/sicherheitsmerkmale-der-5-banknote-europa-serie-755154"
+    },
+    "eu2-10": {
+      "name": "Deutsche Bundesbank · 10 Euro, Europa-Serie",
+      "url": "https://www.bundesbank.de/de/aufgaben/bargeld/falschgeld/falschgelderkennung/sicherheitsmerkmale-der-10-banknote-europa-serie-755180"
+    },
+    "eu2-20": {
+      "name": "Deutsche Bundesbank · 20 Euro, Europa-Serie",
+      "url": "https://www.bundesbank.de/de/aufgaben/bargeld/falschgeld/falschgelderkennung/sicherheitsmerkmale-der-20-banknote-europa-serie-755184"
+    },
+    "eu2-50": {
+      "name": "Deutsche Bundesbank · 50 Euro, Europa-Serie",
+      "url": "https://www.bundesbank.de/de/aufgaben/bargeld/falschgeld/falschgelderkennung/sicherheitsmerkmale-der-50-banknote-europa-serie-753680"
+    },
+    "eu2-100": {
+      "name": "Deutsche Bundesbank · 100 Euro, Europa-Serie",
+      "url": "https://www.bundesbank.de/de/aufgaben/bargeld/falschgeld/falschgelderkennung/sicherheitsmerkmale-der-100-banknote-europa-serie-760476"
+    },
+    "eu2-200": {
+      "name": "Deutsche Bundesbank · 200 Euro, Europa-Serie",
+      "url": "https://www.bundesbank.de/de/aufgaben/bargeld/falschgeld/falschgelderkennung/sicherheitsmerkmale-der-200-banknote-europa-serie-760484"
+    },
+    "mas-notes": {
+      "name": "Monetary Authority of Singapore · Banknotenserien",
+      "url": "https://www.mas.gov.sg/currency/circulation-currency/circulation-currency-notes"
+    },
+    "bi-series": {
+      "name": "Bank Indonesia · Banknotenkatalog",
+      "url": "https://www.bi.go.id/id/rupiah/gambar-uang/default.aspx"
+    },
+    "bi-te22": {
+      "name": "Bank Indonesia · Ausgaben TE 2022",
+      "url": "https://www.bi.go.id/en/publikasi/ruang-media/news-release/Pages/sp_2421922.aspx"
+    },
+    "bi22-100000": {
+      "name": "Bank Indonesia · Details TE 2022",
+      "url": "https://www.bi.go.id/en/rupiah/gambar-uang/Detail-Uang.aspx?Bahan=Kertas&ID=1"
+    },
+    "bi22-50000": {
+      "name": "Bank Indonesia · Details TE 2022",
+      "url": "https://www.bi.go.id/en/rupiah/gambar-uang/Detail-Uang.aspx?Bahan=Kertas&ID=2"
+    },
+    "bi22-20000": {
+      "name": "Bank Indonesia · Details TE 2022",
+      "url": "https://www.bi.go.id/en/rupiah/gambar-uang/Detail-Uang.aspx?Bahan=Kertas&ID=3"
+    },
+    "bi22-10000": {
+      "name": "Bank Indonesia · Details TE 2022",
+      "url": "https://www.bi.go.id/en/rupiah/gambar-uang/Detail-Uang.aspx?Bahan=Kertas&ID=4"
+    },
+    "bi22-5000": {
+      "name": "Bank Indonesia · Details TE 2022",
+      "url": "https://www.bi.go.id/en/rupiah/gambar-uang/Detail-Uang.aspx?Bahan=Kertas&ID=5"
+    },
+    "bi22-2000": {
+      "name": "Bank Indonesia · Details TE 2022",
+      "url": "https://www.bi.go.id/en/rupiah/gambar-uang/Detail-Uang.aspx?Bahan=Kertas&ID=6"
+    },
+    "bi22-1000": {
+      "name": "Bank Indonesia · Details TE 2022",
+      "url": "https://www.bi.go.id/en/rupiah/gambar-uang/Detail-Uang.aspx?Bahan=Kertas&ID=7"
+    },
+    "th16": {
+      "name": "Bank of Thailand · Serie 16",
+      "url": "https://www.bot.or.th/en/our-roles/banknotes/History-and-Series-of-Banknote-And-Commemorative/banknotes-series/banknote-series16.html"
+    },
+    "bnm4": {
+      "name": "Bank Negara Malaysia · 4. Serie",
+      "url": "https://www.bnm.gov.my/-/launch-of-malaysia-s-new-currency-series"
+    },
+    "bnm4-issue": {
+      "name": "Bank Negara Malaysia · Umlaufbeginn",
+      "url": "https://www.bnm.gov.my/-/new-banknotes-series-issued-into-circulation-from-16-july-2012"
+    },
+    "bnm50": {
+      "name": "Bank Negara Malaysia · 50 Ringgit",
+      "url": "https://www.bnm.gov.my/-/bank-negara-malaysia-issues-new-design-rm50-banknote"
+    },
+    "ae3-5": {
+      "name": "Central Bank of the UAE · 5 Dirham, Polymer",
+      "url": "https://www.centralbank.ae/en/our-operations/currency-and-coins/circulated-currency/current-banknotes/aed-5-polymer/"
+    },
+    "ae3-10": {
+      "name": "Central Bank of the UAE · 10 Dirham, Polymer",
+      "url": "https://www.centralbank.ae/en/our-operations/currency-and-coins/circulated-currency/current-banknotes/aed-10-polymer/"
+    },
+    "ae3-50": {
+      "name": "Central Bank of the UAE · 50 Dirham, Polymer",
+      "url": "https://www.centralbank.ae/en/our-operations/currency-and-coins/circulated-currency/current-banknotes/aed-50-polymer/"
+    },
+    "ae3-100": {
+      "name": "Central Bank of the UAE · 100 Dirham, Polymer",
+      "url": "https://www.centralbank.ae/en/our-operations/currency-and-coins/circulated-currency/current-banknotes/aed-100-polymer/"
+    },
+    "ae3-500": {
+      "name": "Central Bank of the UAE · 500 Dirham, Polymer",
+      "url": "https://www.centralbank.ae/en/our-operations/currency-and-coins/circulated-currency/current-banknotes/aed-500-polymer/"
+    },
+    "ae3-1000": {
+      "name": "Central Bank of the UAE · 1000 Dirham, Polymer",
+      "url": "https://www.centralbank.ae/en/our-operations/currency-and-coins/circulated-currency/current-banknotes/aed-1000-polymer/"
+    },
+    "qcb5": {
+      "name": "Qatar Central Bank · Banknotenmotive",
+      "url": "https://www.qcb.gov.qa/en/Pages/currentbanknotes.aspx"
+    },
+    "qcb-history": {
+      "name": "Qatar Central Bank · Ausgabegeschichte",
+      "url": "https://www.qcb.gov.qa/en/Pages/HistoryOfBanknotes.aspx"
+    },
+    "twd-100": {
+      "name": "Central Bank of the Republic of China (Taiwan) · 100 NT$",
+      "url": "https://www.cbc.gov.tw/public/data/issue/money/a1/100-1.htm"
+    },
+    "twd-200": {
+      "name": "Central Bank of the Republic of China (Taiwan) · 200 NT$",
+      "url": "https://www.cbc.gov.tw/public/data/issue/money/a1/200-1.htm"
+    },
+    "twd-500": {
+      "name": "Central Bank of the Republic of China (Taiwan) · 500 NT$",
+      "url": "https://www.cbc.gov.tw/public/data/issue/money/a1/500-1new.htm"
+    },
+    "twd-1000": {
+      "name": "Central Bank of the Republic of China (Taiwan) · 1000 NT$",
+      "url": "https://www.cbc.gov.tw/public/data/issue/money/a1/1000-1-new.htm"
+    },
+    "twd-2000": {
+      "name": "Central Bank of the Republic of China (Taiwan) · 2000 NT$",
+      "url": "https://www.cbc.gov.tw/public/data/issue/money/a1/2000new.htm"
+    },
+    "bsp-ngc": {
+      "name": "Bangko Sentral ng Pilipinas · Papierbanknoten",
+      "url": "https://www.bsp.gov.ph/SitePages/CoinsAndNotes/NewGenerationCurrencyBanknotes.aspx"
+    },
+    "bsp-ngc-details": {
+      "name": "Bangko Sentral ng Pilipinas · Motive der NGC-Serie (PDF)",
+      "url": "https://www.bsp.gov.ph/Media_And_Research/Publications/BS10_A2.pdf"
+    },
+    "bsp-fpp": {
+      "name": "Bangko Sentral ng Pilipinas · Polymerbanknoten",
+      "url": "https://www.bsp.gov.ph/SitePages/CoinsAndNotes/PolymerBanknote.aspx"
+    },
+    "ar-issue": {
+      "name": "Banco Central de la República Argentina · Übersicht der Ausgaben",
+      "url": "https://www.bcra.gob.ar/billetes-y-monedas-en-vigencia/"
+    },
+    "ar-an-20": {
+      "name": "Banco Central de la República Argentina · 20 Peso",
+      "url": "https://www.bcra.gob.ar/billete-de-20-2017/"
+    },
+    "ar-an-50": {
+      "name": "Banco Central de la República Argentina · 50 Peso",
+      "url": "https://www.bcra.gob.ar/billete-de-50-2018/"
+    },
+    "ar-an-100": {
+      "name": "Banco Central de la República Argentina · 100 Peso",
+      "url": "https://www.bcra.gob.ar/billete-de-100-2018/"
+    },
+    "ar-an-200": {
+      "name": "Banco Central de la República Argentina · 200 Peso",
+      "url": "https://www.bcra.gob.ar/billete-de-200/"
+    },
+    "ar-an-500": {
+      "name": "Banco Central de la República Argentina · 500 Peso",
+      "url": "https://www.bcra.gob.ar/billete-de-500/"
+    },
+    "ar-an-1000": {
+      "name": "Banco Central de la República Argentina · 1000 Peso",
+      "url": "https://www.bcra.gob.ar/billete-de-1000-2/"
+    },
+    "boj-c": {
+      "name": "Bank of Japan · Serie C",
+      "url": "https://www.boj.or.jp/note_tfjgs/note/security/gizoc.htm"
+    },
+    "boj-c10000": {
+      "name": "Bank of Japan · 10.000 Yen. Serie C",
+      "url": "https://www.boj.or.jp/note_tfjgs/note/valid/past_issue/pbn_10000.htm#p02"
+    },
+    "boj-c5000": {
+      "name": "Bank of Japan · 5.000 Yen. Serie C",
+      "url": "https://www.boj.or.jp/note_tfjgs/note/valid/past_issue/pbn_5000.htm#p02"
+    },
+    "boj-c1000": {
+      "name": "Bank of Japan · 1.000 Yen. Serie C",
+      "url": "https://www.boj.or.jp/note_tfjgs/note/valid/past_issue/pbn_1000.htm#p02"
+    },
+    "boj-c500": {
+      "name": "Bank of Japan · 500 Yen. Serie C",
+      "url": "https://www.boj.or.jp/note_tfjgs/note/valid/past_issue/pbn_500.htm#p01"
+    },
+    "boj-b1000": {
+      "name": "Bank of Japan · 1.000 Yen. Serie B",
+      "url": "https://www.boj.or.jp/note_tfjgs/note/valid/past_issue/pbn_1000.htm#p03"
+    },
+    "boj-b500": {
+      "name": "Bank of Japan · 500 Yen. Serie B",
+      "url": "https://www.boj.or.jp/note_tfjgs/note/valid/past_issue/pbn_500.htm#p02"
+    },
+    "boj-b100": {
+      "name": "Bank of Japan · 100 Yen. Serie B",
+      "url": "https://www.boj.or.jp/note_tfjgs/note/valid/past_issue/pbn_100.htm#p01"
+    },
+    "boj-b50": {
+      "name": "Bank of Japan · 50 Yen. Serie B",
+      "url": "https://www.boj.or.jp/note_tfjgs/note/valid/past_issue/pbn_50.htm#p01"
+    },
+    "boj-a100": {
+      "name": "Bank of Japan · 100 Yen. Serie A",
+      "url": "https://www.boj.or.jp/note_tfjgs/note/valid/past_issue/pbn_100.htm#p02"
+    },
+    "boj-a10": {
+      "name": "Bank of Japan · 10 Yen. Serie A",
+      "url": "https://www.boj.or.jp/note_tfjgs/note/valid/past_issue/pbn_10.htm#p01"
+    },
+    "boj-a5": {
+      "name": "Bank of Japan · 5 Yen. Serie A",
+      "url": "https://www.boj.or.jp/note_tfjgs/note/valid/past_issue/pbn_5.htm#p01"
+    },
+    "boj-a1": {
+      "name": "Bank of Japan · 1 Yen. Serie A",
+      "url": "https://www.boj.or.jp/note_tfjgs/note/valid/past_issue/pbn_1.htm#p01"
+    },
+    "ddr-mkb": {
+      "name": "Münzkabinett Berlin · 100 Mark 1975",
+      "url": "https://ikmk.smb.museum/object?id=18220996"
+    },
+    "ca-museum-jubilee": {
+      "name": "Bank of Canada Museum · Serien und Gedenkausgaben",
+      "url": "https://www.bankofcanadamuseum.ca/complete-bank-note-series/"
+    },
+    "co-series": {
+      "name": "Banco de la República · Kolumbianische Umlaufbanknoten",
+      "url": "https://www.banrep.gov.co/es/billetes-monedas/billetes-en-circulacion"
+    },
+    "co-faq": {
+      "name": "Banco de la República · Die neue Banknotenfamilie",
+      "url": "https://d1b4gd4m8561gs.cloudfront.net/es/nueva-familia-billetes-preguntas"
+    },
+    "co10": {
+      "name": "Banco de la República · 10.000 Peso",
+      "url": "https://www.banrep.gov.co/en/noticias/comunicado/banco-republica-starts-circulating-new-10-thousand-peso-banknote"
+    },
+    "co20": {
+      "name": "Banco de la República · 20.000 Peso",
+      "url": "https://banrep.gov.co/en/banknotes-coins/banknotes-in-circulation/20000-peso-banknote-five-identifying-features"
+    },
+    "co50": {
+      "name": "Banco de la República · 50.000 Peso",
+      "url": "https://d1b4gd4m8561gs.cloudfront.net/es/billetes-monedas/billete-50-mil-pesos-cinco-pasos-reconocerlo"
+    },
+    "mnb-new-500": {
+      "name": "Magyar Nemzeti Bank · 500 Forint",
+      "url": "https://www.mnb.hu/en/banknotes-and-coins/banknotes/new-five-hundred-forint-banknote"
+    },
+    "mnb-new-1000": {
+      "name": "Magyar Nemzeti Bank · 1.000 Forint",
+      "url": "https://www.mnb.hu/en/banknotes-and-coins/banknotes/new-one-thousand-forint-banknote"
+    },
+    "mnb-new-2000": {
+      "name": "Magyar Nemzeti Bank · 2.000 Forint",
+      "url": "https://www.mnb.hu/en/banknotes-and-coins/banknotes/new-two-thousand-forint-banknote"
+    },
+    "mnb-new-5000": {
+      "name": "Magyar Nemzeti Bank · 5.000 Forint",
+      "url": "https://www.mnb.hu/en/banknotes-and-coins/banknotes/new-five-thousand-forint-banknote"
+    },
+    "mnb-new-10000": {
+      "name": "Magyar Nemzeti Bank · 10.000 Forint",
+      "url": "https://www.mnb.hu/en/banknotes-and-coins/banknotes/new-ten-thousand-forint-banknote"
+    },
+    "mnb-new-20000": {
+      "name": "Magyar Nemzeti Bank · 20.000 Forint",
+      "url": "https://www.mnb.hu/en/banknotes-and-coins/banknotes/new-twenty-thousand-forint-banknote"
+    },
+    "cbk-gen": {
+      "name": "Central Bank of Kenya · Einführung der Generation 2019 (PDF)",
+      "url": "https://www.centralbank.go.ke/wp-content/uploads/2023/06/Demonetisation-The-Kenyan-Experience-in-2019.pdf"
+    },
+    "cbk-24": {
+      "name": "Central Bank of Kenya · Ausgabe 2024 (PDF)",
+      "url": "https://www.centralbank.go.ke/uploads/press_releases/1260490177_Press%20Release%20-%20CBK%20Wins%20Global%20Banknote%20Award.pdf"
+    },
+    "bog-start": {
+      "name": "Bank of Ghana · Umlaufbeginn 2026",
+      "url": "https://www.bog.gov.gh/news/introduction-of-the-ghana-cedi-heritage-series-banknotes/"
+    },
+    "gh-heritage-20": {
+      "name": "Bank of Ghana · Heritage Series, 20 Cedis",
+      "url": "https://www.bog.gov.gh/bank-notes-coins/upgraded-series-2026/twenty-cedis/"
+    },
+    "gh-heritage-100": {
+      "name": "Bank of Ghana · Heritage Series, 100 Cedis",
+      "url": "https://www.bog.gov.gh/bank-notes-coins/upgraded-series-2026/one-hundred-cedis/"
+    },
+    "gh-heritage-200": {
+      "name": "Bank of Ghana · Heritage Series, 200 Cedis",
+      "url": "https://www.bog.gov.gh/bank-notes-coins/upgraded-series-2026/two-hundred-cedis/"
+    },
+    "ecb-europa-origin": {
+      "name": "EZB · Das neue Gesicht des Euro (Video)",
+      "url": "https://www.ecb.europa.eu/services/media/html/player.de.html?youtubeID=awgADXlrpX8"
     }
   },
   "entries": {
     "eur:first": {
       "5": {
-        "source": "ecb",
-        "front": "Fenster oder Tor: Klassik.",
-        "back": "Brücke im selben Stil und schematische Europakarte.",
-        "detail": "Die Bauwerke sind fiktiv."
+        "source": "eu1-5",
+        "front": "Fenster- oder Tormotiv im Stil der Epoche: Klassik.",
+        "back": "Brücke im gleichen Baustil (Klassik) und eine schematische Karte Europas.",
+        "detail": "Beim Kippen wechseln im schmalen Folienstreifen die Wertzahl 5 und das Eurozeichen. Auf der Rückseite liegt ein gold schimmernder Streifen mit Wertzahl und Eurozeichen.\n\nBeim Thema „Zeitalter und Stile“ stehen Fenster und Tore für Offenheit und Zusammenarbeit. Die Brücken stehen für Verständigung. Die dargestellten Bauwerke existieren nicht wirklich. Auf dem Schein steht der Währungsname in lateinischer und griechischer Schrift, nicht in kyrillischer.\n\nIn der ersten Serie steht vor der Seriennummer ein Buchstabe für die Zentralbank, die den Druck beauftragt hat. Daraus lässt sich nicht zuverlässig das tatsächliche Druckland ablesen.",
+        "issued": "01.01.2002",
+        "color": "Grau",
+        "material": "Baumwollpapier",
+        "more": [
+          "ecb",
+          "eu-buba"
+        ]
       },
       "10": {
-        "source": "ecb",
-        "front": "Fenster oder Tor: Romanik.",
-        "back": "Brücke im selben Stil und schematische Europakarte.",
-        "detail": "Die Bauwerke sind fiktiv."
+        "source": "eu1-10",
+        "front": "Fenster- oder Tormotiv im Stil der Epoche: Romanik.",
+        "back": "Brücke im gleichen Baustil (Romanik) und eine schematische Karte Europas.",
+        "detail": "Der rote Zehner hat auf der Vorderseite einen schmalen Folienstreifen. Beim Kippen wechseln darin die 10 und das Eurozeichen. Hinten schimmert ein goldfarbener Glanzstreifen.\n\nBeim Thema „Zeitalter und Stile“ stehen Fenster und Tore für Offenheit und Zusammenarbeit. Die Brücken stehen für Verständigung. Die dargestellten Bauwerke existieren nicht wirklich. Auf dem Schein steht der Währungsname in lateinischer und griechischer Schrift, nicht in kyrillischer.\n\nFür die erste Serie nennt die EZB drei Unterschriftsvarianten: Willem F. Duisenberg, Jean-Claude Trichet und Mario Draghi. Die Unterschrift ändert nichts an der Gültigkeit des Scheins.",
+        "issued": "01.01.2002",
+        "color": "Rot",
+        "material": "Baumwollpapier",
+        "more": [
+          "ecb",
+          "eu-buba"
+        ]
       },
       "20": {
-        "source": "ecb",
-        "front": "Fenster oder Tor: Gotik.",
-        "back": "Brücke im selben Stil und schematische Europakarte.",
-        "detail": "Die Bauwerke sind fiktiv."
+        "source": "eu1-20",
+        "front": "Fenster- oder Tormotiv im Stil der Epoche: Gotik.",
+        "back": "Brücke im gleichen Baustil (Gotik) und eine schematische Karte Europas.",
+        "detail": "Auf der Vorderseite sitzt der Folienstreifen mit der Zahl 20 und dem Eurozeichen, aber ohne durchsichtiges Porträtfenster. Im Vergleich mit dem Nachfolger ist das der einfachste sichtbare Unterschied.\n\nBeim Thema „Zeitalter und Stile“ stehen Fenster und Tore für Offenheit und Zusammenarbeit. Die Brücken stehen für Verständigung. Die dargestellten Bauwerke existieren nicht wirklich. Auf dem Schein steht der Währungsname in lateinischer und griechischer Schrift, nicht in kyrillischer.\n\nGegen das Licht ergänzen sich Teile der kleinen Wertzahl auf Vorder- und Rückseite zur vollständigen 20. Das unterscheidet dieses Merkmal vom durchsichtigen Fenster des späteren Zwanzigers.",
+        "issued": "01.01.2002",
+        "color": "Blau",
+        "material": "Baumwollpapier",
+        "more": [
+          "ecb",
+          "eu-buba"
+        ]
       },
       "50": {
-        "source": "ecb",
-        "front": "Fenster oder Tor: Renaissance.",
-        "back": "Brücke im selben Stil und schematische Europakarte.",
-        "detail": "Die Bauwerke sind fiktiv."
+        "source": "eu1-50",
+        "front": "Fenster- oder Tormotiv im Stil der Epoche: Renaissance.",
+        "back": "Brücke im gleichen Baustil (Renaissance) und eine schematische Karte Europas.",
+        "detail": "Anders als bei 5, 10 und 20 Euro gibt es rechts auf der Vorderseite ein Hologrammfeld statt eines schmalen Streifens. Auf der Rückseite verändert die Wertzahl rechts unten beim Kippen ihre Farbe.\n\nBeim Thema „Zeitalter und Stile“ stehen Fenster und Tore für Offenheit und Zusammenarbeit. Die Brücken stehen für Verständigung. Die dargestellten Bauwerke existieren nicht wirklich. Auf dem Schein steht der Währungsname in lateinischer und griechischer Schrift, nicht in kyrillischer.\n\nAchte auf die Jahreszahl 2002 und die fünf Sprachkürzel der EZB oben auf der Vorderseite. Der spätere Europa-Fünfziger hat zehn Varianten des Kürzels, darunter ESB.",
+        "issued": "01.01.2002",
+        "color": "Orange",
+        "material": "Baumwollpapier",
+        "more": [
+          "ecb",
+          "eu-buba"
+        ]
       },
       "100": {
-        "source": "ecb",
-        "front": "Fenster oder Tor: Barock und Rokoko.",
-        "back": "Brücke im selben Stil und schematische Europakarte.",
-        "detail": "Die Bauwerke sind fiktiv."
+        "source": "eu1-100",
+        "front": "Fenster- oder Tormotiv im Stil der Epoche: Barock und Rokoko.",
+        "back": "Brücke im gleichen Baustil (Barock und Rokoko) und eine schematische Karte Europas.",
+        "detail": "Die 100 im Hologrammfeld wechselt mit dem Architekturmotiv. Die farbwechselnde Wertzahl befindet sich unten rechts auf der Rückseite. Der grüne Nachfolger hat dagegen vorne links die Smaragdzahl und rechts einen Folienstreifen.\n\nBeim Thema „Zeitalter und Stile“ stehen Fenster und Tore für Offenheit und Zusammenarbeit. Die Brücken stehen für Verständigung. Die dargestellten Bauwerke existieren nicht wirklich. Auf dem Schein steht der Währungsname in lateinischer und griechischer Schrift, nicht in kyrillischer.\n\nVorn oben stehen in der ersten Serie fünf Kürzel für die Europäische Zentralbank. Wer zwei grüne Hunderter vergleichen will, findet in der Zahl und Position dieser Kürzel ein gut sichtbares Merkmal.",
+        "issued": "01.01.2002",
+        "color": "Grün",
+        "material": "Baumwollpapier",
+        "more": [
+          "ecb",
+          "eu-buba"
+        ]
       },
       "200": {
-        "source": "ecb",
-        "front": "Fenster oder Tor: Eisen- und Glasarchitektur des 19. Jahrhunderts.",
-        "back": "Brücke im selben Stil und schematische Europakarte.",
-        "detail": "Die Bauwerke sind fiktiv."
+        "source": "eu1-200",
+        "front": "Fenster- oder Tormotiv im Stil der Epoche: Eisen- und Glasarchitektur des 19. Jahrhunderts.",
+        "back": "Brücke im gleichen Baustil (Eisen- und Glasarchitektur des 19. Jahrhunderts) und eine schematische Karte Europas.",
+        "detail": "Erkennbare Unterschiede zur Europa-Serie sind das Hologrammfeld statt des Folienstreifens und die farbwechselnde 200 unten rechts auf der Rückseite. Die Note hat zusätzlich Tastmarken am Rand.\n\nBeim Thema „Zeitalter und Stile“ stehen Fenster und Tore für Offenheit und Zusammenarbeit. Die Brücken stehen für Verständigung. Die dargestellten Bauwerke existieren nicht wirklich. Auf dem Schein steht der Währungsname in lateinischer und griechischer Schrift, nicht in kyrillischer.\n\nDie erste Serie umfasst auch einen violetten 500er. In der Europa-Serie endet die Reihe dagegen mit dem gelblich-braunen Zweihunderter.",
+        "issued": "01.01.2002",
+        "color": "Gelblich-braun / Ocker",
+        "material": "Baumwollpapier",
+        "more": [
+          "ecb",
+          "eu-buba"
+        ]
       },
       "500": {
-        "source": "ecb500",
-        "front": "Architektur des 20. Jahrhunderts.",
-        "back": "Brücke und Europakarte.",
-        "detail": "Der 500-Euro-Schein gehört zur ersten Serie, nicht zur Europa-Serie."
+        "source": "eu1-500",
+        "front": "Fenster- oder Tormotiv im Stil der Epoche: Moderne Architektur des 20. Jahrhunderts.",
+        "back": "Brücke im gleichen Baustil (Moderne Architektur des 20. Jahrhunderts) und eine schematische Karte Europas.",
+        "detail": "Dies ist die höchste Stückelung der ersten Serie. Einen Europa-500er gibt es nicht. Seit dem 27. April 2019 geben die Zentralbanken diese Stückelung nicht mehr aus. Sie bleibt laut EZB gesetzliches Zahlungsmittel und bei den nationalen Zentralbanken des Euroraums unbefristet umtauschbar.\n\nBeim Thema „Zeitalter und Stile“ stehen Fenster und Tore für Offenheit und Zusammenarbeit. Die Brücken stehen für Verständigung. Die dargestellten Bauwerke existieren nicht wirklich. Auf dem Schein steht der Währungsname in lateinischer und griechischer Schrift, nicht in kyrillischer.\n\nAchte beim Kippen auf das Hologrammfeld vorn und die farbwechselnde 500 unten rechts auf der Rückseite. Die Note trägt dieselben fünf EZB-Kürzel wie die übrigen Scheine der ersten Serie.",
+        "issued": "01.01.2002",
+        "color": "Violett",
+        "material": "Baumwollpapier",
+        "more": [
+          "ecb",
+          "ecb-now",
+          "ecb500"
+        ]
       }
     },
     "eur:europa": {
       "5": {
-        "source": "ecb",
-        "front": "Fenster oder Tor: Klassik.",
-        "back": "Brücke im selben Stil und schematische Europakarte.",
-        "detail": "Die Bauwerke sind fiktiv. Die Karte dieser Serie zeigt auch Malta und Zypern."
+        "source": "eu2-5",
+        "front": "Architekturmotiv: Klassik. Vorn links unten steht die Smaragdzahl, rechts der silberfarbene Hologrammstreifen.",
+        "back": "Brücke im Stil der Epoche (Klassik) und die überarbeitete Europakarte, nun auch mit Malta und Zypern.",
+        "detail": "Mit dem Fünfer begann die Einführung der Europa-Serie. Das Europa-Porträt erscheint im Hologramm und im Wasserzeichen; ein transparentes Porträtfenster gibt es bei diesem Nennwert noch nicht. Die erhabenen Striche am linken und rechten Rand stehen jeweils ohne Unterbrechung.\n\nReinhold Gerstetter überarbeitete das Design der ersten Serie. Anders als beim Vorgänger steht der Währungsname zusätzlich in kyrillischer Schrift auf dem Schein. Die Schriften und die Smaragdzahl sind gute Merkmale zum Unterscheiden der beiden Serien. Die abgebildeten Bauwerke sind fiktiv.\n\nDas Porträt der mythologischen Europa geht auf eine Darstellung auf einer Vase im Pariser Louvre zurück. Es ist kein Porträt einer realen historischen Person.",
+        "issued": "02.05.2013",
+        "color": "Grau",
+        "material": "Baumwollpapier",
+        "more": [
+          "ecb",
+          "eu-buba",
+          "ecb-europa-origin"
+        ]
       },
       "10": {
-        "source": "ecb",
-        "front": "Fenster oder Tor: Romanik.",
-        "back": "Brücke im selben Stil und schematische Europakarte.",
-        "detail": "Die Bauwerke sind fiktiv. Die Karte dieser Serie zeigt auch Malta und Zypern."
+        "source": "eu2-10",
+        "front": "Architekturmotiv: Romanik. Vorn links unten steht die Smaragdzahl, rechts der silberfarbene Hologrammstreifen.",
+        "back": "Brücke im Stil der Epoche (Romanik) und die überarbeitete Europakarte, nun auch mit Malta und Zypern.",
+        "detail": "Wie beim neuen Fünfer ist das Europa-Porträt im Wasserzeichen und Hologramm zu sehen, nicht in einem durchsichtigen Fenster. Die Reihen erhabener Randstriche haben je eine Unterbrechung. Die Farbe ist wie beim Vorgänger Rot.\n\nReinhold Gerstetter überarbeitete das Design der ersten Serie. Anders als beim Vorgänger steht der Währungsname zusätzlich in kyrillischer Schrift auf dem Schein. Die Schriften und die Smaragdzahl sind gute Merkmale zum Unterscheiden der beiden Serien. Die abgebildeten Bauwerke sind fiktiv.\n\nAuf der Rückseite stehen zwei Seriennummern. Bei der waagerechten Nummer weist der erste Buchstabe auf die Druckerei hin; der zweite vergrößert den möglichen Nummernbereich.",
+        "issued": "23.09.2014",
+        "color": "Rot",
+        "material": "Baumwollpapier",
+        "more": [
+          "ecb",
+          "eu-buba"
+        ]
       },
       "20": {
-        "source": "ecb",
-        "front": "Fenster oder Tor: Gotik.",
-        "back": "Brücke im selben Stil und schematische Europakarte.",
-        "detail": "Die Bauwerke sind fiktiv. Die Karte dieser Serie zeigt auch Malta und Zypern."
+        "source": "eu2-20",
+        "front": "Architekturmotiv: Gotik. Vorn links unten steht die Smaragdzahl, rechts der silberfarbene Hologrammstreifen.",
+        "back": "Brücke im Stil der Epoche (Gotik) und die überarbeitete Europakarte, nun auch mit Malta und Zypern.",
+        "detail": "Der Zwanziger führte innerhalb der Europa-Serie das Porträtfenster ein. Gegen das Licht ist das Porträt darin von beiden Seiten zu sehen; beim Kippen zeigt die Rückseite des Fensters die Wertzahl in Regenbogenfarben. Die kurzen Tastlinien am Rand sind jeweils zweimal unterbrochen.\n\nReinhold Gerstetter überarbeitete das Design der ersten Serie. Anders als beim Vorgänger steht der Währungsname zusätzlich in kyrillischer Schrift auf dem Schein. Die Schriften und die Smaragdzahl sind gute Merkmale zum Unterscheiden der beiden Serien. Die abgebildeten Bauwerke sind fiktiv.\n\nDas Ausgabedatum bezieht sich auf die Einführung dieser Stückelung. Die Jahresangabe auf der Vorderseite ist daher nicht automatisch das tatsächliche Druckjahr deines Exemplars.",
+        "issued": "25.11.2015",
+        "color": "Blau",
+        "material": "Baumwollpapier",
+        "more": [
+          "ecb",
+          "eu-buba"
+        ]
       },
       "50": {
-        "source": "ecb",
-        "front": "Fenster oder Tor: Renaissance.",
-        "back": "Brücke im selben Stil und schematische Europakarte.",
-        "detail": "Die Bauwerke sind fiktiv. Die Karte dieser Serie zeigt auch Malta und Zypern."
+        "source": "eu2-50",
+        "front": "Architekturmotiv: Renaissance. Vorn links unten steht die Smaragdzahl, rechts der silberfarbene Hologrammstreifen.",
+        "back": "Brücke im Stil der Epoche (Renaissance) und die überarbeitete Europakarte, nun auch mit Malta und Zypern.",
+        "detail": "Der neue Fünfziger hat ein Porträtfenster im silbernen Streifen und vorn links eine Smaragdzahl. Der alte Fünfziger hat stattdessen ein Hologrammfeld. Beim Europa-Fünfziger stehen erstmals zehn statt neun Sprachvarianten des EZB-Kürzels auf der Vorderseite, darunter ESB für Kroatisch.\n\nReinhold Gerstetter überarbeitete das Design der ersten Serie. Anders als beim Vorgänger steht der Währungsname zusätzlich in kyrillischer Schrift auf dem Schein. Die Schriften und die Smaragdzahl sind gute Merkmale zum Unterscheiden der beiden Serien. Die abgebildeten Bauwerke sind fiktiv.\n\nDie schematische Karte ist kein geografisch vollständiges Abbild. Kleine Kästchen am unteren Rand stehen unter anderem für die Kanarischen Inseln und einige französische Überseegebiete.",
+        "issued": "04.04.2017",
+        "color": "Orange",
+        "material": "Baumwollpapier",
+        "more": [
+          "ecb",
+          "eu-buba"
+        ]
       },
       "100": {
-        "source": "ecb",
-        "front": "Fenster oder Tor: Barock und Rokoko.",
-        "back": "Brücke im selben Stil und schematische Europakarte.",
-        "detail": "Die Bauwerke sind fiktiv. Die Karte dieser Serie zeigt auch Malta und Zypern."
+        "source": "eu2-100",
+        "front": "Architekturmotiv: Barock und Rokoko. Vorn links unten steht die Smaragdzahl, rechts der silberfarbene Hologrammstreifen.",
+        "back": "Brücke im Stil der Epoche (Barock und Rokoko) und die überarbeitete Europakarte, nun auch mit Malta und Zypern.",
+        "detail": "Über dem Porträtfenster sitzt ein Satellitenhologramm. Beim Kippen bewegen sich darin kleine Eurozeichen um den Nennwert. Kleine Eurozeichen sind auch in der Smaragdzahl zu sehen. Die erhabenen Randlinien haben je eine Unterbrechung.\n\nReinhold Gerstetter überarbeitete das Design der ersten Serie. Anders als beim Vorgänger steht der Währungsname zusätzlich in kyrillischer Schrift auf dem Schein. Die Schriften und die Smaragdzahl sind gute Merkmale zum Unterscheiden der beiden Serien. Die abgebildeten Bauwerke sind fiktiv.\n\nDie schematische Europakarte gehört zum Bildprogramm beider Serien. Malta und Zypern wurden bei der Neugestaltung ergänzt. Auf der Vorderseite nennt die EZB zehn Sprachvarianten ihres Kürzels.",
+        "issued": "28.05.2019",
+        "color": "Grün",
+        "material": "Baumwollpapier",
+        "more": [
+          "ecb",
+          "eu-buba"
+        ]
       },
       "200": {
-        "source": "ecb",
-        "front": "Fenster oder Tor: Eisen- und Glasarchitektur des 19. Jahrhunderts.",
-        "back": "Brücke im selben Stil und schematische Europakarte.",
-        "detail": "Die Bauwerke sind fiktiv. Die Karte dieser Serie zeigt auch Malta und Zypern."
+        "source": "eu2-200",
+        "front": "Architekturmotiv: Eisen- und Glasarchitektur des 19. Jahrhunderts. Vorn links unten steht die Smaragdzahl, rechts der silberfarbene Hologrammstreifen.",
+        "back": "Brücke im Stil der Epoche (Eisen- und Glasarchitektur des 19. Jahrhunderts) und die überarbeitete Europakarte, nun auch mit Malta und Zypern.",
+        "detail": "Der Zweihunderter ist die höchste Stückelung der Europa-Serie. Er erschien zusammen mit dem Hunderter und vervollständigte die Serie. Beide haben ein Porträtfenster, das Satellitenhologramm und kleine Eurozeichen in der Smaragdzahl. Beim Zweihunderter sind die Reihen der Tastlinien je zweimal unterbrochen.\n\nReinhold Gerstetter überarbeitete das Design der ersten Serie. Anders als beim Vorgänger steht der Währungsname zusätzlich in kyrillischer Schrift auf dem Schein. Die Schriften und die Smaragdzahl sind gute Merkmale zum Unterscheiden der beiden Serien. Die abgebildeten Bauwerke sind fiktiv.\n\nEin guter Anhaltspunkt beim Vergleich mit der ersten Serie ist die Position der farbwechselnden Wertzahl: Bei der Europa-Note steht sie links unten auf der Vorderseite, beim Vorgänger rechts unten auf der Rückseite.",
+        "issued": "28.05.2019",
+        "color": "Gelblich-braun / Ocker",
+        "material": "Baumwollpapier",
+        "more": [
+          "ecb",
+          "eu-buba"
+        ]
       }
     },
     "de:bbk3": {
       "5": {
         "source": "bbk3",
-        "front": "Bettina von Arnim; Gut Wiepersdorf und historische Gebäude Berlins.",
+        "front": "Schriftstellerin Bettina von Arnim. Im Hintergrund sind Gut Wiepersdorf und historische Berliner Gebäude angedeutet.",
         "back": "Brandenburger Tor.",
-        "detail": "Erstausgabe: 27. Oktober 1992."
+        "detail": "Der Fünfer kam am selben Tag in Umlauf wie die 500- und die 1.000-DM-Note dieser Serie.",
+        "issued": "27.10.1992",
+        "color": "Grünlichgelb"
       },
       "10": {
         "source": "bbk3",
-        "front": "Carl Friedrich Gauß und das historische Göttingen.",
-        "back": "Ein Vermessungsinstrument, wie es Gauß benutzte.",
-        "detail": "Erstausgabe: 16. April 1991."
+        "front": "Carl Friedrich Gauß, unter anderem Mathematiker und Geodät. Hinter ihm sind historische Göttinger Gebäude zu erkennen.",
+        "back": "Sextant, wie ihn Gauß für Vermessungen einsetzte.",
+        "detail": "Die Rückseite greift Gauß’ Vermessungsarbeit auf – ein Motiv, das diesen Zehner von früheren DM-Zehnern unterscheidet.",
+        "issued": "16.04.1991",
+        "color": "Bläulichviolett"
       },
       "20": {
         "source": "bbk3",
-        "front": "Annette von Droste-Hülshoff und historische Gebäude in Meersburg.",
-        "back": "Schreibfeder und eine Buche als Verweis auf „Die Judenbuche“.",
-        "detail": "Erstausgabe: 30. März 1992."
+        "front": "Die Dichterin Annette von Droste-Hülshoff und historische Gebäude der Stadt Meersburg.",
+        "back": "Schreibfeder und eine Buche.",
+        "detail": "Die Buche ist ein Verweis auf ihre Novelle „Die Judenbuche“.",
+        "issued": "30.03.1992",
+        "color": "Bläulichgrün"
       },
       "50": {
         "source": "bbk3",
-        "front": "Balthasar Neumann und Würzburger Bauten.",
-        "back": "Treppenhaus der Würzburger Residenz und Längsschnitt der Abteikirche Neresheim.",
-        "detail": "Erstausgabe: 30. September 1991."
+        "front": "Der Barockbaumeister Balthasar Neumann und historische Gebäude aus Würzburg.",
+        "back": "Ein Ausschnitt des Treppenhauses der Würzburger Residenz und ein Längsschnitt der Abteikirche Neresheim.",
+        "detail": "Die Rückseite kombiniert zwei Ansichten von Bauten, statt nur ein Stadtbild zu zeigen.",
+        "issued": "30.09.1991",
+        "color": "Olivbraun"
       },
       "100": {
         "source": "bbk3",
-        "front": "Clara Schumann und das historische Leipzig.",
-        "back": "Konzertflügel und Hoch’sches Konservatorium, an dem Clara Schumann lehrte.",
-        "detail": "Erstausgabe: 1. Oktober 1990."
+        "front": "Pianistin und Komponistin Clara Schumann vor historischen Gebäuden aus Leipzig.",
+        "back": "Konzertflügel und Hochsches Konservatorium in Frankfurt am Main.",
+        "detail": "Clara Schumann lehrte viele Jahre am dargestellten Konservatorium. Die 100- und 200-DM-Noten dieses Entwurfs kamen am selben Tag heraus.",
+        "issued": "01.10.1990",
+        "color": "Rötlichblau"
       },
       "200": {
         "source": "bbk3",
-        "front": "Paul Ehrlich und historische Gebäude Frankfurts.",
-        "back": "Ein Mikroskop als Hinweis auf Ehrlichs Arbeit.",
-        "detail": "Erstausgabe: 1. Oktober 1990."
+        "front": "Mediziner und Serologe Paul Ehrlich vor historischen Gebäuden der Stadt Frankfurt.",
+        "back": "Mikroskop.",
+        "detail": "Das Instrument auf der Rückseite verweist auf Ehrlichs wissenschaftliche Arbeit. Die 200- und 100-DM-Noten dieses Entwurfs kamen am selben Tag heraus.",
+        "issued": "01.10.1990",
+        "color": "Rotorange"
       },
       "500": {
         "source": "bbk3",
-        "front": "Maria Sibylla Merian und das historische Nürnberg.",
-        "back": "Löwenzahn mit Raupe und Falter.",
-        "detail": "Erstausgabe: 27. Oktober 1992."
+        "front": "Die Malerin, Kupferstecherin und Naturforscherin Maria Sibylla Merian vor historischen Bauten Nürnbergs.",
+        "back": "Ein Löwenzahn mit Raupe und Falter des Grauen Streckfußes.",
+        "detail": "Raupe und Falter zeigen zwei Stadien desselben Tiers. Die Rückseite knüpft an Merians naturkundliche Arbeit an.",
+        "issued": "27.10.1992",
+        "color": "Rotpurpur"
       },
       "1000": {
         "source": "bbk3",
-        "front": "Wilhelm und Jacob Grimm vor dem historischen Kassel.",
+        "front": "Wilhelm und Jacob Grimm vor historischen Gebäuden von Kassel.",
         "back": "Das „Deutsche Wörterbuch“ und die Königliche Bibliothek in Berlin.",
-        "detail": "Erstausgabe: 27. Oktober 1992."
+        "detail": "Die Bibliothek steht für einen Wirkungsort der Brüder, das Wörterbuch für ihre sprachwissenschaftliche Arbeit.",
+        "issued": "27.10.1992",
+        "color": "Rötlichbraun"
       }
     },
     "ddr:portrait": {
       "5": {
         "source": "ddr",
         "front": "Thomas Müntzer.",
-        "back": "Ernteszene mit Mähdrescher und Lastwagen."
+        "back": "Ernteszene mit Mähdrescher und Lastwagen.",
+        "detail": "Der Schein trägt den Aufdruck 1975. Das ist die Jahreszahl auf dem Schein, nicht automatisch das Jahr der Erstausgabe."
       },
       "10": {
         "source": "ddr",
         "front": "Clara Zetkin.",
-        "back": "Eine Frau am Schaltpult."
+        "back": "Eine Frau am Schaltpult.",
+        "detail": "Der Schein trägt den Aufdruck 1971. Das ist die Jahreszahl auf dem Schein, nicht automatisch das Jahr der Erstausgabe."
       },
       "20": {
         "source": "ddr",
         "front": "Johann Wolfgang von Goethe.",
-        "back": "Schulkinder vor einem Schulgebäude."
+        "back": "Schulkinder vor einem Schulgebäude.",
+        "detail": "Der Schein trägt den Aufdruck 1975. Das ist die Jahreszahl auf dem Schein, nicht automatisch das Jahr der Erstausgabe."
       },
       "50": {
         "source": "ddr",
         "front": "Friedrich Engels.",
-        "back": "Industrieanlage in Schwedt."
+        "back": "Industrieanlage in Schwedt.",
+        "detail": "Der Schein trägt den Aufdruck 1971. Das ist die Jahreszahl auf dem Schein, nicht automatisch das Jahr der Erstausgabe."
       },
       "100": {
         "source": "ddr",
         "front": "Karl Marx.",
-        "back": "Ost-Berlin mit Bauten rund um Unter den Linden, darunter der Palast der Republik."
+        "back": "Ost-Berliner Stadtansicht um Unter den Linden: Zeughaus, Fernsehturm, Rotes Rathaus und Palast der Republik.",
+        "detail": "Auf der Vorderseite steht die Jahreszahl 1975. Für das vom Münzkabinett beschriebene Exemplar ist Karl Marx auch als Wasserzeichen belegt. Ein Aufdruck ist nicht notwendigerweise das Jahr des Umlaufbeginns.",
+        "more": [
+          "ddr-mkb"
+        ]
       }
     },
     "gb:g-queen": {
@@ -864,19 +1321,22 @@
         "source": "boj",
         "front": "Kitasato Shibasaburō.",
         "back": "Hokusais Holzschnitt „Die große Welle vor Kanagawa“.",
-        "detail": "Erstausgabe: 3. Juli 2024."
+        "detail": "Erstausgabe: 3. Juli 2024.",
+        "issued": "03.07.2024"
       },
       "5000": {
         "source": "boj",
         "front": "Tsuda Umeko.",
         "back": "Japanischer Blauregen.",
-        "detail": "Erstausgabe: 3. Juli 2024."
+        "detail": "Erstausgabe: 3. Juli 2024.",
+        "issued": "03.07.2024"
       },
       "10000": {
         "source": "boj",
         "front": "Shibusawa Eiichi.",
         "back": "Marunouchi-Gebäude des Bahnhofs Tokio.",
-        "detail": "Erstausgabe: 3. Juli 2024."
+        "detail": "Erstausgabe: 3. Juli 2024.",
+        "issued": "03.07.2024"
       }
     },
     "jp:e": {
@@ -884,19 +1344,22 @@
         "source": "boj",
         "front": "Noguchi Hideyo.",
         "back": "Der Fuji und Kirschblüten.",
-        "detail": "Erstausgabe: 1. November 2004."
+        "detail": "Erstausgabe: 1. November 2004.",
+        "issued": "01.11.2004"
       },
       "5000": {
         "source": "boj",
         "front": "Higuchi Ichiyō.",
         "back": "Iris-Gemälde von Ogata Kōrin.",
-        "detail": "Erstausgabe: 1. November 2004."
+        "detail": "Erstausgabe: 1. November 2004.",
+        "issued": "01.11.2004"
       },
       "10000": {
         "source": "boj",
         "front": "Fukuzawa Yukichi.",
         "back": "Phönixstatue des Tempels Byōdō-in.",
-        "detail": "Erstausgabe: 1. November 2004."
+        "detail": "Erstausgabe: 1. November 2004.",
+        "issued": "01.11.2004"
       }
     },
     "jp:d": {
@@ -922,7 +1385,8 @@
         "source": "boj",
         "front": "Das Shurei-Tor.",
         "back": "Eine Szene aus der „Geschichte vom Prinzen Genji“ und das Porträt der Autorin Murasaki Shikibu.",
-        "detail": "Diese Stückelung wurde erstmals am 19. Juli 2000 ausgegeben."
+        "detail": "Diese Stückelung wurde erstmals am 19. Juli 2000 ausgegeben.",
+        "issued": "19.07.2000"
       }
     },
     "kr:circulation": {
@@ -2097,6 +2561,1242 @@
       "500": {
         "source": "rupee-heritage",
         "back": "Das Rote Fort in Delhi."
+      }
+    },
+    "sg:1": {
+      "1": {
+        "source": "mas-notes",
+        "front": "Orchidee Vanda Janet Kaneali.",
+        "back": "Wohnblöcke einer Siedlung.",
+        "detail": "Auf den Vorderseiten der ersten Serie stehen die Orchideen im Mittelpunkt, dazu kommen Staatswappen und ein Löwenkopf als Wasserzeichen. Das Siegel auf den Banknoten wurde laut MAS erst 1970 eingeführt.",
+        "issued": "12.06.1967",
+        "color": "Dunkelblau"
+      },
+      "5": {
+        "source": "mas-notes",
+        "front": "Orchidee Vanda T.M.A.",
+        "back": "Eine belebte Szene auf dem Singapore River.",
+        "detail": "Auf den Vorderseiten der ersten Serie stehen die Orchideen im Mittelpunkt, dazu kommen Staatswappen und ein Löwenkopf als Wasserzeichen. Das Siegel auf den Banknoten wurde laut MAS erst 1970 eingeführt.",
+        "issued": "12.06.1967",
+        "color": "Grün"
+      },
+      "10": {
+        "source": "mas-notes",
+        "front": "Orchidee Dendrobium Marjorie Ho „Tony Pek“.",
+        "back": "Vier ineinandergreifende Hände vor dem Umriss Singapurs.",
+        "detail": "Auf den Vorderseiten der ersten Serie stehen die Orchideen im Mittelpunkt, dazu kommen Staatswappen und ein Löwenkopf als Wasserzeichen. Das Siegel auf den Banknoten wurde laut MAS erst 1970 eingeführt.",
+        "issued": "12.06.1967",
+        "color": "Rot"
+      },
+      "25": {
+        "source": "mas-notes",
+        "front": "Orchidee Renanthopsis Aurora.",
+        "back": "Gebäude des Obersten Gerichts.",
+        "detail": "Der ungewöhnliche Nennwert 25 wurde in der folgenden Vogelserie durch 20 Dollar ersetzt. Auf den Vorderseiten der ersten Serie stehen die Orchideen im Mittelpunkt, dazu kommen Staatswappen und ein Löwenkopf als Wasserzeichen. Das Siegel auf den Banknoten wurde laut MAS erst 1970 eingeführt.",
+        "issued": "07.08.1972",
+        "color": "Braun"
+      },
+      "50": {
+        "source": "mas-notes",
+        "front": "Orchidee Vanda Rothschildiana „Teo Choo Hong“.",
+        "back": "Singapurs Küste und der Clifford Pier.",
+        "detail": "Auf den Vorderseiten der ersten Serie stehen die Orchideen im Mittelpunkt, dazu kommen Staatswappen und ein Löwenkopf als Wasserzeichen. Das Siegel auf den Banknoten wurde laut MAS erst 1970 eingeführt.",
+        "issued": "12.06.1967",
+        "color": "Blau"
+      },
+      "100": {
+        "source": "mas-notes",
+        "front": "Orchidee der Gattung Cattleya.",
+        "back": "Eine ruhige Szene am Wasser in Singapur.",
+        "detail": "Auf den Vorderseiten der ersten Serie stehen die Orchideen im Mittelpunkt, dazu kommen Staatswappen und ein Löwenkopf als Wasserzeichen. Das Siegel auf den Banknoten wurde laut MAS erst 1970 eingeführt.",
+        "issued": "12.06.1967",
+        "color": "Mittelblau und Mauve"
+      },
+      "500": {
+        "source": "mas-notes",
+        "front": "Orchidee Dendrobium Shangri-La.",
+        "back": "Regierungsgebäude an der St Andrew’s Road.",
+        "detail": "Auf den Vorderseiten der ersten Serie stehen die Orchideen im Mittelpunkt, dazu kommen Staatswappen und ein Löwenkopf als Wasserzeichen. Das Siegel auf den Banknoten wurde laut MAS erst 1970 eingeführt.",
+        "issued": "07.08.1972",
+        "color": "Grün"
+      },
+      "1000": {
+        "source": "mas-notes",
+        "front": "Orchidee Dendrobium Kimiyo Kondo „Chay“.",
+        "back": "Victoria Theatre und Empress Place.",
+        "detail": "Auf den Vorderseiten der ersten Serie stehen die Orchideen im Mittelpunkt, dazu kommen Staatswappen und ein Löwenkopf als Wasserzeichen. Das Siegel auf den Banknoten wurde laut MAS erst 1970 eingeführt.",
+        "issued": "12.06.1967",
+        "color": "Mauve und Dunkelgrau"
+      },
+      "10000": {
+        "source": "mas-notes",
+        "front": "Orchidee Aranda Majulah.",
+        "back": "Die Istana, der Amtssitz des Präsidenten.",
+        "detail": "Dieser Nennwert hat zwei Sicherheitsfäden statt eines. Auf den Vorderseiten der ersten Serie stehen die Orchideen im Mittelpunkt, dazu kommen Staatswappen und ein Löwenkopf als Wasserzeichen. Das Siegel auf den Banknoten wurde laut MAS erst 1970 eingeführt.",
+        "issued": "29.01.1973",
+        "color": "Grün"
+      }
+    },
+    "sg:2": {
+      "1": {
+        "source": "mas-notes",
+        "front": "Schwarznackenseeschwalbe (Black-naped Tern).",
+        "back": "Parade zum Nationalfeiertag.",
+        "detail": "Der Vogel steht links auf der Vorderseite. Nach Angaben der MAS sollte die Motivwahl Stärke, Anpassungsfähigkeit und Eigenständigkeit der jungen Republik ausdrücken.",
+        "issued": "06.08.1976",
+        "color": "Blau"
+      },
+      "5": {
+        "source": "mas-notes",
+        "front": "Rotohrbülbül (Red-whiskered Bulbul).",
+        "back": "Seilbahnkabinen und Blick auf den Hafen.",
+        "detail": "Der Vogel steht links auf der Vorderseite. Nach Angaben der MAS sollte die Motivwahl Stärke, Anpassungsfähigkeit und Eigenständigkeit der jungen Republik ausdrücken.",
+        "issued": "06.08.1976",
+        "color": "Grün"
+      },
+      "10": {
+        "source": "mas-notes",
+        "front": "Halsbandliest (White-collared Kingfisher).",
+        "back": "Gartenstadt mit Wohnhochhäusern im Hintergrund.",
+        "detail": "Der Vogel steht links auf der Vorderseite. Nach Angaben der MAS sollte die Motivwahl Stärke, Anpassungsfähigkeit und Eigenständigkeit der jungen Republik ausdrücken.",
+        "issued": "06.08.1976",
+        "color": "Rot"
+      },
+      "20": {
+        "source": "mas-notes",
+        "front": "Nektarvogel (Yellow-breasted Sunbird).",
+        "back": "Flughafen Changi mit einer Concorde im Vordergrund.",
+        "detail": "Die 20-Dollar-Note löste in dieser Serie die 25-Dollar-Stückelung der Orchideenserie ab. Der Vogel steht links auf der Vorderseite. Nach Angaben der MAS sollte die Motivwahl Stärke, Anpassungsfähigkeit und Eigenständigkeit der jungen Republik ausdrücken.",
+        "issued": "06.08.1979",
+        "color": "Braun"
+      },
+      "50": {
+        "source": "mas-notes",
+        "front": "Weißbürzelschama (White-rumped Shama).",
+        "back": "Schulmusikkapelle bei einer Parade.",
+        "detail": "Der Vogel steht links auf der Vorderseite. Nach Angaben der MAS sollte die Motivwahl Stärke, Anpassungsfähigkeit und Eigenständigkeit der jungen Republik ausdrücken.",
+        "issued": "06.08.1976",
+        "color": "Blau"
+      },
+      "100": {
+        "source": "mas-notes",
+        "front": "Blaukehlspint (Blue-throated Bee-eater).",
+        "back": "Tanzende aus verschiedenen Bevölkerungsgruppen.",
+        "detail": "Der Vogel steht links auf der Vorderseite. Nach Angaben der MAS sollte die Motivwahl Stärke, Anpassungsfähigkeit und Eigenständigkeit der jungen Republik ausdrücken.",
+        "issued": "01.02.1977",
+        "color": "Blau"
+      },
+      "500": {
+        "source": "mas-notes",
+        "front": "Schwarznackenpirol (Black-naped Oriole).",
+        "back": "Ölraffinerie.",
+        "detail": "Der Vogel steht links auf der Vorderseite. Nach Angaben der MAS sollte die Motivwahl Stärke, Anpassungsfähigkeit und Eigenständigkeit der jungen Republik ausdrücken.",
+        "issued": "01.02.1977",
+        "color": "Grün"
+      },
+      "1000": {
+        "source": "mas-notes",
+        "front": "Brahminenweih (Brahminy Kite).",
+        "back": "Containerterminal.",
+        "detail": "Der Tausender hat zwei Sicherheitsfäden. Der Vogel steht links auf der Vorderseite. Nach Angaben der MAS sollte die Motivwahl Stärke, Anpassungsfähigkeit und Eigenständigkeit der jungen Republik ausdrücken.",
+        "issued": "07.08.1978",
+        "color": "Violett"
+      },
+      "10000": {
+        "source": "mas-notes",
+        "front": "Weißbauch-Seeadler.",
+        "back": "Zwei Szenen am Singapore River.",
+        "detail": "Wie der Tausender hat auch dieser Nennwert zwei Sicherheitsfäden. Der Vogel steht links auf der Vorderseite. Nach Angaben der MAS sollte die Motivwahl Stärke, Anpassungsfähigkeit und Eigenständigkeit der jungen Republik ausdrücken.",
+        "issued": "01.02.1980",
+        "color": "Grün"
+      }
+    },
+    "sg:3": {
+      "1": {
+        "source": "mas-notes",
+        "front": "Handelsschiff „Sha Chuan“, dazu ein Kranich und ein Karpfen.",
+        "back": "Satelliten-Bodenstation auf Sentosa.",
+        "detail": "Die Schiffsserie würdigt die Rolle des Seehandels für Singapurs Entwicklung. Auf allen Rückseiten ist außerdem die Nationalblume Vanda Miss Joaquim abgebildet.",
+        "issued": "12.01.1987",
+        "color": "Blau"
+      },
+      "2": {
+        "source": "mas-notes",
+        "front": "„Tongkang“ und eine aufgehende Sonne.",
+        "back": "Chingay-Umzug mit verschiedenen Bevölkerungsgruppen.",
+        "detail": "Die rote Fassung war der erste als ungeschnittener Bogen ausgegebene Schein Singapurs. Die Schiffsserie würdigt die Rolle des Seehandels für Singapurs Entwicklung. Auf allen Rückseiten ist außerdem die Nationalblume Vanda Miss Joaquim abgebildet.",
+        "issued": "28.01.1991 (rot), 16.12.1991 (violett)",
+        "color": "Rot oder Violett"
+      },
+      "5": {
+        "source": "mas-notes",
+        "front": "„Twakow“ und ein chinesischer Löwe mit Ball.",
+        "back": "Containerterminal der Hafenbehörde PSA.",
+        "detail": "Die Schiffsserie würdigt die Rolle des Seehandels für Singapurs Entwicklung. Auf allen Rückseiten ist außerdem die Nationalblume Vanda Miss Joaquim abgebildet.",
+        "issued": "21.08.1989",
+        "color": "Grün"
+      },
+      "10": {
+        "source": "mas-notes",
+        "front": "Handelsschiff „Palari“ und ein Phönix.",
+        "back": "Blick auf öffentlichen Wohnungsbau.",
+        "detail": "Die Schiffsserie würdigt die Rolle des Seehandels für Singapurs Entwicklung. Auf allen Rückseiten ist außerdem die Nationalblume Vanda Miss Joaquim abgebildet.",
+        "issued": "01.03.1988",
+        "color": "Rot"
+      },
+      "50": {
+        "source": "mas-notes",
+        "front": "Küstenmotorschiff „Perak“ und ein Paar Mandarinenten.",
+        "back": "Benjamin Sheares Bridge aus der Vogelperspektive.",
+        "detail": "Die Schiffsserie würdigt die Rolle des Seehandels für Singapurs Entwicklung. Auf allen Rückseiten ist außerdem die Nationalblume Vanda Miss Joaquim abgebildet.",
+        "issued": "09.03.1987",
+        "color": "Blau"
+      },
+      "100": {
+        "source": "mas-notes",
+        "front": "Passagierschiff „Chusan“ und ein Kranich.",
+        "back": "Flughafen Changi aus der Vogelperspektive.",
+        "detail": "Die Schiffsserie würdigt die Rolle des Seehandels für Singapurs Entwicklung. Auf allen Rückseiten ist außerdem die Nationalblume Vanda Miss Joaquim abgebildet.",
+        "issued": "01.08.1985",
+        "color": "Braun"
+      },
+      "500": {
+        "source": "mas-notes",
+        "front": "Frachtschiff „Neptune Sardonyx“, Pfingstrose und Schmetterling.",
+        "back": "Angehörige der Streitkräfte und des Zivilschutzes vor einer Umrisskarte Singapurs.",
+        "detail": "Die Schiffsserie würdigt die Rolle des Seehandels für Singapurs Entwicklung. Auf allen Rückseiten ist außerdem die Nationalblume Vanda Miss Joaquim abgebildet.",
+        "issued": "01.03.1988",
+        "color": "Grün"
+      },
+      "1000": {
+        "source": "mas-notes",
+        "front": "Containerschiff „Neptune Garnet“ und zwei Containerkräne.",
+        "back": "Schiffsreparaturwerft aus der Vogelperspektive.",
+        "detail": "Die Schiffsserie würdigt die Rolle des Seehandels für Singapurs Entwicklung. Auf allen Rückseiten ist außerdem die Nationalblume Vanda Miss Joaquim abgebildet.",
+        "issued": "22.10.1984",
+        "color": "Violett"
+      },
+      "10000": {
+        "source": "mas-notes",
+        "front": "Massengutfrachter „Neptune Canopus“ und ein chinesischer Drache.",
+        "back": "Parade zum Nationalfeiertag 1987.",
+        "detail": "Die Schiffsserie würdigt die Rolle des Seehandels für Singapurs Entwicklung. Auf allen Rückseiten ist außerdem die Nationalblume Vanda Miss Joaquim abgebildet.",
+        "issued": "21.08.1989",
+        "color": "Rot"
+      }
+    },
+    "sg:4": {
+      "2": {
+        "source": "mas-notes",
+        "front": "Yusof bin Ishak, der erste Präsident Singapurs. Daneben ist eine Kaurischnecke dargestellt: Geldkauri.",
+        "back": "Ein Klassenzimmer mit Lehrkraft und Lernenden. Im Hintergrund stehen die Victoria Bridge School, die alte Raffles Institution und das College of Medicine.",
+        "detail": "Die drei Gebäude stehen für verschiedene Stufen des Bildungssystems. Die Geldkauri wurde früher in Teilen des Indischen und Pazifischen Ozeans als Zahlungsmittel genutzt. Eng Siak Loy gestaltete die Porträtserie. Diese Stückelung hat auch eine eigene Polymerfassung.",
+        "issued": "09.09.1999 (Papier)",
+        "color": "Violett",
+        "material": "Papier"
+      },
+      "5": {
+        "source": "mas-notes",
+        "front": "Yusof bin Ishak, der erste Präsident Singapurs. Daneben ist eine Kaurischnecke dargestellt: Goldring-Kauri.",
+        "back": "Gartenstadt-Motiv mit einem alten Tembusu in den Singapore Botanic Gardens.",
+        "detail": "Der abgebildete Baum ist nach Angaben der MAS mehr als 200 Jahre alt. Eng Siak Loy gestaltete die Porträtserie. Diese Stückelung hat auch eine eigene Polymerfassung.",
+        "issued": "09.09.1999 (Papier)",
+        "color": "Grün",
+        "material": "Papier"
+      },
+      "10": {
+        "source": "mas-notes",
+        "front": "Yusof bin Ishak, der erste Präsident Singapurs. Daneben ist eine Kaurischnecke dargestellt: Wandering Cowrie.",
+        "back": "Sportmotive: Joggen, Tennis und Fußball sowie Schwimmen und Segeln.",
+        "detail": "Land- und Wassersport stehen auf verschiedenen Seiten des Bildes. Eng Siak Loy gestaltete die Porträtserie. Diese Stückelung hat auch eine eigene Polymerfassung.",
+        "issued": "09.09.1999 (Papier)",
+        "color": "Rot",
+        "material": "Papier"
+      },
+      "50": {
+        "source": "mas-notes",
+        "front": "Yusof bin Ishak, der erste Präsident Singapurs. Daneben ist eine Kaurischnecke dargestellt: Cylindrical Cowrie.",
+        "back": "Chinesische Pipa, malaiische Kompang, indische Veena und Violine. Hinzu kommen Ausschnitte aus den Werken „Gibbon“ und „Drying Salted Fish“.",
+        "detail": "Die Rückseite steht für die Vielfalt von Singapurs Musik und Kunst. Die beiden Werke stammen aus dem Singapore Art Museum. Eng Siak Loy gestaltete die Porträtserie.",
+        "issued": "09.09.1999 (Papier)",
+        "color": "Blau",
+        "material": "Papier"
+      },
+      "100": {
+        "source": "mas-notes",
+        "front": "Yusof bin Ishak, der erste Präsident Singapurs. Daneben ist eine Kaurischnecke dargestellt: Swallow Cowrie.",
+        "back": "Jugendgruppen, Pfadfinder und ein Offizier vor dem Turm des SAFTI Military Institute.",
+        "detail": "Die drei Bildgruppen stehen für gemeinnützigen Einsatz, Aktivität und Führungsentwicklung. Eng Siak Loy gestaltete die Porträtserie.",
+        "issued": "09.09.1999 (Papier)",
+        "color": "Orange",
+        "material": "Papier"
+      },
+      "1000": {
+        "source": "mas-notes",
+        "front": "Yusof bin Ishak, der erste Präsident Singapurs. Daneben ist eine Kaurischnecke dargestellt: Beautiful Cowrie.",
+        "back": "Die Istana, das Parlamentsgebäude und der Oberste Gerichtshof stehen für die drei Staatsgewalten.",
+        "detail": "Auf der Rückseite steht der vollständige Text der Nationalhymne in Mikroschrift. Seit 2021 gibt die MAS keine neuen Stücke dieses Nennwerts aus. Vorhandene Scheine bleiben laut MAS gesetzliches Zahlungsmittel. Eng Siak Loy gestaltete die Porträtserie.",
+        "issued": "09.09.1999 (Papier)",
+        "color": "Violett",
+        "material": "Papier"
+      },
+      "10000": {
+        "source": "mas-notes",
+        "front": "Yusof bin Ishak, der erste Präsident Singapurs. Daneben ist eine Kaurischnecke dargestellt: Onyx-Kauri.",
+        "back": "Laborarbeit, Mikroprozessor, Siliziumwafer und ein Muster von Leiterbahnen.",
+        "detail": "Die Rückseite steht für die wissensbasierte Wirtschaft. Abgebildet sind sogar Ausschnitte aus zwei Proteinsequenzen. Seit Oktober 2014 wird diese Stückelung nicht mehr ausgegeben; laut MAS bleibt sie gesetzliches Zahlungsmittel. Eng Siak Loy gestaltete die Porträtserie.",
+        "issued": "09.09.1999 (Papier)",
+        "color": "Gold",
+        "material": "Papier"
+      }
+    },
+    "sg:4-polymer": {
+      "2": {
+        "source": "mas-notes",
+        "front": "Yusof bin Ishak, der erste Präsident Singapurs. Daneben ist eine Kaurischnecke dargestellt: Geldkauri.",
+        "back": "Ein Klassenzimmer mit Lehrkraft und Lernenden. Im Hintergrund stehen die Victoria Bridge School, die alte Raffles Institution und das College of Medicine.",
+        "detail": "Die drei Gebäude stehen für verschiedene Stufen des Bildungssystems. Die Geldkauri wurde früher in Teilen des Indischen und Pazifischen Ozeans als Zahlungsmittel genutzt. Das Hauptmotiv entspricht der Papierfassung, das Trägermaterial ist jedoch Polymer.",
+        "issued": "12.01.2006",
+        "color": "Violett",
+        "material": "Polymer"
+      },
+      "5": {
+        "source": "mas-notes",
+        "front": "Yusof bin Ishak, der erste Präsident Singapurs. Daneben ist eine Kaurischnecke dargestellt: Goldring-Kauri.",
+        "back": "Gartenstadt-Motiv mit einem alten Tembusu in den Singapore Botanic Gardens.",
+        "detail": "Der abgebildete Baum ist nach Angaben der MAS mehr als 200 Jahre alt. Das Hauptmotiv entspricht der Papierfassung, das Trägermaterial ist jedoch Polymer.",
+        "issued": "18.05.2007",
+        "color": "Grün",
+        "material": "Polymer"
+      },
+      "10": {
+        "source": "mas-notes",
+        "front": "Yusof bin Ishak, der erste Präsident Singapurs. Daneben ist eine Kaurischnecke dargestellt: Wandering Cowrie.",
+        "back": "Sportmotive: Joggen, Tennis und Fußball sowie Schwimmen und Segeln.",
+        "detail": "Land- und Wassersport stehen auf verschiedenen Seiten des Bildes. Das Hauptmotiv entspricht der Papierfassung, das Trägermaterial ist jedoch Polymer.",
+        "issued": "04.05.2004",
+        "color": "Rot",
+        "material": "Polymer"
+      }
+    },
+    "id:2016": {
+      "100000": {
+        "source": "bi-series",
+        "front": "Porträt: Soekarno und Mohammad Hatta.",
+        "back": "Betawi-Maskentanz, die Inselwelt von Raja Ampat und eine Mondorchidee.",
+        "detail": "Im Wasserzeichen: W. R. Soepratman. Die spätere Ausgabe TE 2022 verwendet dieselben Hauptmotive. Zum Einordnen daher auch auf das Ausgabejahr am Schein achten.",
+        "issued": "19.12.2016",
+        "color": "Rot",
+        "more": [
+          "bi-te22"
+        ]
+      },
+      "50000": {
+        "source": "bi-series",
+        "front": "Porträt: Djuanda Kartawidjaja.",
+        "back": "Legong-Tanz, Komodo-Nationalpark und Bali-Frangipani.",
+        "detail": "Im Wasserzeichen: I Gusti Ngurah Rai. Die spätere Ausgabe TE 2022 verwendet dieselben Hauptmotive. Zum Einordnen daher auch auf das Ausgabejahr am Schein achten.",
+        "issued": "19.12.2016",
+        "color": "Blau",
+        "more": [
+          "bi-te22"
+        ]
+      },
+      "20000": {
+        "source": "bi-series",
+        "front": "Porträt: G. S. S. J. Ratulangi.",
+        "back": "Gong-Tanz, Derawan-Inseln und Schwarze Orchidee.",
+        "detail": "Im Wasserzeichen: Oto Iskandar Di Nata. Die spätere Ausgabe TE 2022 verwendet dieselben Hauptmotive. Zum Einordnen daher auch auf das Ausgabejahr am Schein achten.",
+        "issued": "19.12.2016",
+        "color": "Grün",
+        "more": [
+          "bi-te22"
+        ]
+      },
+      "10000": {
+        "source": "bi-series",
+        "front": "Porträt: Frans Kaisiepo.",
+        "back": "Pakarena-Tanz, Wakatobi-Nationalpark und Wald-Cempaka.",
+        "detail": "Im Wasserzeichen: Sultan Mahmud Badaruddin II. Die spätere Ausgabe TE 2022 verwendet dieselben Hauptmotive. Zum Einordnen daher auch auf das Ausgabejahr am Schein achten.",
+        "issued": "19.12.2016",
+        "color": "Violett",
+        "more": [
+          "bi-te22"
+        ]
+      },
+      "5000": {
+        "source": "bi-series",
+        "front": "Porträt: Idham Chalid.",
+        "back": "Gambyong-Tanz, der Vulkan Bromo und Tuberose.",
+        "detail": "Im Wasserzeichen: Tjut Meutia. Die spätere Ausgabe TE 2022 verwendet dieselben Hauptmotive. Zum Einordnen daher auch auf das Ausgabejahr am Schein achten.",
+        "issued": "19.12.2016",
+        "color": "Braun",
+        "more": [
+          "bi-te22"
+        ]
+      },
+      "2000": {
+        "source": "bi-series",
+        "front": "Porträt: Mohammad Hoesni Thamrin.",
+        "back": "Piring-Tellertanz, die Sianok-Schlucht und eine Jeumpa-Blüte.",
+        "detail": "Im Wasserzeichen: Fürst Antasari. Die spätere Ausgabe TE 2022 verwendet dieselben Hauptmotive. Zum Einordnen daher auch auf das Ausgabejahr am Schein achten.",
+        "issued": "19.12.2016",
+        "color": "Grau",
+        "more": [
+          "bi-te22"
+        ]
+      },
+      "1000": {
+        "source": "bi-series",
+        "front": "Porträt: Tjut Meutia.",
+        "back": "Tifa-Tanz, Banda Neira und die Larat-Orchidee.",
+        "detail": "Im Wasserzeichen: Tjut Meutia. Die spätere Ausgabe TE 2022 verwendet dieselben Hauptmotive. Zum Einordnen daher auch auf das Ausgabejahr am Schein achten.",
+        "issued": "19.12.2016",
+        "color": "Grün",
+        "more": [
+          "bi-te22"
+        ]
+      }
+    },
+    "id:2022": {
+      "100000": {
+        "source": "bi22-100000",
+        "front": "Porträt: Soekarno und Mohammad Hatta. Daneben sind das Staatswappen Garuda Pancasila, der indonesische Archipel und das Blumenmotiv zu sehen.",
+        "back": "Betawi-Maskentanz, die Inselwelt von Raja Ampat und eine Mondorchidee.",
+        "detail": "Die Hauptmotive blieben gegenüber TE 2016 erhalten. Das Wasserzeichen zeigt Soekarno und Hatta. Das Wasserzeichen wurde für diese Neuauflage gegenüber 2016 verändert.",
+        "issued": "17.08.2022",
+        "color": "Rot",
+        "more": [
+          "bi-te22"
+        ]
+      },
+      "50000": {
+        "source": "bi22-50000",
+        "front": "Porträt: Djuanda Kartawidjaja. Daneben sind das Staatswappen Garuda Pancasila, der indonesische Archipel und das Blumenmotiv zu sehen.",
+        "back": "Legong-Tanz, Komodo-Nationalpark und Bali-Frangipani.",
+        "detail": "Die Hauptmotive blieben gegenüber TE 2016 erhalten. Das Wasserzeichen zeigt Djuanda Kartawidjaja. Das Wasserzeichen wurde für diese Neuauflage gegenüber 2016 verändert.",
+        "issued": "17.08.2022",
+        "color": "Blau",
+        "more": [
+          "bi-te22"
+        ]
+      },
+      "20000": {
+        "source": "bi22-20000",
+        "front": "Porträt: G. S. S. J. Ratulangi. Daneben sind das Staatswappen Garuda Pancasila, der indonesische Archipel und das Blumenmotiv zu sehen.",
+        "back": "Gong-Tanz, Derawan-Inseln und Schwarze Orchidee.",
+        "detail": "Die Hauptmotive blieben gegenüber TE 2016 erhalten. Das Wasserzeichen zeigt Ratulangi.",
+        "issued": "17.08.2022",
+        "color": "Grün",
+        "more": [
+          "bi-te22"
+        ]
+      },
+      "10000": {
+        "source": "bi22-10000",
+        "front": "Porträt: Frans Kaisiepo. Daneben sind das Staatswappen Garuda Pancasila, der indonesische Archipel und das Blumenmotiv zu sehen.",
+        "back": "Pakarena-Tanz, Wakatobi-Nationalpark und Wald-Cempaka.",
+        "detail": "Die Hauptmotive blieben gegenüber TE 2016 erhalten. Das Wasserzeichen zeigt Frans Kaisiepo. Das Wasserzeichen wurde für diese Neuauflage gegenüber 2016 verändert.",
+        "issued": "17.08.2022",
+        "color": "Violett",
+        "more": [
+          "bi-te22"
+        ]
+      },
+      "5000": {
+        "source": "bi22-5000",
+        "front": "Porträt: Idham Chalid. Daneben sind das Staatswappen Garuda Pancasila, der indonesische Archipel und das Blumenmotiv zu sehen.",
+        "back": "Gambyong-Tanz, der Vulkan Bromo und Tuberose.",
+        "detail": "Die Hauptmotive blieben gegenüber TE 2016 erhalten. Das Wasserzeichen zeigt Idham Chalid. Das Wasserzeichen wurde für diese Neuauflage gegenüber 2016 verändert.",
+        "issued": "17.08.2022",
+        "color": "Braun",
+        "more": [
+          "bi-te22"
+        ]
+      },
+      "2000": {
+        "source": "bi22-2000",
+        "front": "Porträt: Mohammad Hoesni Thamrin. Daneben sind das Staatswappen Garuda Pancasila, der indonesische Archipel und das Blumenmotiv zu sehen.",
+        "back": "Piring-Tellertanz, die Sianok-Schlucht und eine Jeumpa-Blüte.",
+        "detail": "Die Hauptmotive blieben gegenüber TE 2016 erhalten. Das Wasserzeichen zeigt Mohammad Hoesni Thamrin. Das Wasserzeichen wurde für diese Neuauflage gegenüber 2016 verändert.",
+        "issued": "17.08.2022",
+        "color": "Grau",
+        "more": [
+          "bi-te22"
+        ]
+      },
+      "1000": {
+        "source": "bi22-1000",
+        "front": "Porträt: Tjut Meutia. Daneben sind das Staatswappen Garuda Pancasila, der indonesische Archipel und das Blumenmotiv zu sehen.",
+        "back": "Tifa-Tanz, Banda Neira und die Larat-Orchidee.",
+        "detail": "Die Hauptmotive blieben gegenüber TE 2016 erhalten. Das Wasserzeichen zeigt Tjut Meutia.",
+        "issued": "17.08.2022",
+        "color": "Grün",
+        "more": [
+          "bi-te22"
+        ]
+      }
+    },
+    "th:16": {
+      "20": {
+        "source": "th16",
+        "front": "König Bhumibol Adulyadej (Rama IX) im Gewand des Hauses Chakri.",
+        "back": "König Ramkhamhaeng auf dem Manangkhasila-Asana-Thron, Szenen zur Entstehung der Thai-Schrift und die Ramkhamhaeng-Stele.",
+        "detail": "Das Porträt von Rama IX unterscheidet diese Ausgabe von der folgenden Serie 17 mit Rama X.",
+        "issued": "01.04.2013"
+      },
+      "50": {
+        "source": "th16",
+        "front": "König Bhumibol Adulyadej (Rama IX) im Gewand des Hauses Chakri.",
+        "back": "König Naresuan, das Don-Chedi-Denkmal und Phra Chedi Chai Mongkol.",
+        "detail": "Der Wasserguss in der Szene steht für die Erklärung der Unabhängigkeit. Das Porträt von Rama IX unterscheidet diese Ausgabe von der folgenden Serie 17 mit Rama X.",
+        "issued": "18.01.2012"
+      },
+      "100": {
+        "source": "th16",
+        "front": "König Bhumibol Adulyadej (Rama IX) im Gewand des Hauses Chakri.",
+        "back": "König Taksin, sein Reiterstandbild, der Thonburi-Palast und Fort Wichai Prasit.",
+        "detail": "Das Porträt von Rama IX unterscheidet diese Ausgabe von der folgenden Serie 17 mit Rama X.",
+        "issued": "26.02.2015"
+      },
+      "500": {
+        "source": "th16",
+        "front": "König Bhumibol Adulyadej (Rama IX) im Gewand des Hauses Chakri.",
+        "back": "Das Denkmal für Rama I, der Tempel Wat Pho und das Fort Phra Sumen.",
+        "detail": "Das Porträt von Rama IX unterscheidet diese Ausgabe von der folgenden Serie 17 mit Rama X.",
+        "issued": "12.05.2014"
+      },
+      "1000": {
+        "source": "th16",
+        "front": "König Bhumibol Adulyadej (Rama IX) im Gewand des Hauses Chakri.",
+        "back": "Das Chulalongkorn-Denkmal, die Ananta-Samakhom-Thronhalle und eine Szene zur Abschaffung der Sklaverei.",
+        "detail": "Das Porträt von Rama IX unterscheidet diese Ausgabe von der folgenden Serie 17 mit Rama X.",
+        "issued": "21.08.2015"
+      }
+    },
+    "my:4": {
+      "1": {
+        "source": "bnm4",
+        "front": "Tuanku Abdul Rahman, der erste Yang di-Pertuan Agong, und der Hibiskus Bunga Raya.",
+        "back": "Ein Wau Bulan, der traditionelle malaysische Monddrachen.",
+        "detail": "Der aus Bambus und Papier gefertigte Drachen steht hier für traditionelles Kunsthandwerk.",
+        "issued": "16.07.2012",
+        "color": "Blau",
+        "material": "Polymer",
+        "more": [
+          "bnm4-issue"
+        ]
+      },
+      "5": {
+        "source": "bnm4",
+        "front": "Tuanku Abdul Rahman, der erste Yang di-Pertuan Agong, und der Hibiskus Bunga Raya.",
+        "back": "Ein Rhinozerosvogel (Buceros rhinoceros).",
+        "detail": "Der in Malaysia vorkommende Nashornvogel ist das alleinige Hauptmotiv der Rückseite.",
+        "issued": "16.07.2012",
+        "color": "Grün",
+        "material": "Polymer",
+        "more": [
+          "bnm4-issue"
+        ]
+      },
+      "10": {
+        "source": "bnm4",
+        "front": "Tuanku Abdul Rahman, der erste Yang di-Pertuan Agong, und der Hibiskus Bunga Raya.",
+        "back": "Rafflesia azlanii.",
+        "detail": "Diese Rafflesienart wurde laut Zentralbank 2003 im Royal Belum Forest Reserve in Perak entdeckt.",
+        "issued": "16.07.2012",
+        "color": "Rot",
+        "more": [
+          "bnm4-issue"
+        ]
+      },
+      "20": {
+        "source": "bnm4",
+        "front": "Tuanku Abdul Rahman, der erste Yang di-Pertuan Agong, und der Hibiskus Bunga Raya.",
+        "back": "Echte Karettschildkröte und Lederschildkröte.",
+        "detail": "Der 20-Ringgit-Schein wurde mit dieser Serie wieder eingeführt.",
+        "issued": "16.07.2012",
+        "color": "Orange",
+        "more": [
+          "bnm4-issue"
+        ]
+      },
+      "50": {
+        "source": "bnm4",
+        "front": "Tuanku Abdul Rahman, der erste Yang di-Pertuan Agong, und der Hibiskus Bunga Raya.",
+        "back": "Ölpalme und ein Motiv zur Biotechnologie.",
+        "detail": "Eine Jubiläumsfassung erschien bereits im Dezember 2007. Der reguläre Schein vom Juli 2009 hat das Jubiläumslogo nicht.",
+        "issued": "15.07.2009 (reguläre Fassung)",
+        "color": "Grünblau",
+        "more": [
+          "bnm50"
+        ]
+      },
+      "100": {
+        "source": "bnm4",
+        "front": "Tuanku Abdul Rahman, der erste Yang di-Pertuan Agong, und der Hibiskus Bunga Raya.",
+        "back": "Kinabalu-Park in Sabah und die Kalksteinspitzen des Gunung-Api-Tals im Mulu-Nationalpark in Sarawak.",
+        "detail": "Die Motive zeigen zwei UNESCO-Welterbestätten auf Borneo.",
+        "issued": "16.07.2012",
+        "color": "Violett",
+        "more": [
+          "bnm4-issue"
+        ]
+      }
+    },
+    "ae:3": {
+      "5": {
+        "source": "ae3-5",
+        "front": "Fort Ajman. Das Durchsichtfenster zeigt Scheich Zayed bin Sultan Al Nahyan.",
+        "back": "Fort Dhayah im Emirat Ras al-Khaimah.",
+        "detail": "Das Porträt im Fenster lässt sich von beiden Seiten erkennen. Die Ausgabe kombiniert zwei historische Festungen.",
+        "issued": "26.04.2022",
+        "color": "Braun",
+        "material": "Polymer"
+      },
+      "10": {
+        "source": "ae3-10",
+        "front": "Scheich-Zayed-Großmoschee.",
+        "back": "Amphitheater von Khorfakkan im Emirat Schardscha.",
+        "detail": "Die Polymerausgabe verwendet weiterhin den grünen Grundton des Papiervorgängers, zeigt aber andere Motive.",
+        "issued": "21.04.2022",
+        "color": "Grün",
+        "material": "Polymer"
+      },
+      "50": {
+        "source": "ae3-50",
+        "front": "Scheich Zayed, ein Gruppenbild der Staatsgründer nach der Unterzeichnung und die Gedenkstätte Wahat Al Karama.",
+        "back": "Scheich Zayed bei der Unterzeichnung des Unionsabkommens und das Etihad Museum.",
+        "detail": "Zum 50. Jahrestag der Staatsgründung erschien diese erste Polymerbanknote der Vereinigten Arabischen Emirate.",
+        "issued": "2021",
+        "color": "Violett",
+        "material": "Polymer"
+      },
+      "100": {
+        "source": "ae3-100",
+        "front": "Nationalfort von Umm al-Qaiwain.",
+        "back": "Hafen von Fujairah und eine Darstellung von Etihad Rail.",
+        "detail": "Die Zentralbank stellte die neue Ausgabe zum Eid al-Fitr in Umlauf. Die vorherige Ausgabe blieb weiterhin im Umlauf.",
+        "issued": "24.03.2025",
+        "color": "Rot",
+        "material": "Polymer"
+      },
+      "500": {
+        "source": "ae3-500",
+        "front": "Terra Sustainability Pavilion in der Expo City Dubai.",
+        "back": "Museum of the Future, Emirates Towers und Burj Khalifa.",
+        "detail": "Die beiden Seiten verbinden die Expo-Architektur mit markanten Gebäuden aus Dubai.",
+        "issued": "30.11.2023",
+        "color": "Blau",
+        "material": "Polymer"
+      },
+      "1000": {
+        "source": "ae3-1000",
+        "front": "Scheich Zayed neben einem Space-Shuttle-Modell und ein Motiv zur Marsmission „Hope Probe“.",
+        "back": "Kernkraftwerk Barakah im Emirat Abu Dhabi.",
+        "detail": "Das Motiv erinnert auch an den ersten Emirati im All. Die Zentralbank führt die Ausgabe im Katalog unter 2022; in den Umlauf kam sie im April 2023.",
+        "issued": "10.04.2023 (Umlaufbeginn)",
+        "color": "Braun",
+        "material": "Polymer"
+      }
+    },
+    "qa:5": {
+      "1": {
+        "source": "qcb5",
+        "back": "Traditionelles Segelschiff vom Typ Bateel und das Austern-und-Perlen-Denkmal.",
+        "issued": "2020",
+        "more": [
+          "qcb-history"
+        ]
+      },
+      "5": {
+        "source": "qcb5",
+        "back": "Wüstenszene mit Araberpferd, Kamel, Oryxantilopen, Ghaf-Baum und einem traditionellen Zelt.",
+        "issued": "2020",
+        "more": [
+          "qcb-history"
+        ]
+      },
+      "10": {
+        "source": "qcb5",
+        "back": "Lusail-Stadion, Torch Tower in der Aspire Zone, Sidra Medicine und Education City.",
+        "issued": "2020",
+        "more": [
+          "qcb-history"
+        ]
+      },
+      "50": {
+        "source": "qcb5",
+        "back": "Die Gebäude der Qatar Central Bank und des Finanzministeriums.",
+        "issued": "2020",
+        "more": [
+          "qcb-history"
+        ]
+      },
+      "100": {
+        "source": "qcb5",
+        "back": "Abu-Al-Qubaib-Moschee.",
+        "issued": "2020",
+        "more": [
+          "qcb-history"
+        ]
+      },
+      "200": {
+        "source": "qcb5",
+        "back": "Palast von Scheich Abdullah bin Jassim Al Thani, Nationalmuseum von Katar und Museum für Islamische Kunst.",
+        "detail": "Mit der fünften Serie erschien erstmals ein 200-Riyal-Schein.",
+        "issued": "2020",
+        "more": [
+          "qcb-history"
+        ]
+      },
+      "500": {
+        "source": "qcb5",
+        "back": "Die Flüssigerdgasanlage Ras Laffan und ein LNG-Tanker.",
+        "issued": "2020",
+        "more": [
+          "qcb-history"
+        ]
+      }
+    },
+    "tw:2000": {
+      "100": {
+        "source": "twd-100",
+        "front": "Sun Yat-sen sowie Kalligrafie und Text zur „Großen Harmonie“.",
+        "back": "Chung-Shan-Gebäude und Pflaumenblüten.",
+        "detail": "Für die Einordnung nicht mit der späteren Jubiläumsfassung verwechseln.",
+        "issued": "02.07.2001",
+        "color": "Rot"
+      },
+      "200": {
+        "source": "twd-200",
+        "front": "Chiang Kai-shek und Motive zu Landreform und Schulbildung.",
+        "back": "Präsidialamtsgebäude in Taipeh und eine Orchidee.",
+        "issued": "02.01.2002",
+        "color": "Grün"
+      },
+      "500": {
+        "source": "twd-500",
+        "front": "Eine Baseballmannschaft.",
+        "back": "Taiwan-Sikahirsche, der Berg Dabajian und Bambus.",
+        "detail": "Dieser Steckbrief beschreibt die überarbeitete Umlaufversion; es gab zuvor einen eigenen 500er.",
+        "issued": "20.07.2005 (überarbeitet)",
+        "color": "Dunkelbraun"
+      },
+      "1000": {
+        "source": "twd-1000",
+        "front": "Eine Gruppe von Grundschulkindern.",
+        "back": "Mikadofasan und Yushan, auch Jadeberg genannt.",
+        "detail": "Dieser Steckbrief bezieht sich auf die überarbeitete Note von 2005, nicht den älteren Vorgänger.",
+        "issued": "20.07.2005 (überarbeitet)",
+        "color": "Blau"
+      },
+      "2000": {
+        "source": "twd-2000",
+        "front": "Parabolantennen, Satellit FORMOSAT-1 und das Taipei World Trade Center.",
+        "back": "Taiwan-Lachs, Nanhu-Berg und Kiefern.",
+        "detail": "Technik und Forschung auf der Vorderseite stehen Naturmotiven auf der Rückseite gegenüber.",
+        "issued": "01.07.2002",
+        "color": "Violett"
+      }
+    },
+    "ph:ngc": {
+      "20": {
+        "source": "bsp-ngc",
+        "front": "Manuel L. Quezon, ein Motiv zur Nationalsprache Filipino und der Malacañang-Palast.",
+        "back": "Die Reisterrassen von Banaue, ein Palmenroller und ein Webmuster aus den Kordilleren.",
+        "detail": "Für 20 Piso gab es keine überarbeitete Papierausgabe von 2020. Die Stückelung wurde nach Einführung einer Münze nach und nach aus dem Umlauf genommen.",
+        "issued": "2010 (Papier-Grundserie)",
+        "material": "Papier",
+        "more": [
+          "bsp-ngc-details"
+        ]
+      },
+      "50": {
+        "source": "bsp-ngc",
+        "front": "Sergio Osmeña, die erste Nationalversammlung und die Landung auf Leyte.",
+        "back": "Taal-See, der Fisch Maliputo und ein Stickmuster aus Batangas.",
+        "issued": "2010 (Papier-Grundserie)",
+        "color": "Rot",
+        "material": "Papier",
+        "more": [
+          "bsp-ngc-details"
+        ]
+      },
+      "100": {
+        "source": "bsp-ngc",
+        "front": "Manuel A. Roxas, die Gründung der Zentralbank und der Beginn der Dritten Republik.",
+        "back": "Vulkan Mayon, Walhai und ein Webmuster aus Bicol.",
+        "issued": "2010 (Papier-Grundserie)",
+        "color": "Mauve",
+        "material": "Papier",
+        "more": [
+          "bsp-ngc-details"
+        ]
+      },
+      "200": {
+        "source": "bsp-ngc",
+        "front": "Diosdado Macapagal und ein Motiv zu EDSA People Power II. Die Szenen zur Unabhängigkeit wurden in der überarbeiteten Version neu gestaltet.",
+        "back": "Chocolate Hills auf Bohol, Philippinen-Koboldmaki und ein regionales Webmuster.",
+        "issued": "2010 (Papier-Grundserie)",
+        "material": "Papier",
+        "more": [
+          "bsp-ngc-details"
+        ]
+      },
+      "500": {
+        "source": "bsp-ngc",
+        "front": "Corazon und Benigno Aquino Jr., EDSA People Power I und ein Aquino-Denkmal.",
+        "back": "Puerto-Princesa-Untergrundfluss, Blaunackenpapagei und südphilippinisches Webmuster.",
+        "issued": "2010 (Papier-Grundserie)",
+        "color": "Gelb / Gold",
+        "material": "Papier",
+        "more": [
+          "bsp-ngc-details"
+        ]
+      },
+      "1000": {
+        "source": "bsp-ngc",
+        "front": "Josefa Llanes Escoda, Vicente Lim und José Abad Santos. Neben den Porträts steht ein Motiv zur Hundertjahrfeier der Unabhängigkeit.",
+        "back": "Tubbataha-Riffe, Südseeperle und T’nalak-Webmuster aus Mindanao.",
+        "detail": "In der späteren Überarbeitung entfiel die Medaille aus dem Druckbild. Diese Papierfassung ist nicht die spätere Polymernote mit dem Philippinenadler.",
+        "issued": "2010 (Papier-Grundserie)",
+        "color": "Blau",
+        "material": "Papier",
+        "more": [
+          "bsp-ngc-details"
+        ]
+      }
+    },
+    "ph:fpp": {
+      "50": {
+        "source": "bsp-fpp",
+        "front": "Visayas-Bengalkatze und Vidal-Hibiskus (Hibiscus campylosiphon).",
+        "back": "Taal-See, der Fisch Maliputo und ein Stickmuster aus Batangas.",
+        "detail": "Die Rückseite behält das Naturmotiv des gleichwertigen Papierscheins. Die Vorderseite zeigt statt der Porträts ein Tier und eine Pflanze.",
+        "color": "Rot",
+        "material": "Polymer"
+      },
+      "100": {
+        "source": "bsp-fpp",
+        "front": "Palawan-Pfaufasan und die Orchidee Ceratocentron fesselii.",
+        "back": "Vulkan Mayon, Walhai und ein Webmuster aus Bicol.",
+        "detail": "Die Rückseite behält das Naturmotiv des gleichwertigen Papierscheins. Die Vorderseite zeigt statt der Porträts ein Tier und eine Pflanze.",
+        "color": "Flieder",
+        "material": "Polymer"
+      },
+      "500": {
+        "source": "bsp-fpp",
+        "front": "Visayas-Fleckenhirsch und die Orchidee Acanthephippium mantinianum.",
+        "back": "Puerto-Princesa-Untergrundfluss, Blaunackenpapagei und südphilippinisches Webmuster.",
+        "detail": "Die Rückseite behält das Naturmotiv des gleichwertigen Papierscheins. Die Vorderseite zeigt statt der Porträts ein Tier und eine Pflanze.",
+        "color": "Gold",
+        "material": "Polymer"
+      },
+      "1000": {
+        "source": "bsp-fpp",
+        "front": "Philippinenadler und Sampaguita-Jasmin.",
+        "back": "Tubbataha-Riffe, Südseeperle und T’nalak-Webmuster aus Mindanao.",
+        "detail": "Die Rückseite behält das Naturmotiv des gleichwertigen Papierscheins. Die Vorderseite zeigt statt der Porträts ein Tier und eine Pflanze. Dieser Nennwert kam bereits vor der Vorstellung der vollständigen Polymerfamilie in Umlauf.",
+        "issued": "April 2022",
+        "color": "Blau",
+        "material": "Polymer"
+      }
+    },
+    "ar:animals": {
+      "20": {
+        "source": "ar-an-20",
+        "front": "Guanako.",
+        "back": "Patagonische Steppe.",
+        "detail": "Das Tierporträt wird im Hochformat betrachtet. Der Lebensraum auf der Rückseite ist dagegen quer angelegt. Diese Serie zeigt heimische Tiere Argentiniens.",
+        "issued": "03.10.2017",
+        "color": "Rot",
+        "material": "Baumwollpapier",
+        "more": [
+          "ar-issue"
+        ]
+      },
+      "50": {
+        "source": "ar-an-50",
+        "front": "Andenkondor.",
+        "back": "Der Aconcagua in den Anden.",
+        "detail": "Das Tierporträt wird im Hochformat betrachtet. Der Lebensraum auf der Rückseite ist dagegen quer angelegt. Diese Serie zeigt heimische Tiere Argentiniens.",
+        "issued": "15.08.2018",
+        "color": "Schwarz / Grau",
+        "material": "Baumwollpapier",
+        "more": [
+          "ar-issue"
+        ]
+      },
+      "100": {
+        "source": "ar-an-100",
+        "front": "Taruca oder Nordandenhirsch.",
+        "back": "Gebirgszug Cordón de Famatina.",
+        "detail": "Das Tierporträt wird im Hochformat betrachtet. Der Lebensraum auf der Rückseite ist dagegen quer angelegt. Diese Serie zeigt heimische Tiere Argentiniens.",
+        "issued": "18.12.2018",
+        "color": "Violett",
+        "material": "Baumwollpapier",
+        "more": [
+          "ar-issue"
+        ]
+      },
+      "200": {
+        "source": "ar-an-200",
+        "front": "Südkaper.",
+        "back": "Fortpflanzungs- und Aufzuchtgebiet des Südkapers.",
+        "detail": "Das Tierporträt wird im Hochformat betrachtet. Der Lebensraum auf der Rückseite ist dagegen quer angelegt. Diese Serie zeigt heimische Tiere Argentiniens.",
+        "issued": "26.10.2016",
+        "color": "Blau",
+        "material": "Baumwollpapier",
+        "more": [
+          "ar-issue"
+        ]
+      },
+      "500": {
+        "source": "ar-an-500",
+        "front": "Jaguar, in der Quelle „Yaguareté“.",
+        "back": "Dschungel als Lebensraum des Jaguars.",
+        "detail": "Das Tierporträt wird im Hochformat betrachtet. Der Lebensraum auf der Rückseite ist dagegen quer angelegt. Diese Serie zeigt heimische Tiere Argentiniens.",
+        "issued": "29.06.2016",
+        "color": "Grün",
+        "material": "Baumwollpapier",
+        "more": [
+          "ar-issue"
+        ]
+      },
+      "1000": {
+        "source": "ar-an-1000",
+        "front": "Hornero (Rosttöpfer).",
+        "back": "Die Pampas-Ebene.",
+        "detail": "Das Tierporträt wird im Hochformat betrachtet. Der Lebensraum auf der Rückseite ist dagegen quer angelegt. Diese Serie zeigt heimische Tiere Argentiniens.",
+        "issued": "30.11.2017",
+        "color": "Orange",
+        "material": "Baumwollpapier",
+        "more": [
+          "ar-issue"
+        ]
+      }
+    },
+    "jp:c": {
+      "10000": {
+        "source": "boj-c10000",
+        "front": "Porträt von Prinz Shōtoku.",
+        "issued": "01.12.1958",
+        "detail": "Historischer Schein der Serie C. Die Bank of Japan stellte die Ausgabe dieses Entwurfs am 04.01.1986 ein.",
+        "more": [
+          "boj-c"
+        ]
+      },
+      "5000": {
+        "source": "boj-c5000",
+        "front": "Porträt von Prinz Shōtoku.",
+        "issued": "01.10.1957",
+        "detail": "Historischer Schein der Serie C. Die Bank of Japan stellte die Ausgabe dieses Entwurfs am 04.01.1986 ein.",
+        "more": [
+          "boj-c"
+        ]
+      },
+      "1000": {
+        "source": "boj-c1000",
+        "front": "Porträt von Itō Hirobumi.",
+        "issued": "01.11.1963",
+        "detail": "Historischer Schein der Serie C. Die Bank of Japan stellte die Ausgabe dieses Entwurfs am 04.01.1986 ein. Die Bank of Japan nennt eine ab Juli 1976 ausgegebene Variante mit blauer Seriennummer.",
+        "more": [
+          "boj-c"
+        ]
+      },
+      "500": {
+        "source": "boj-c500",
+        "front": "Porträt von Iwakura Tomomi.",
+        "issued": "01.11.1969",
+        "detail": "Historischer Schein der Serie C. Die Bank of Japan stellte die Ausgabe dieses Entwurfs am 01.04.1994 ein.",
+        "more": [
+          "boj-c"
+        ]
+      }
+    },
+    "jp:b": {
+      "1000": {
+        "source": "boj-b1000",
+        "front": "Porträt von Prinz Shōtoku.",
+        "issued": "01.07.1950",
+        "detail": "Historischer Schein der Serie B. Die Bank of Japan stellte die Ausgabe dieses Entwurfs am 04.01.1965 ein."
+      },
+      "500": {
+        "source": "boj-b500",
+        "front": "Porträt von Iwakura Tomomi.",
+        "issued": "02.04.1951",
+        "detail": "Historischer Schein der Serie B. Die Bank of Japan stellte die Ausgabe dieses Entwurfs am 04.01.1971 ein."
+      },
+      "100": {
+        "source": "boj-b100",
+        "front": "Porträt von Itagaki Taisuke.",
+        "issued": "01.12.1953",
+        "detail": "Historischer Schein der Serie B. Die Bank of Japan stellte die Ausgabe dieses Entwurfs am 01.08.1974 ein."
+      },
+      "50": {
+        "source": "boj-b50",
+        "front": "Porträt von Takahashi Korekiyo.",
+        "issued": "01.12.1951",
+        "detail": "Historischer Schein der Serie B. Die Bank of Japan stellte die Ausgabe dieses Entwurfs am 01.10.1958 ein."
+      }
+    },
+    "jp:a": {
+      "100": {
+        "source": "boj-a100",
+        "front": "Porträt von Prinz Shōtoku.",
+        "issued": "25.02.1946",
+        "detail": "Historischer Schein der Serie A. Die Bank of Japan stellte die Ausgabe dieses Entwurfs am 05.06.1956 ein. Die japanische Zentralbank unterscheidet diese Ausgabe von einem ähnlich gestalteten, ungültigen Vorgänger."
+      },
+      "10": {
+        "source": "boj-a10",
+        "front": "Japanisches Parlamentsgebäude.",
+        "issued": "25.02.1946",
+        "detail": "Historischer Schein der Serie A. Die Bank of Japan stellte die Ausgabe dieses Entwurfs am 01.04.1955 ein."
+      },
+      "5": {
+        "source": "boj-a5",
+        "front": "Verziertes Muster statt eines Porträts.",
+        "issued": "05.03.1946",
+        "detail": "Historischer Schein der Serie A. Die Bank of Japan stellte die Ausgabe dieses Entwurfs am 01.04.1955 ein."
+      },
+      "1": {
+        "source": "boj-a1",
+        "front": "Porträt von Ninomiya Sontoku.",
+        "issued": "19.03.1946",
+        "detail": "Historischer Schein der Serie A. Die Bank of Japan stellte die Ausgabe dieses Entwurfs am 01.10.1958 ein."
+      }
+    },
+    "ca:silver-jubilee": {
+      "25": {
+        "source": "ca-museum-jubilee",
+        "back": "Windsor Castle in England.",
+        "issued": "1935",
+        "detail": "Die Sonderausgabe erinnert an das 25-jährige Regierungsjubiläum von König George V. und Königin Mary. Laut Bank of Canada Museum ist Windsor Castle das einzige Motiv von außerhalb Kanadas auf staatlichem kanadischem Geld."
+      }
+    },
+    "co:2016": {
+      "2000": {
+        "source": "co-series",
+        "front": "Die Künstlerin Débora Arango, Blätter und Frucht des Lechoso-Baumes und ein Kardinalvogel.",
+        "back": "Caño Cristales, der „Fluss der fünf Farben“, mit Vögeln über einer Baumkrone.",
+        "detail": "Der Zweitausender war der fünfte Schein der neuen Serie.",
+        "issued": "29.11.2016",
+        "color": "Blau",
+        "more": [
+          "co-faq"
+        ]
+      },
+      "5000": {
+        "source": "co-series",
+        "front": "Der Dichter José Asunción Silva, begleitet von einer Puya-Pflanze und einer Hummel.",
+        "back": "Kolumbianische Páramo-Landschaft.",
+        "detail": "Die Motive verbinden einen Dichter des Landes mit der Hochgebirgslandschaft.",
+        "issued": "09.11.2016",
+        "color": "Braun",
+        "more": [
+          "co-faq"
+        ]
+      },
+      "10000": {
+        "source": "co10",
+        "front": "Die Anthropologin Virginia Gutiérrez, ein Laubfrosch und die Blüte einer Riesenseerose.",
+        "back": "Szene aus dem Amazonasgebiet.",
+        "detail": "Zu den Inschriften auf der Rückseite gehören Teile der Widmung aus Gutiérrez’ Buch „Familia y cultura en Colombia“. Mit dieser Stückelung komplettierte die Zentralbank die Serie.",
+        "issued": "07.12.2016",
+        "color": "Rot",
+        "more": [
+          "co-faq"
+        ]
+      },
+      "20000": {
+        "source": "co20",
+        "front": "Der frühere Präsident Alfonso López Michelsen, die Frucht des Anón und ein Ohrring der Zenú.",
+        "back": "Die Kanäle von La Mojana und ein Sombrero Vueltiao.",
+        "detail": "Das Hutmotiv ist im Gesetz ausdrücklich vorgesehen. Der Zwanzigtausender war nach dem Hunderttausender der zweite ausgegebene Wert der neuen Serie.",
+        "issued": "30.06.2016",
+        "more": [
+          "co-faq"
+        ]
+      },
+      "50000": {
+        "source": "co50",
+        "front": "Der Literaturnobelpreisträger Gabriel García Márquez.",
+        "back": "Terrassen der Ciudad Perdida sowie Personen und Häuser der Tayrona-Kultur.",
+        "detail": "Das Porträt des Schriftstellers wurde in die Gestaltung aufgenommen, um ihn entsprechend einem Gesetz des kolumbianischen Kongresses zu ehren.",
+        "issued": "19.08.2016",
+        "more": [
+          "co-faq"
+        ]
+      },
+      "100000": {
+        "source": "co-series",
+        "front": "Der frühere Präsident Carlos Lleras Restrepo, ein Barranquero-Vogel und eine Sietecueros-Blüte.",
+        "back": "Das Valle de Cocora in Quindío mit der Wachspalme, dem Nationalbaum Kolumbiens.",
+        "detail": "Dieser Schein eröffnete die 2016 eingeführte Banknotenfamilie.",
+        "issued": "31.03.2016",
+        "more": [
+          "co-faq"
+        ]
+      }
+    },
+    "hu:2014": {
+      "500": {
+        "source": "mnb-new-500",
+        "issued": "04.07.2018 (Ausgabedatum laut MNB)",
+        "front": "Ferenc II. Rákóczi.",
+        "back": "Burg Sárospatak."
+      },
+      "1000": {
+        "source": "mnb-new-1000",
+        "issued": "24.08.2017 (Ausgabedatum laut MNB)",
+        "front": "König Matthias Corvinus.",
+        "back": "Herkulesbrunnen im Renaissancepalast von Visegrád."
+      },
+      "2000": {
+        "source": "mnb-new-2000",
+        "issued": "15.11.2016 (Ausgabedatum laut MNB)",
+        "front": "Fürst Gábor Bethlen.",
+        "back": "Gábor Bethlen im Kreis seiner Gelehrten."
+      },
+      "5000": {
+        "source": "mnb-new-5000",
+        "issued": "15.11.2016 (Ausgabedatum laut MNB)",
+        "front": "Graf István Széchenyi.",
+        "back": "Das Schloss der Familie Széchenyi in Nagycenk."
+      },
+      "10000": {
+        "source": "mnb-new-10000",
+        "issued": "02.09.2014 (Ausgabedatum laut MNB)",
+        "front": "König Stephan.",
+        "back": "Ansicht von Esztergom."
+      },
+      "20000": {
+        "source": "mnb-new-20000",
+        "issued": "25.09.2015 (Ausgabedatum laut MNB)",
+        "front": "Ferenc Deák.",
+        "back": "Ehemaliges Abgeordnetenhaus."
+      }
+    },
+    "ke:2019": {
+      "50": {
+        "source": "cbk-gen",
+        "issued": "2019",
+        "front": "Das Kenyatta International Conference Centre und eine Taube als Symbol des Friedens.",
+        "back": "Erneuerbare Energie, unter anderem mit Windkraft und Solarenergie.",
+        "detail": "Die Serie von 2019 zeigt auf den Rückseiten je einen anderen Themenbereich. Eine aktualisierte Fassung mit denselben Hauptmotiven erschien 2024."
+      },
+      "100": {
+        "source": "cbk-gen",
+        "issued": "2019",
+        "front": "Das Kenyatta International Conference Centre und eine Taube als Symbol des Friedens.",
+        "back": "Landwirtschaft.",
+        "detail": "Die Serie von 2019 zeigt auf den Rückseiten je einen anderen Themenbereich. Eine aktualisierte Fassung mit denselben Hauptmotiven erschien 2024."
+      },
+      "200": {
+        "source": "cbk-gen",
+        "issued": "2019",
+        "front": "Das Kenyatta International Conference Centre und eine Taube als Symbol des Friedens.",
+        "back": "Soziale Dienste, mit Motiven zu Gesundheitswesen, Bildung und Leichtathletik.",
+        "detail": "Die Serie von 2019 zeigt auf den Rückseiten je einen anderen Themenbereich. Eine aktualisierte Fassung mit denselben Hauptmotiven erschien 2024."
+      },
+      "500": {
+        "source": "cbk-gen",
+        "issued": "2019",
+        "front": "Das Kenyatta International Conference Centre und eine Taube als Symbol des Friedens.",
+        "back": "Tourismus.",
+        "detail": "Die Serie von 2019 zeigt auf den Rückseiten je einen anderen Themenbereich. Eine aktualisierte Fassung mit denselben Hauptmotiven erschien 2024."
+      },
+      "1000": {
+        "source": "cbk-gen",
+        "issued": "2019",
+        "front": "Das Kenyatta International Conference Centre und eine Taube als Symbol des Friedens.",
+        "back": "Staatsführung und öffentliche Institutionen.",
+        "detail": "Die Serie von 2019 zeigt auf den Rückseiten je einen anderen Themenbereich. Eine aktualisierte Fassung mit denselben Hauptmotiven erschien 2024."
+      }
+    },
+    "ke:2024": {
+      "50": {
+        "source": "cbk-24",
+        "issued": "2024 (Druckjahr der Aktualisierung)",
+        "front": "Das Kenyatta International Conference Centre und eine Taube als Symbol des Friedens.",
+        "back": "Erneuerbare Energie, unter anderem mit Windkraft und Solarenergie.",
+        "detail": "An den Hauptmotiven allein ist die Ausgabe nicht zu erkennen: Sie stimmen mit 2019 überein. Geändert wurden unter anderem die Unterschriften, das aufgedruckte Jahr und die Sicherheitsfäden.",
+        "more": [
+          "cbk-gen"
+        ]
+      },
+      "100": {
+        "source": "cbk-24",
+        "issued": "2024 (Druckjahr der Aktualisierung)",
+        "front": "Das Kenyatta International Conference Centre und eine Taube als Symbol des Friedens.",
+        "back": "Landwirtschaft.",
+        "detail": "An den Hauptmotiven allein ist die Ausgabe nicht zu erkennen: Sie stimmen mit 2019 überein. Geändert wurden unter anderem die Unterschriften, das aufgedruckte Jahr und die Sicherheitsfäden.",
+        "more": [
+          "cbk-gen"
+        ]
+      },
+      "200": {
+        "source": "cbk-24",
+        "issued": "2024 (Druckjahr der Aktualisierung)",
+        "front": "Das Kenyatta International Conference Centre und eine Taube als Symbol des Friedens.",
+        "back": "Soziale Dienste, mit Motiven zu Gesundheitswesen, Bildung und Leichtathletik.",
+        "detail": "An den Hauptmotiven allein ist die Ausgabe nicht zu erkennen: Sie stimmen mit 2019 überein. Geändert wurden unter anderem die Unterschriften, das aufgedruckte Jahr und die Sicherheitsfäden.",
+        "more": [
+          "cbk-gen"
+        ]
+      },
+      "500": {
+        "source": "cbk-24",
+        "issued": "2024 (Druckjahr der Aktualisierung)",
+        "front": "Das Kenyatta International Conference Centre und eine Taube als Symbol des Friedens.",
+        "back": "Tourismus.",
+        "detail": "An den Hauptmotiven allein ist die Ausgabe nicht zu erkennen: Sie stimmen mit 2019 überein. Geändert wurden unter anderem die Unterschriften, das aufgedruckte Jahr und die Sicherheitsfäden.",
+        "more": [
+          "cbk-gen"
+        ]
+      },
+      "1000": {
+        "source": "cbk-24",
+        "issued": "2024 (Druckjahr der Aktualisierung)",
+        "front": "Das Kenyatta International Conference Centre und eine Taube als Symbol des Friedens.",
+        "back": "Staatsführung und öffentliche Institutionen.",
+        "detail": "An den Hauptmotiven allein ist die Ausgabe nicht zu erkennen: Sie stimmen mit 2019 überein. Geändert wurden unter anderem die Unterschriften, das aufgedruckte Jahr und die Sicherheitsfäden.",
+        "more": [
+          "cbk-gen"
+        ]
+      }
+    },
+    "gh:heritage": {
+      "20": {
+        "source": "gh-heritage-20",
+        "issued": "01.12.2026",
+        "front": "Porträt des Komponisten und Musikpädagogen Ephraim Amu (1899–1995).",
+        "back": "Das Nationaltheater in Accra.",
+        "detail": "Die 20-Cedi-Note steht für Kunst und Kultur. Das Adinkra-Zeichen Dono bezeichnet eine Trommel und verweist auf Rhythmus und die musikalischen Traditionen Ghanas. Im Wasserzeichen sind Kakaofrüchte am Zweig zu sehen.",
+        "more": [
+          "bog-start"
+        ]
+      },
+      "100": {
+        "source": "gh-heritage-100",
+        "issued": "01.12.2026",
+        "front": "Porträt von Kofi Annan (1938–2018), dem früheren Generalsekretär der Vereinten Nationen.",
+        "back": "Das Kofi Annan International Peacekeeping Training Centre in Accra.",
+        "detail": "Unter dem Leitmotiv „Fortschritt durch Frieden“ verbindet die Note Annans diplomatische Arbeit mit dem ihm gewidmeten Ausbildungszentrum. Auf dem Schein steht das Adinkra-Zeichen Bi Nka Bi für Frieden und Harmonie. 2001 erhielten Annan und die Vereinten Nationen gemeinsam den Friedensnobelpreis.",
+        "more": [
+          "bog-start"
+        ]
+      },
+      "200": {
+        "source": "gh-heritage-200",
+        "issued": "01.12.2026",
+        "front": "Porträt von Kwame Nkrumah (1909–1972), Ghanas erstem Premierminister und Präsidenten.",
+        "back": "Das Kwame-Nkrumah-Mausoleum in Accra.",
+        "detail": "Das Thema dieses Scheins ist staatliche Selbstbestimmung. Nkrumah führte Ghana 1957 in die Unabhängigkeit. Das Adinkra-Zeichen Adinkrahene steht für Autorität und Führung. Die Form des Mausoleums erinnert an ein umgedrehtes Staatsschwert.",
+        "more": [
+          "bog-start"
+        ]
       }
     }
   }

@@ -9,7 +9,7 @@ import { usePhotos } from '../lib/usePhotos';
 import { decimal, NOTE_LIMIT, parseEur, TEXT_LIMIT } from '../lib/model';
 import type { Note, PhotoChanges, Series, SeriesIdentity, Side } from '../lib/model';
 import type { CatalogEntry } from '../lib/catalog';
-import { albumPath, BackLink, ErrorMessage, Field, Icon, IdentityFields, PageTitle, PhotoImage } from './ui';
+import { albumPath, BackLink, ErrorMessage, Field, Icon, IdentityFields, PhotoImage } from './ui';
 
 type TextKey = 'denomination' | 'year' | 'serial' | 'originNote' | 'frontMotif' | 'frontNote' | 'backMotif' | 'backNote' | 'eurCents' | 'condition';
 function initialFields(note?: Note, preset = ''): Record<TextKey, string> {
@@ -112,8 +112,6 @@ export function NoteForm({ series, note, initialSeries, catalogEntry, preset = '
   }
   return <>
     {catalogEntry ? <Link className="btn quiet compact" to="/katalog">← Zum Weltkatalog</Link> : <BackLink id={initialSeries?.id} />}
-    <PageTitle kicker="BANKNOTE" title={note ? 'Schein bearbeiten' : 'Schein hinzufügen'}
-      description="Für einen Eintrag reichen Land, Währung, Serie und Nennwert. Alles andere ist optional." />
     {catalogEntry && <p className="inline-message">Aus dem Weltkatalog vorausgefüllt. Erst „Schein speichern“ legt dein Exemplar an.</p>}
     <form onSubmit={submit} className="form-stack">
       <fieldset disabled={busy} className="panel form-panel">

@@ -1,8 +1,5 @@
 /* Weltkatalog – benutzt Karten, Buttons und Felder der bestehenden App. */
-.catalog-intro, .catalog-filters { padding: clamp(1rem, 3vw, 1.5rem); margin-block: 1rem; }
-.catalog-counts { display: flex; flex-wrap: wrap; gap: .75rem 2rem; margin-bottom: .75rem; }
-.catalog-counts span { display: grid; gap: .125rem; font-size: .87rem; }
-.catalog-counts strong { font-size: clamp(1.5rem, 4vw, 2rem); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.catalog-filters { padding: clamp(1rem, 3vw, 1.5rem); margin-block: 1rem; }
 .catalog-intro p + p { margin-top: .4rem; }
 .catalog-filters .btn { margin-top: .6rem; }
 .catalog-filters input, .catalog-filters select { min-width: 0; }
@@ -12,8 +9,6 @@
 .catalog-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .55rem; font-size: .78rem; font-weight: 800; }
 .catalog-code { padding: .18rem .43rem; font-size: .72rem; border-radius: .4rem; background: var(--mint); color: var(--accent); }
 .catalog-card h2 { font-weight: 800; font-size: 1.08rem; line-height: 1.28; }
-.catalog-card-sub, .catalog-values-label { font-size: .79rem; color: var(--muted); }
-.catalog-values-label { margin-top: .45rem; }
 .catalog-values, .catalog-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; }
 .catalog-values { margin: .2rem 0 .65rem; padding: 0; list-style-type: none; }
 .catalog-value { display: inline-flex; align-items: center; justify-content: center; gap: .25rem; min-block-size: 2.5rem; min-inline-size: 2.5rem; padding: .3rem .5rem; border: 1px solid var(--control-line); border-radius: .4rem; font-weight: 800; font-variant-numeric: tabular-nums; }
@@ -25,38 +20,41 @@
 
 .catalog-value { min-block-size:44px; min-inline-size:44px; color:var(--ink); background:var(--recess); }
 .catalog-value.is-owned { color:var(--accent); }
-.catalog-value.has-profile { border-color:#b89b68; }
-.catalog-profile-dot { width:.42rem; height:.42rem; border-radius:50%; background:var(--gold); margin-inline-start:2px; flex:none; }
-.catalog-profile-counter strong { color:var(--gold); }
-.catalog-profile-coverage { color:var(--gold); font-size:.76rem; margin:0 0 .45rem; }
 .catalog-filter-actions { display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px; margin-top:.75rem; }
 .catalog-filter-actions .btn { margin:0; }
 .catalog-profile-toggle { display:flex; align-items:center; min-height:44px; gap:.55rem; color:var(--ink); font-weight:650; font-size:.85rem; cursor:pointer; }
 .catalog-profile-toggle input { width:1.1rem; height:1.1rem; accent-color:var(--aqua); }
-.bank-profile { box-sizing:border-box; position:fixed; inset:0; margin:auto; width:min(36rem, calc(100% - 24px)); max-width:none; max-height:calc(100% - 24px); max-height:calc(100dvh - 24px); overscroll-behavior:contain; overflow:auto; border:1px solid var(--control-line); border-radius:1.2rem; color:var(--ink); background:var(--panel); box-shadow:0 24px 64px #060c18b0; text-align:left; }
-.bank-profile::backdrop { background:#090f1bcb; }
-.bank-profile-content { padding:clamp(1rem,4vw,1.6rem); }
+.bank-profile { box-sizing:border-box; padding:0; position:fixed; inset:0; margin:auto; width:min(36rem, calc(100% - 24px)); max-width:none; max-height:calc(100% - 28px); max-height:calc(100dvh - 28px); overscroll-behavior:contain; overflow:hidden; border:1px solid var(--control-line); border-radius:1.2rem; color:var(--ink); background:var(--panel); box-shadow:0 24px 64px #060c18b0; text-align:left; }
+.bank-profile::backdrop { background:rgb(3 8 16 / .87); backdrop-filter:blur(3px); }
+.bank-profile-content { box-sizing:border-box; display:flex; flex-direction:column; max-height:calc(100dvh - 30px); padding:clamp(1.05rem,4vw,1.6rem); }
+.bank-profile-main { overflow:auto; min-height:0; overscroll-behavior:contain; scrollbar-width:auto; padding:0 .25rem .25rem 0; }
+.bank-profile-header,.bank-profile-actions { flex:none; }
 .bank-profile-header { display:flex; justify-content:space-between; align-items:flex-start; gap:.65rem; }
 .bank-profile-header .eyebrow { color:var(--gold); margin:0 0 .35rem; }
 .bank-profile-header h2 { font-size:clamp(1.9rem,7vw,2.9rem); margin:0; line-height:1.05; }
 .bank-profile-header .btn { flex-shrink:0; min-height:44px; }
 .bank-profile-series { color:var(--muted); margin-top:.45rem; overflow-wrap:anywhere; }
 .bank-profile-facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(12rem,100%),1fr)); gap:.55rem; margin:1rem 0 0; }
-.bank-profile-facts > div,.bank-profile-empty { padding:.7rem .85rem; background:var(--recess); border:1px solid var(--line); border-radius:.75rem; }
+.bank-profile-facts > div { padding:.7rem .85rem; background:var(--recess); border:1px solid var(--line); border-radius:.75rem; }
 .bank-profile-facts dt { color:var(--accent); font-weight:740; font-size:.8rem; margin-bottom:.25rem; }
-.bank-profile-facts dd,.bank-profile-detail,.bank-profile-empty { margin:0; font-size:.93rem; line-height:1.52; }
-.bank-profile-detail,.bank-profile-empty { margin-top:.85rem; }
+.bank-profile-facts dd,.bank-profile-detail { margin:0; font-size:.93rem; line-height:1.52; }
+.bank-profile-detail { margin-top:.85rem; }
 .bank-profile-reference { color:var(--muted); font-size:.8rem; margin-top:.85rem; }
 .bank-profile-reference a { color:var(--accent); text-decoration:underline; text-underline-offset:.17em; overflow-wrap:anywhere; }
 .bank-profile-actions { display:flex; margin-top:1rem; border-top:1px solid var(--line); padding-top:.85rem; }
 @media(max-width:540px) {
-  .catalog-counts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem .8rem; }
-  .catalog-counts span { font-size:.74rem; }
   .catalog-card { padding:.9rem; }
-  .bank-profile { inset:auto 0 max(8px,env(safe-area-inset-bottom)); margin-inline:auto; }
+  .bank-profile { width:calc(100% - 20px); }
   .bank-profile-actions .btn { width:100%; }
 }
 
 .catalog-intro p { line-height:1.62; }
-.catalog-card-sub,.catalog-values-label,.catalog-profile-coverage { font-size:.82rem; }
 .catalog-profile-toggle input { width:1.2rem; height:1.2rem; }
+
+.bank-profile-quick { display:flex; gap:8px 22px; flex-wrap:wrap; padding:10px 0; margin:0; border-block:1px solid var(--line); }
+.bank-profile-quick dt { font-size:.77rem; color:var(--muted); }
+.bank-profile-quick dd { margin:2px 0 0; font-weight:730; }
+.bank-profile-detail { line-height:1.6; }
+.bank-profile-reference ul { margin:6px 0 0; padding-left:1.2em; list-style:disc; }
+
+.bank-profile-main:focus-visible { outline:2px solid var(--aqua); outline-offset:-2px; border-radius:5px; }

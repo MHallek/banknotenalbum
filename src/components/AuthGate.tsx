@@ -25,8 +25,8 @@ function Login() {
     } finally { setBusy(false); }
   }
   return <main className="shell-width app-main auth-page">
-    <PageTitle kicker="PRIVATE SAMMLUNG" title="Banknotenalbum" description="Melde dich an, um deine Sammlung zu öffnen – am Handy oder am Rechner." />
-    <form onSubmit={submit} className="panel content-panel auth-card" aria-label="Am Banknotenalbum anmelden">
+    <form onSubmit={submit} className="panel content-panel auth-card" aria-labelledby="login-title">
+      <h1 id="login-title" className="auth-title">Banknotenalbum</h1>
       <Field label="E-Mail-Adresse"><input name="email" type="email" autoComplete="username" required disabled={busy} /></Field>
       <Field label="Passwort"><input name="password" type="password" autoComplete="current-password" required disabled={busy} /></Field>
       <ErrorMessage text={error} />

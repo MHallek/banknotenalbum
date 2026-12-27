@@ -55,7 +55,7 @@ function PrintChart({ bins, current, change, country }: { bins: Bin[]; current?:
   if (country) timeParams.set('land', country);
   if (current !== undefined) timeParams.set('dekade', String(current));
   return <section className="panel ins-card ins-years" aria-labelledby="ins-year-title">
-    <header className="ins-card-head"><div><p className="ins-kicker">ZEITLICHE VERTEILUNG</p><h2 id="ins-year-title">Druckjahre</h2><p>Ein Balken pro vertretenem Jahrzehnt. Antippen zum Filtern.</p></div><Link className="ins-text-link" to={`/zeitmaschine${timeParams.size ? `?${timeParams}` : ''}`}>Zeitmaschine <span aria-hidden="true">↗</span></Link></header>
+    <header className="ins-card-head"><div><p className="ins-kicker">ZEITLICHE VERTEILUNG</p><h2 id="ins-year-title">Druckjahre</h2></div><Link className="ins-text-link" to={`/zeitmaschine${timeParams.size ? `?${timeParams}` : ''}`}>Zeitmaschine <span aria-hidden="true">↗</span></Link></header>
     {showing.length ? <><p className="ins-axis-caption">Exemplare</p><div className="ins-plot" aria-label="Anzahl der Exemplare nach Druckjahrzehnt" role="group">
       <div className="ins-y-scale" aria-hidden="true"><span>{fmt(ceiling)}</span><span>0</span></div>
       <div className="ins-bars" style={{ gridTemplateColumns: `repeat(${showing.length}, minmax(0, 1fr))` }}>
@@ -80,7 +80,7 @@ function HorizontalBins({ bins, current, change }: { bins: Bin[]; current?: Buck
 function ConditionChart({ bins, current, change }: { bins: Bin[]; current?: Bucket; change: (key: Bucket) => void }) {
   const max = Math.max(1, ...bins.map(row => row.count));
   return <section className="panel ins-card" aria-labelledby="ins-condition-title">
-    <header className="ins-card-head"><div><p className="ins-kicker">ERHALTUNG</p><h2 id="ins-condition-title">Zustand</h2><p>0 = perfekt · 10 = sehr schlecht</p></div></header>
+    <header className="ins-card-head"><div><p className="ins-kicker">ERHALTUNG</p><h2 id="ins-condition-title">Zustand</h2></div></header>
     <div className="ins-conditions" role="group" aria-label="Exemplare je Zustandsnote">
       {bins.filter(bin => bin.key !== UNKNOWN).map(bin => <button className="ins-grade" type="button" key={bin.key} aria-label={`${bin.label}: ${fmt(bin.count)} Exemplare`} aria-pressed={current === bin.key} disabled={!bin.count && current !== bin.key} onClick={() => change(bin.key)}>
         <span>{bin.key}</span><strong>{fmt(bin.count)}</strong><span className="ins-grade-tick" style={{ width: `${bin.count / max * 100}%` }} aria-hidden="true"/>
@@ -95,7 +95,7 @@ function Ranking({ rows, level, drill }: { rows: DataRow[]; level: number; drill
   const score = (row: DataRow) => amount === 'copies' ? row.matched.copies : Number(row.matched.cents);
   const max = ranked.length ? score(ranked[0]) || 1 : 1;
   return <section className="panel ins-card ins-ranking" aria-labelledby="ins-rank-title">
-    <header className="ins-card-head"><div><p className="ins-kicker">VERTEILUNG</p><h2 id="ins-rank-title">{plural[level]} im Vergleich</h2><p>{level < 3 ? 'Wähle einen Eintrag, um tiefer zu zoomen.' : 'Nennwerte in der ausgewählten Serie.'}</p></div></header>
+    <header className="ins-card-head"><div><p className="ins-kicker">VERTEILUNG</p><h2 id="ins-rank-title">{plural[level]} im Vergleich</h2></div></header>
     <div className="ins-toggle" role="group" aria-label="Ranking-Kennzahl">
       <button type="button" aria-pressed={amount === 'copies'} onClick={() => setAmount('copies')}>Exemplare</button>
       <button type="button" aria-pressed={amount === 'value'} onClick={() => setAmount('value')}>EUR-Wert</button>
@@ -166,8 +166,8 @@ export function Statistics({ countries, loadedAt }: { countries: CountryGroup[];
   const drill = (key: string) => setScope(nextScope(scope, key));
   function pick(kind: Facet, value: Bucket) { setFacets(state => ({ ...state, [kind]: state[kind] === value ? undefined : value })); }
   return <div className="ins-page">
-    <header className="ins-hero"><div><p className="ins-kicker">SAMMLUNGSÜBERSICHT</p><h1>Statistik</h1><p>Was du schon gesammelt hast – und welche Scheine noch fehlen.</p></div>
-      <div className="ins-stamp"><span>Datenstand · Supabase</span><time dateTime={new Date(loadedAt).toISOString()}>{timestamp.format(loadedAt)} Uhr</time></div></header>
+    <div className="ins-hero compact-tools">
+      <div className="ins-stamp"><span>Datenstand · Supabase</span><time dateTime={new Date(loadedAt).toISOString()}>{timestamp.format(loadedAt)} Uhr</time></div></div>
     {!countries.length ? <section className="panel empty-state"><h2>Dein Album ist noch leer</h2><p>Sobald du Scheine sammelst oder Soll-Nennwerte festlegst, siehst du hier die Auswertung.</p><Link className="btn primary" to="/neu">Schein hinzufügen</Link><Link className="btn secondary" to="/serie/neu">Sammelziel anlegen</Link></section> : <>
       <section className="panel ins-filter" aria-label="Statistik filtern">
         <div className="ins-selects">
@@ -190,7 +190,7 @@ export function Statistics({ countries, loadedAt }: { countries: CountryGroup[];
       <div className="ins-feature-grid"><PrintChart key={JSON.stringify(scope)} bins={years} current={facets.decade} change={value => pick('decade', value)} country={scope.country}/>
         <Ranking rows={data.rows} level={level} drill={drill}/></div>
       <div className="ins-detail-grid"><ConditionChart bins={conditions} current={facets.condition} change={value => pick('condition', value)}/>
-        <section className="panel ins-card" aria-labelledby="ins-value-title"><header className="ins-card-head"><div><p className="ins-kicker">MANUELLE BEWERTUNG</p><h2 id="ins-value-title">Wertverteilung</h2><p>Nach EUR-Angabe je Schein. Ein Wert von 0 € ist eine Angabe.</p></div></header>
+        <section className="panel ins-card" aria-labelledby="ins-value-title"><header className="ins-card-head"><div><p className="ins-kicker">MANUELLE BEWERTUNG</p><h2 id="ins-value-title">Wertverteilung</h2></div></header>
           <HorizontalBins bins={values} current={facets.value} change={value => pick('value', value)}/></section></div>
       <section className="panel ins-card ins-goals" aria-labelledby="ins-goals-title">
         <div className="ins-goals-overview"><header className="ins-card-head"><div><p className="ins-kicker">SOLL & IST</p><h2 id="ins-goals-title">Sammelziele</h2><p>{data.targets ? `${fmt(data.complete)} von ${fmt(data.targets)} Serien mit Soll-Nennwerten komplett` : 'Noch keine Serien mit Soll-Nennwerten'}</p></div></header><ProgressRing owned={metrics.owned} total={metrics.total}/>
