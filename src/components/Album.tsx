@@ -5,23 +5,25 @@ import { db, errorText, loadStarterData, startEmpty } from '../lib/db';
 import { albumSlots, countryLetter, formatDenomination, sumMetrics } from '../lib/model';
 import type { CountryGroup, Note, Series } from '../lib/model';
 import { CountryIndex } from './CountryIndex';
+import { Vitrine } from './Vitrine';
 import { ErrorMessage, Icon, PageTitle, PhotoImage, Progress, Summary } from './ui';
 
-function NoteCard({ note, currency }: { note: Note; currency: string }) {
+function NoteCard({ note, currency, open }: { note: Note; currency: string; open: () => void }) {
   const photos = useLiveQuery(() => db.photos.get(note.id), [note.id]);
-  return <Link className="note-card owned-card" to={`/schein/${note.id}`} aria-label={`${formatDenomination(note.denomination)} · ${currency}${note.serial ? ` · ${note.serial}` : ''} bearbeiten`}>
-    <div className={`note-art${photos?.front && photos?.back ? ' pair' : ''}`}>
+  return <button type="button" className="note-card owned-card" aria-haspopup="dialog" onClick={open}
+    aria-label={`${formatDenomination(note.denomination)} · ${currency}${note.serial ? ` · ${note.serial}` : ''} in der Vitrine ansehen`}>
+    <span className={`note-art${photos?.front && photos?.back ? ' pair' : ''}`}>
       <PhotoImage blob={photos?.front ?? photos?.back} alt={photos?.front ? 'Vorderseite' : 'Rückseite'} lazy />
       {photos?.front && photos.back && <PhotoImage blob={photos.back} alt="Rückseite" lazy />}
-    </div>
-    <div className="note-body">
-      <div className="note-value"><strong>{formatDenomination(note.denomination)}</strong><small>{currency}</small></div>
+    </span>
+    <span className="note-body">
+      <span className="note-value"><strong>{formatDenomination(note.denomination)}</strong><small>{currency}</small></span>
       <span className="chip is-owned"><Icon name="check" size={13} /> Vorhanden</span>
-      {(note.year || note.serial || note.frontMotif || note.backMotif) && <p className="note-detail">
+      {(note.year || note.serial || note.frontMotif || note.backMotif) && <span className="note-detail">
         {[note.year, note.serial, note.frontMotif || note.backMotif].filter(Boolean).join(' · ')}
-      </p>}
-    </div>
-  </Link>;
+      </span>}
+    </span>
+  </button>;
 }
 function MissingCard({ series, value }: { series: Series; value: string }) {
   const query = new URLSearchParams({ serie: series.id, nennwert: value });
@@ -38,6 +40,7 @@ export function Album({ countries, onboarded }: { countries: CountryGroup[]; onb
   const [letter, setLetter] = useState('');
   const [country, setCountry] = useState('');
   const [search, setSearch] = useState('');
+  const [vitrine, setVitrine] = useState<{ seriesId: string; startId: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [params, setParams] = useSearchParams();
@@ -65,6 +68,9 @@ export function Album({ countries, onboarded }: { countries: CountryGroup[]; onb
     ...currency, series: currency.series.map(group => ({ ...group, lots: albumSlots(group, search) }))
       .filter(group => !searching || group.lots.length),
   })).filter(currency => currency.series.length) })).filter(row => row.currencies.length);
+  const vitrineGroup = vitrine ? filtered.flatMap(row => row.currencies.flatMap(currency => currency.series))
+    .find(group => group.series.id === vitrine.seriesId) : undefined;
+  const vitrineNotes = vitrineGroup?.lots.flatMap(([, copies]) => copies) ?? [];
   const resultCount = searching ? filtered.reduce((count, row) => count + row.currencies.reduce((sum, currency) =>
     sum + currency.series.reduce((total, group) => total + group.lots.reduce((n, [, copies]) => n + copies.length, 0), 0), 0), 0) : 0;
 
@@ -98,22 +104,31 @@ export function Album({ countries, onboarded }: { countries: CountryGroup[]; onb
           <h2>{row.label}</h2>
           {row.currencies.map(currency => <section className="currency-section" key={currency.key}>
             <h3>{currency.label}</h3>
-            {currency.series.map(group => <section className="panel series-panel" key={group.series.id} id={`serie-${group.series.id}`}>
-              <div className="series-header">
-                <div><h4>{group.series.name}</h4><Progress metrics={group.metrics} title={group.series.name} /></div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <Link className="btn quiet compact" to={`/serie/${group.series.id}`}>Serie bearbeiten</Link>
-                  <Link className="btn secondary compact" to={`/neu?serie=${group.series.id}`}><Icon name="plus" size={17} /> Schein</Link>
+            {currency.series.map(group => {
+              const firstNote = group.lots.find(([, copies]) => copies.length)?.[1][0];
+              return <section className="panel series-panel" key={group.series.id} id={`serie-${group.series.id}`}>
+                <div className="series-header">
+                  <div><h4>{group.series.name}</h4><Progress metrics={group.metrics} title={group.series.name} /></div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {firstNote && <button type="button" className="btn quiet compact" aria-haspopup="dialog" onClick={() => setVitrine({ seriesId: group.series.id, startId: firstNote.id })}>
+                      <Icon name="image" size={16} /> Vitrine
+                    </button>}
+                    <Link className="btn quiet compact" to={`/serie/${group.series.id}`}>Serie bearbeiten</Link>
+                    <Link className="btn secondary compact" to={`/neu?serie=${group.series.id}`}><Icon name="plus" size={17} /> Schein</Link>
+                  </div>
                 </div>
-              </div>
-              {group.lots.length ? <div className="note-grid">{group.lots.flatMap(([value, copies]) => copies.length
-                ? copies.map(note => <NoteCard key={note.id} note={note} currency={group.series.currency} />)
-                : [<MissingCard key={`missing-${value}`} series={group.series} value={value} />])}</div>
-                : <p className="series-empty">Noch keine Scheine. Unter „Serie bearbeiten“ kannst du die Soll-Nominale festlegen.</p>}
-            </section>)}
+                {group.lots.length ? <div className="note-grid">{group.lots.flatMap(([value, copies]) => copies.length
+                  ? copies.map(note => <NoteCard key={note.id} note={note} currency={group.series.currency}
+                    open={() => setVitrine({ seriesId: group.series.id, startId: note.id })} />)
+                  : [<MissingCard key={`missing-${value}`} series={group.series} value={value} />])}</div>
+                  : <p className="series-empty">Noch keine Scheine. Unter „Serie bearbeiten“ kannst du die Soll-Nominale festlegen.</p>}
+              </section>;
+            })}
           </section>)}
         </section>)}
       </div>
     </div>}
+    {vitrine && vitrineGroup && vitrineNotes.length > 0 && <Vitrine series={vitrineGroup.series}
+      notes={vitrineNotes} startId={vitrine.startId} close={() => setVitrine(null)} />}
   </>;
 }

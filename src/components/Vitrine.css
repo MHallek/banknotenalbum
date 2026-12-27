@@ -1,0 +1,88 @@
+button.owned-card { text-align: left; }
+button.owned-card .note-art { width: 100%; }
+button.owned-card:hover .note-art { background: #dce9d9; }
+html:has(.vitrine[open]) { overflow: hidden; }
+
+.vitrine {
+  --v-surface: #142222;
+  --v-ink: #f7f1df;
+  --v-muted: #bfcac0;
+  --v-edge: #405350;
+  --v-highlight: #ead6a0;
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: min(900px, calc(100% - 28px));
+  max-width: none;
+  max-height: calc(100dvh - 28px);
+  margin: auto;
+  padding: clamp(14px, 3.4vw, 28px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--v-edge);
+  border-radius: 19px;
+  color: var(--v-ink);
+  background: var(--v-surface);
+  box-shadow: 0 22px 70px #070c0b88;
+}
+.vitrine::backdrop { background: #080e0ed6; }
+.vitrine :where(button, a, [tabindex]):focus-visible { outline: 2px solid var(--v-highlight); outline-offset: 3px; }
+.vitrine-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 13px; }
+.vitrine-kicker { display: flex; align-items: center; gap: 7px; color: var(--v-highlight); font-size: .72rem; font-weight: 750; letter-spacing: .11em; text-transform: uppercase; }
+.vitrine-header h2 { margin-block: 4px 2px; font-size: clamp(1.65rem, 5.2vw, 2.85rem); line-height: 1.04; letter-spacing: -.035em; }
+.vitrine-header h2 span { color: var(--v-muted); font-size: .65em; font-weight: 600; }
+.vitrine-origin { color: var(--v-muted); font-size: .83rem; overflow-wrap: anywhere; }
+.vitrine :where(button, .vitrine-edit) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--v-edge);
+  border-radius: 9px;
+  background: #1c302e;
+  color: var(--v-ink);
+  font-size: .84rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.vitrine :where(button, .vitrine-edit):hover { background: #2c433e; }
+.vitrine :where(button:disabled, button[aria-disabled="true"]) { opacity: .48; cursor: default; }
+.vitrine :where(button:disabled, button[aria-disabled="true"]):hover { background: #1c302e; }
+.vitrine .vitrine-close, .vitrine-pagination button { flex: 0 0 44px; width: 44px; padding-inline: 0; }
+.vitrine-stage {
+  container-type: size;
+  height: clamp(150px, 47dvh, 465px);
+  height: clamp(150px, min(47dvh, 48vw), 465px);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--v-edge);
+  border-radius: 12px;
+  background: radial-gradient(ellipse at 48% 43%, #344e44, #152926 66%, #0e1e1d);
+}
+.vitrine-viewport { width: 100%; height: 100%; overflow: hidden; }
+.vitrine-viewport.is-zoomed { overflow: auto; overscroll-behavior: contain; cursor: grab; }
+.vitrine-viewport.is-zoomed:active { cursor: grabbing; }
+.vitrine-viewport:focus-visible { outline: 2px solid var(--v-highlight); outline-offset: -4px; }
+.vitrine-canvas { display: grid; place-items: center; width: 100%; height: 100%; padding: clamp(8px, 2vw, 20px); }
+.vitrine-viewport.is-zoomed .vitrine-canvas { width: 200cqw; height: 200cqh; padding: clamp(16px, 4vw, 40px); }
+.vitrine-canvas img { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; pointer-events: none; user-select: none; }
+.vitrine-placeholder { display: grid; justify-items: center; gap: 10px; padding: 10px; color: var(--v-muted); text-align: center; font-size: .86rem; }
+.vitrine-tools, .vitrine-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.vitrine-tools { margin-top: 10px; }
+.vitrine-switch, .vitrine-pagination { display: flex; align-items: center; gap: 4px; }
+.vitrine-tools button[aria-pressed="true"] { color: #182423; background: var(--v-highlight); border-color: var(--v-highlight); }
+.vitrine-caption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 14px; margin-top: 11px; font-size: .84rem; overflow-wrap: anywhere; }
+.vitrine-motif { font-weight: 740; }
+.vitrine-comment { color: var(--v-muted); white-space: pre-wrap; }
+.vitrine-specs { color: var(--v-muted); }
+.vitrine-footer { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--v-edge); }
+.vitrine-prev { transform: rotate(180deg); }
+.vitrine-count { padding-inline: 7px; color: var(--v-muted); font-size: .82rem; font-variant-numeric: tabular-nums; }
+.vitrine .vitrine-edit { color: var(--v-highlight); }
+
+@media (max-width: 480px) {
+  .vitrine-tools { column-gap: 10px; }
+  .vitrine-caption { margin-top: 15px; }
+}
