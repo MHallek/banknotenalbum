@@ -96,14 +96,12 @@ html:has(.vitrine[open]) { overflow: hidden; }
 .vitrine-origin-label { margin: 0; font-weight: 700; }
 .vitrine-origin { white-space: pre-wrap; overflow-wrap: anywhere; }
 
-/* Studio lights are outside the preserve-3d rotor; the photos remain its only faces. */
+/* One broad wash behind the 3D paper, independent of its rotation and zoom. */
 .vitrine-stage.is-orbit {
   height: clamp(250px, min(62dvh, 67vw), 518px);
   border-color: hsl(var(--v-hue) 38% 44% / .56);
 }
 .vitrine-orbit {
-  --studio-fill: calc(var(--v-hue) + 55);
-  --studio-sat: clamp(50%, var(--v-saturation), 76%);
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   height: 100%;
@@ -125,10 +123,6 @@ html:has(.vitrine[open]) { overflow: hidden; }
   place-items: center;
   height: 100%;
   container-type: size;
-  background:
-    radial-gradient(ellipse at 13% -14%, hsl(var(--v-hue) var(--studio-sat) 73% / .57), transparent 65%),
-    radial-gradient(ellipse at 98% 55%, hsl(var(--studio-fill) 74% 57% / .39), transparent 60%),
-    radial-gradient(ellipse at 50% 100%, hsl(var(--v-hue) var(--studio-sat) 55% / .36), transparent 58%);
   cursor: grab;
   touch-action: none; /* Scoped to the artwork: the dialog can still scroll outside the stage. */
   user-select: none;
@@ -140,35 +134,25 @@ html:has(.vitrine[open]) { overflow: hidden; }
   content: '';
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(ellipse at 50% 125%, transparent 52%, hsl(var(--v-hue) 90% 78% / .44) 53%, transparent 56%) bottom / 146% 23% no-repeat,
-    radial-gradient(ellipse at 50% 132%, hsl(var(--v-hue) 84% 73% / .35), transparent 61%) bottom / 100% 40% no-repeat,
-    linear-gradient(164deg, transparent 16%, hsl(var(--v-hue) 84% 85% / .12) 27%, transparent 53%);
+  background: radial-gradient(ellipse 86% 110% at 50% 46%,
+    hsl(var(--v-hue) clamp(30%, var(--v-saturation), 56%) 63% / .25),
+    hsl(var(--v-hue) 35% 48% / .12) 55%, transparent 100%);
+  opacity: .76;
+  animation: vitrine-ambient-light 18s ease-in-out infinite alternate;
   pointer-events: none;
 }
-.vitrine-orbit-rotor, .vitrine-orbit-shadow, .vitrine-orbit-halo {
+@keyframes vitrine-ambient-light {
+  from { opacity: .76; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vitrine-orbit-handle::before { animation: none; opacity: .88; }
+}
+.vitrine-orbit-rotor {
   grid-area: 1 / 1;
   width: min(var(--paper-width), 690px, calc(77cqh * var(--note-ratio)));
   aspect-ratio: var(--note-ratio);
   pointer-events: none;
-}
-.vitrine-orbit-halo {
-  border-radius: 50%;
-  background:
-    radial-gradient(ellipse at 23% 34%, hsl(var(--v-hue) 88% 76% / .71), transparent 67%),
-    radial-gradient(ellipse at 86% 58%, hsl(var(--studio-fill) 91% 69% / .61), transparent 67%);
-  filter: blur(clamp(16px, 3vw, 34px));
-  transform: translate(var(--light-drift), var(--light-height)) scale(1.18, 1.08);
-  opacity: var(--light-strength);
-}
-.vitrine-orbit-shadow {
-  border-radius: 50%;
-  background: radial-gradient(ellipse closest-side, #010106 12%, #03030dd9 49%, #04061000 100%);
-  filter: blur(clamp(5px, 1.2vw, 13px));
-  transform: translate(var(--shadow-x), var(--shadow-y)) rotate(var(--shadow-angle)) scale(var(--shadow-width), var(--shadow-depth));
-  opacity: var(--shadow-strength);
-}
-.vitrine-orbit-rotor {
   --half-edge: .9px;
   position: relative;
   transform-style: preserve-3d;
@@ -179,10 +163,7 @@ html:has(.vitrine[open]) { overflow: hidden; }
   overflow: hidden;
   border-radius: 2px;
   background: var(--v-surface);
-  box-shadow: 0 0 0 .55px #f5efe5b3,
-    -4px -2px 24px -6px hsl(var(--v-hue) 93% 81% / .75),
-    6px 6px 25px -8px hsl(var(--studio-fill) 90% 70% / .67),
-    0 9px 24px 1px #050510ab;
+  outline: 1px solid rgb(255 255 255 / .20);
 }
 /* Explicit face culling prevents an inward image covering the outward face in WebKit. */
 .vitrine-orbit-rotor[data-facing="front"] .is-back,
@@ -190,14 +171,6 @@ html:has(.vitrine[open]) { overflow: hidden; }
 .vitrine-orbit-face.is-front { transform: translateZ(var(--half-edge)); }
 .vitrine-orbit-face.is-back { transform: rotateY(180deg) translateZ(var(--half-edge)); }
 .vitrine-orbit-face img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.vitrine-orbit-face::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  box-shadow: inset 0 1px 0 #fff8;
-  background: linear-gradient(112deg, rgb(255 255 255 / var(--paper-light-left)), transparent 52%, rgb(255 255 255 / var(--paper-light-right))),
-    linear-gradient(160deg, transparent 27%, rgb(0 0 0 / var(--paper-shade)));
-}
 .vitrine-orbit-edge { background: linear-gradient(90deg, #9a8b7c, #eee4d5 52%, #a99b8c); }
 .vitrine-orbit-edge.is-left, .vitrine-orbit-edge.is-right { top: 0; bottom: 0; width: calc(2 * var(--half-edge)); }
 .vitrine-orbit-edge.is-left { left: calc(-1 * var(--half-edge)); transform: rotateY(90deg); }

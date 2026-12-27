@@ -218,39 +218,17 @@ export function VitrineOrbit({ id, front, back, initialSide, onSide }: {
       } else update({ ...current, yaw: current.yaw + 13 * dx, pitch: current.pitch - 7 * dy });
     }
   }
-  const yaw = pose.yaw * Math.PI / 180, pitch = pose.pitch * Math.PI / 180;
-  const profile = Math.abs(Math.cos(yaw));
-  const light = Math.cos(yaw) * Math.sin(yaw) * 2;
-  // Light and shadows are siblings of the 3D rotor, so they cannot flatten either face.
-  const noteRatio = front.width / front.height;
   const artwork = {
-    '--note-ratio': noteRatio,
-    '--paper-light-left': Math.max(0, light) * .14,
-    '--paper-light-right': Math.max(0, -light) * .14,
-    '--paper-shade': (1 - profile) * .15,
+    '--note-ratio': front.width / front.height,
     transform: `translate(${pose.x}px, ${pose.y}px) scale(${pose.zoom}) perspective(${perspective(scene)}px) rotateX(${pose.pitch}deg) rotateY(${pose.yaw}deg)`,
-  } as CSSProperties;
-  const lighting = {
-    '--note-ratio': noteRatio,
-    '--light-drift': `${pose.x * .22 + light * 29}px`,
-    '--light-height': `${pose.y * .2 - Math.sin(pitch) * 21}px`,
-    '--light-strength': .69 + profile * .31,
-    '--shadow-x': `${pose.x * .85 + light * 22}px`,
-    '--shadow-y': `${pose.y * .85 + scene.paperHeight * (.47 + Math.sin(pitch) * .12) + 14}px`,
-    '--shadow-angle': `${light * 7}deg`,
-    '--shadow-width': (.17 + .83 * profile) * Math.min(pose.zoom, 1.65),
-    '--shadow-depth': (.21 + Math.abs(Math.sin(pitch)) * .12) * Math.min(pose.zoom, 1.5),
-    '--shadow-strength': .54 + profile * .39,
   } as CSSProperties;
   const faceName = side === 'front' ? 'Vorderseite' : 'Rückseite';
 
   return <div id={id} className="vitrine-orbit" role="group" aria-label="Drehbarer Schein">
     <div className="vitrine-orbit-window">
       <div ref={handle} className={`vitrine-orbit-handle${grabbing ? ' is-grabbing' : ''}`} role="group" tabIndex={0}
-        aria-label={`3D-Schein: ${faceName}`} aria-describedby={helpId} onKeyDown={keys} style={lighting}
+        aria-label={`3D-Schein: ${faceName}`} aria-describedby={helpId} onKeyDown={keys}
         onPointerDown={down} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}>
-        <div className="vitrine-orbit-halo" aria-hidden="true" />
-        <div className="vitrine-orbit-shadow" aria-hidden="true" />
         <div ref={paper} className="vitrine-orbit-rotor" data-facing={side} aria-hidden="true" style={artwork}>
           <div className="vitrine-orbit-face is-front"><img src={front.url} alt="" draggable={false} /></div>
           <div className="vitrine-orbit-face is-back"><img src={back.url} alt="" draggable={false} /></div>
