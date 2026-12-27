@@ -58,7 +58,7 @@ function decodePhoto(value: unknown): Blob | undefined {
   return new Blob([bytes], { type: PHOTO_MIME });
 }
 
-// Vollständig prüfen und decodieren, bevor IndexedDB geschrieben wird.
+// Vollständig prüfen und decodieren, bevor die Wiederherstellung beginnt.
 export async function decodeBackup(input: unknown, inspectImage = verifyBackupPhoto): Promise<Snapshot> {
   const data = obj(input, 'Backup');
   if (data.format !== FORMAT || data.version !== VERSION) throw new Error('Das ist kein unterstütztes Banknotenalbum-Backup (Version 1).');

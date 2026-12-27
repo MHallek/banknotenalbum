@@ -1,7 +1,7 @@
 {
   "name": "Banknotenalbum",
   "short_name": "Banknoten",
-  "description": "Dein persönliches Offline-Sammelalbum für Banknoten",
+  "description": "Dein persönliches Sammelalbum für Banknoten",
   "lang": "de",
   "start_url": "./",
   "scope": "./",

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
+import { usePhotos, useThumbnail } from '../lib/usePhotos';
 import { Link, useSearchParams } from 'react-router-dom';
-import { useLiveQuery } from 'dexie-react-hooks';
-import { db, errorText, loadStarterData, startEmpty } from '../lib/db';
+import { errorText, loadStarterData, startEmpty } from '../lib/db';
 import { albumSlots, countryLetter, formatDenomination, sumMetrics } from '../lib/model';
 import type { CountryGroup, Note, Series } from '../lib/model';
 import { CountryIndex } from './CountryIndex';
@@ -9,8 +9,9 @@ import { Vitrine } from './Vitrine';
 import { ErrorMessage, Icon, PageTitle, PhotoImage, Progress, Summary } from './ui';
 
 function NoteCard({ note, currency, open }: { note: Note; currency: string; open: () => void }) {
-  const photos = useLiveQuery(() => db.photos.get(note.id), [note.id]);
-  return <button type="button" className="note-card owned-card" aria-haspopup="dialog" onClick={open}
+  const { ref, visible } = useThumbnail();
+  const { photos } = usePhotos(visible ? note.id : undefined);
+  return <button ref={ref} type="button" className="note-card owned-card" aria-haspopup="dialog" onClick={open}
     aria-label={`${formatDenomination(note.denomination)} · ${currency}${note.serial ? ` · ${note.serial}` : ''} in der Vitrine ansehen`}>
     <span className={`note-art${photos?.front && photos?.back ? ' pair' : ''}`}>
       <PhotoImage blob={photos?.front ?? photos?.back} alt={photos?.front ? 'Vorderseite' : 'Rückseite'} lazy />
@@ -78,6 +79,7 @@ export function Album({ countries, onboarded }: { countries: CountryGroup[]; onb
     <PageTitle kicker="DEINE SAMMLUNG" title="Banknotenalbum" description="Sammle deine Scheine nach Land, Währung und Serie. Auf einen Blick siehst du, welche Nominale dir noch fehlen."
       actions={<><Link className="btn primary" to="/neu"><Icon name="plus" /> Schein hinzufügen</Link><Link className="btn secondary" to="/serie/neu">Neue Serie</Link></>} />
     <Summary metrics={sumMetrics(countries)} />
+    <Link className="zeit-link" to="/zeitmaschine"><span className="zeit-link-mark" aria-hidden="true">◷</span><span><strong>Zeitmaschine</strong><small>Reise durch die Druckjahre deiner Sammlung und überblende zwei Scheine.</small></span><span aria-hidden="true">↗</span></Link>
     {!countries.length ? <section className="panel empty-state">
       <span className="empty-icon"><Icon name="album" size={30} /></span>
       <h2>{onboarded ? 'Noch keine Banknoten' : 'Dein Album ist noch leer'}</h2>

@@ -33,7 +33,7 @@ export function Backup() {
   }
   const photoCount = pending?.snapshot.photos.reduce((count, row) => count + sides.filter(side => row[side]).length, 0);
   return <>
-    <PageTitle kicker="LOKALE DATEN" title="Backup" description="Sichere deine Sammlung als JSON-Datei oder übertrage sie damit auf ein anderes Gerät." />
+    <PageTitle kicker="DATENSICHERUNG" title="Backup" description="Sichere deine Supabase-Sammlung inklusive Fotos als JSON-Datei. Frühere Banknotenalbum-Backups kannst du hier übernehmen." />
     <div className="fields-grid backup-grid">
       <section className="panel content-panel">
         <span className="empty-icon"><Icon name="download" /></span><h2>Backup exportieren</h2>
@@ -55,19 +55,14 @@ export function Backup() {
     <ErrorMessage text={error} />
     {notice && <p className="inline-message" role="status">{notice}</p>}
     {pending && <section className="panel restore-panel" aria-labelledby="restore-title">
-      <h2 id="restore-title">Lokale Sammlung ersetzen?</h2>
+      <h2 id="restore-title">Supabase-Sammlung ersetzen?</h2>
       <p className="break-words">Datei: <strong>{pending.name}</strong></p>
       <p>{pending.snapshot.series.length} Serien · {pending.snapshot.notes.length} Scheine · {photoCount} Fotos</p>
-      <p>Beim Wiederherstellen werden alle aktuell gespeicherten Serien, Scheine und Fotos ersetzt. Exportiere sie vorher, wenn du sie behalten möchtest.</p>
+      <p>Beim Wiederherstellen werden alle in deinem Supabase-Album gespeicherten Serien, Scheine und Fotos ersetzt. Exportiere sie vorher, wenn du sie behalten möchtest.</p>
       <div className="flex flex-wrap gap-2">
         <button type="button" className="btn danger solid" disabled={busy} onClick={() => void restore()}>Sammlung ersetzen</button>
         <button type="button" className="btn secondary" disabled={busy} onClick={() => setPending(undefined)}>Abbrechen</button>
       </div>
     </section>}
-    <section className="panel content-panel install-panel">
-      <h2>Auf dem Handy nutzen</h2>
-      <p>Öffne die App zuerst online und warte auf „Offline bereit“. Wähle dann im Browsermenü „App installieren“ oder in Safari <strong>Teilen → Zum Home-Bildschirm</strong>. Importiere dein Backup in dem Browser oder der installierten App, die du nutzen möchtest.</p>
-      <p>Es gibt keine automatische Synchronisation. Wenn du Browserdaten löschst, kann auch deine Sammlung verloren gehen.</p>
-    </section>
   </>;
 }

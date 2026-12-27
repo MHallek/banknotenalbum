@@ -1,20 +1,24 @@
-import { Component, useEffect, useMemo } from 'react';
+import { Component, useEffect, useMemo, useState } from 'react';
+import type { Session } from '@supabase/supabase-js';
 import type { ReactNode } from 'react';
-import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, NavLink, Route, Routes, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { Album } from './components/Album';
+import { AuthGate } from './components/AuthGate';
+import { TimeMachine } from './components/TimeMachine';
 import { Backup } from './components/Backup';
 import { NoteForm } from './components/NoteForm';
 import { SeriesForm } from './components/SeriesForm';
 import { Statistics } from './components/Statistics';
-import { BackLink, Icon, PageTitle } from './components/ui';
-import { errorText, readAlbum } from './lib/db';
+import { BackLink, ErrorMessage, Icon, PageTitle } from './components/ui';
+import { errorText, onAlbumChange, readAlbum } from './lib/db';
+import type { AlbumData } from './lib/db';
+import { supabase } from './lib/supabase';
+import { PhotoRevision } from './lib/usePhotos';
 import { groupCollection } from './lib/model';
 import type { Note, Series } from './lib/model';
-import { useOffline } from './lib/useOffline';
 
 function MissingPage({ title = 'Seite nicht gefunden' }: { title?: string }) {
-  return <><BackLink /><PageTitle kicker="BANKNOTENALBUM" title={title} description="Vielleicht wurde der Eintrag gelöscht oder der Link gehört zu einem anderen Gerät." /></>;
+  return <><BackLink /><PageTitle kicker="BANKNOTENALBUM" title={title} description="Vielleicht wurde der Eintrag gelöscht oder der Link gehört zu einer anderen Sammlung." /></>;
 }
 function NewNote({ series }: { series: Series[] }) {
   const [params] = useSearchParams();
@@ -35,43 +39,86 @@ function EditSeries({ series }: { series: Series[] }) {
   return row ? <SeriesForm key={row.id} series={series} existing={row} /> : <MissingPage title="Serie nicht gefunden" />;
 }
 
-const offlineLabels = { starting: 'Offline-Modus wird vorbereitet', ready: 'Offline bereit', update: 'Update verfügbar', failed: 'Offline-Modus nicht verfügbar', dev: 'Entwicklungsmodus' };
 export function App() {
-  const data = useLiveQuery(readAlbum);
+  return <AuthGate>{session => <PrivateAlbum key={session.user.id} session={session} />}</AuthGate>;
+}
+
+function PrivateAlbum({ session }: { session: Session }) {
+  const [data, setData] = useState<AlbumData>();
+  const [failure, setFailure] = useState('');
+  const [logoutError, setLogoutError] = useState('');
+  const [leaving, setLeaving] = useState(false);
+  const [busy, setBusy] = useState(true);
+  const [reload, setReload] = useState(0);
   const groups = useMemo(() => data ? groupCollection(data.series, data.notes) : [], [data]);
-  const offline = useOffline();
   const { pathname } = useLocation();
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  useEffect(() => {
+    let active = true;
+    let last = 0;
+    function load() {
+      const run = ++last;
+      setBusy(true); setFailure('');
+      void readAlbum().then(
+        result => { if (active && last === run) { setData(result); setBusy(false); } },
+        err => { if (active && last === run) {
+          const text = errorText(err);
+          if (text === 'Dieses Konto ist nicht für das Album freigegeben.' || (err && typeof err === 'object' && 'code' in err && err.code === '42501')) setData(undefined);
+          setFailure(text); setBusy(false);
+        } },
+      );
+    }
+    function foreground() { if (!document.hidden) load(); }
+    const stop = onAlbumChange(load);
+    document.addEventListener('visibilitychange', foreground);
+    load();
+    return () => { active = false; stop(); document.removeEventListener('visibilitychange', foreground); };
+  }, [reload]);
+  async function logout() {
+    if (!supabase || leaving) return;
+    setLeaving(true); setLogoutError('');
+    try {
+      const { error } = await supabase.auth.signOut({ scope: 'local' });
+      if (error) throw error;
+    } catch (err) { setLogoutError(errorText(err)); }
+    finally { setLeaving(false); }
+  }
   return <div className="app-shell">
     <header className="topbar"><div className="shell-width topbar-body">
       <Link to="/" className="brand"><span className="brand-icon"><Icon name="album" size={21} /></span> Banknotenalbum</Link>
       <nav aria-label="Hauptnavigation">
-        <NavLink to="/" end>Album</NavLink><NavLink to="/statistik">Statistik</NavLink><NavLink to="/backup">Backup</NavLink>
+        <NavLink to="/" end>Album</NavLink><NavLink to="/zeitmaschine">Zeitmaschine</NavLink><NavLink to="/statistik">Statistik</NavLink><NavLink to="/backup">Backup</NavLink>
       </nav>
-      <span className="offline-status" role="status"><span className={`status-dot ${offline}`} />{offlineLabels[offline]}</span>
+      <button className="btn quiet compact account-exit" type="button" disabled={leaving} onClick={() => void logout()}>Abmelden</button>
     </div></header>
     <main className="shell-width app-main">
-      {offline === 'update' && <p className="inline-message">Ein Update ist bereit. Speichere deine Änderungen, schließe alle App-Fenster und öffne das Album erneut.</p>}
-      {!data ? <p role="status" className="panel content-panel">Dein Album wird geöffnet …</p> : <Routes>
+      <ErrorMessage text={logoutError} />
+      {failure && <div className="panel content-panel connection-error"><ErrorMessage text={failure} />
+        <button className="btn secondary" type="button" onClick={() => setReload(value => value + 1)}>Erneut versuchen</button>
+      </div>}
+      {!data && busy && <p role="status" className="panel content-panel">Dein Album wird geladen …</p>}
+      {data && <PhotoRevision.Provider value={data.revision}><Routes>
         <Route path="/" element={<Album countries={groups} onboarded={data.onboarded} />} />
         <Route path="/neu" element={<NewNote series={data.series} />} />
         <Route path="/schein/:id" element={<EditNote series={data.series} notes={data.notes} />} />
         <Route path="/serie/neu" element={<SeriesForm series={data.series} />} />
         <Route path="/serie/:id" element={<EditSeries series={data.series} />} />
         <Route path="/statistik" element={<Statistics countries={groups} />} />
+        <Route path="/zeitmaschine" element={<TimeMachine series={data.series} notes={data.notes} />} />
         <Route path="/backup" element={<Backup />} />
         <Route path="*" element={<MissingPage />} />
-      </Routes>}
+      </Routes></PhotoRevision.Provider>}
     </main>
-    <footer className="shell-width footer"><span>Deine Sammlung bleibt in diesem Browser.</span><Link to="/backup">Backup sichern</Link></footer>
+    <footer className="shell-width footer"><span>{session.user.email}</span><button className="btn quiet compact" type="button" disabled={busy} onClick={() => setReload(value => value + 1)}>{busy ? 'Wird aktualisiert …' : 'Album aktualisieren'}</button><Link to="/backup">Backup sichern</Link></footer>
   </div>;
 }
 
-export class StorageBoundary extends Component<{ children: ReactNode }, { error: string }> {
+export class AppBoundary extends Component<{ children: ReactNode }, { error: string }> {
   state = { error: '' };
   static getDerivedStateFromError(error: unknown) { return { error: errorText(error) }; }
   render() {
-    if (this.state.error) return <main className="shell-width app-main"><PageTitle kicker="LOKALER SPEICHER" title="Album konnte nicht geöffnet werden" description="Prüfe, ob dein Browser lokalen Speicher für diese Website erlaubt." /><p role="alert" className="error-message">{this.state.error}</p><button className="btn secondary" onClick={() => window.location.reload()}>Erneut versuchen</button></main>;
+    if (this.state.error) return <main className="shell-width app-main"><PageTitle kicker="BANKNOTENALBUM" title="Album konnte nicht geöffnet werden" description="Lade die Seite erneut und melde dich wieder an." />
+      <ErrorMessage text={this.state.error} /><button className="btn secondary" onClick={() => window.location.reload()}>Seite neu laden</button></main>;
     return this.props.children;
   }
 }

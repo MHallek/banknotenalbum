@@ -11,7 +11,7 @@ async function openImage(url: string) {
   return image;
 }
 
-// Bilddaten bleiben im Browser. Das Zeichnen in Canvas entfernt die Original-Metadaten.
+// Vor dem Upload reduziert Canvas die Bildgröße und entfernt Original-Metadaten.
 export async function compressPhoto(file: File): Promise<Blob> {
   if (file.size > INPUT_PHOTO_LIMIT) throw new Error('Das Originalfoto ist größer als 30 MiB. Wähle bitte eine kleinere Datei.');
   if (file.type && !file.type.startsWith('image/')) throw new Error('Bitte wähle eine Bilddatei.');

@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useLiveQuery } from 'dexie-react-hooks';
-import { db, deleteNote, errorText, saveNote } from '../lib/db';
+import { deleteNote, errorText, saveNote } from '../lib/db';
 import { compressPhoto } from '../lib/images';
+import { usePhotos } from '../lib/usePhotos';
 import { decimal, NOTE_LIMIT, parseEur, TEXT_LIMIT } from '../lib/model';
-import type { Note, PhotoChanges, Photos, Series, SeriesIdentity, Side } from '../lib/model';
+import type { Note, PhotoChanges, Series, SeriesIdentity, Side } from '../lib/model';
 import { albumPath, BackLink, ErrorMessage, Field, Icon, IdentityFields, PageTitle, PhotoImage } from './ui';
 
 type TextKey = 'denomination' | 'year' | 'serial' | 'widthMm' | 'heightMm' | 'frontMotif' | 'frontNote' | 'backMotif' | 'backNote' | 'eurCents' | 'condition';
@@ -57,11 +57,7 @@ export function NoteForm({ series, note, initialSeries, preset = '' }: { series:
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const navigate = useNavigate();
-  const noteId = note?.id;
-  const storedPhotos = useLiveQuery<Photos | undefined>(
-    async () => (noteId === undefined ? undefined : await db.photos.get(noteId)),
-    [noteId],
-  );
+  const { photos: storedPhotos, error: photoError, retry: retryPhotos } = usePhotos(note?.id);
   function update(key: TextKey, value: string) { setFields(current => ({ ...current, [key]: value })); }
   function input(key: TextKey) { return { value: fields[key], onChange: (event: ChangeEvent<HTMLInputElement>) => update(key, event.target.value) }; }
   function optionalText(key: TextKey) { return fields[key].trim() || undefined; }
@@ -120,6 +116,8 @@ export function NoteForm({ series, note, initialSeries, preset = '' }: { series:
           </Field>
         </div>
       </fieldset>
+      {note && storedPhotos === undefined && !photoError && <p role="status" className="muted">Gespeicherte Fotos werden geladen …</p>}
+      {photoError && <div><ErrorMessage text={photoError} /><button type="button" className="btn secondary compact" onClick={retryPhotos}>Fotos erneut laden</button></div>}
       <div className="fields-grid sides-grid">
         {(['front', 'back'] as const).map(side => <fieldset key={side} disabled={busy} className="panel form-panel">
           <legend>{sideLabels[side]}</legend>

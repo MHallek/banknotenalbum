@@ -1,10 +1,9 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { KeyboardEvent, PointerEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { useLiveQuery } from 'dexie-react-hooks';
-import { db } from '../lib/db';
+import { usePhotos } from '../lib/usePhotos';
 import { formatDenomination } from '../lib/model';
-import type { Note, Photos, Series, Side } from '../lib/model';
+import type { Note, Series, Side } from '../lib/model';
 import { Icon, PhotoImage } from './ui';
 import './Vitrine.css';
 
@@ -16,7 +15,7 @@ function LightTable({ note, tableId }: { note: Note; tableId: string }) {
   const viewer = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: number; x: number; y: number; left: number; top: number } | null>(null);
   // undefined = lädt noch, null = für diesen Schein sind keine Bilder gespeichert.
-  const photos = useLiveQuery<Photos | null>(async () => (await db.photos.get(note.id)) ?? null, [note.id]);
+  const { photos, error, retry } = usePhotos(note.id);
   const side = selectedSide ?? (!photos?.front && photos?.back ? 'back' : 'front');
   const blob = photos?.[side];
   const zoomed = magnified && Boolean(blob);
@@ -62,7 +61,8 @@ function LightTable({ note, tableId }: { note: Note; tableId: string }) {
         <div className="vitrine-canvas">
           {blob ? <PhotoImage blob={blob} alt={motif ? `${sides[side]}: ${motif}` : sides[side]} /> :
             <div className="vitrine-placeholder"><Icon name="image" size={34} />
-              <p role="status">{photos === undefined ? 'Foto wird geladen …' : `Kein Foto der ${sides[side]} gespeichert`}</p>
+              <p role="status">{error || (photos === undefined ? 'Foto wird geladen …' : `Kein Foto der ${sides[side]} gespeichert`)}</p>
+              {error && <button className="vitrine-zoom" type="button" onPointerDown={event => event.stopPropagation()} onClick={retry}>Erneut laden</button>}
             </div>}
         </div>
       </div>
