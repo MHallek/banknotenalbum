@@ -15,7 +15,7 @@ const sortOptions: { id: PosterSort; label: string }[] = [
 
 function usePosterImage(blob?: Blob) {
   const [source, setSource] = useState<{ blob: Blob; url: string }>();
-  const [status, setStatus] = useState<{ url: string; ok: boolean }>();
+  const [status, setStatus] = useState<{ url: string; ratio?: number }>();
   useEffect(() => {
     if (!blob) { setSource(undefined); return; }
     const url = URL.createObjectURL(blob);
@@ -23,8 +23,9 @@ function usePosterImage(blob?: Blob) {
     return () => URL.revokeObjectURL(url);
   }, [blob]);
   const url = source?.blob === blob ? source?.url : undefined;
-  return { url, ready: Boolean(url && status?.url === url && status.ok),
-    broken: Boolean(url && status?.url === url && !status.ok), setStatus };
+  const resolved = status?.url === url ? status : undefined;
+  return { url, ratio: resolved?.ratio, ready: resolved?.ratio !== undefined,
+    broken: Boolean(resolved && resolved.ratio === undefined), setStatus };
 }
 
 type OpenPoster = (entry: PosterEntry, startSide?: Side) => void;
@@ -41,20 +42,28 @@ function PosterTile({ entry, showBack, delay, open }: { entry: PosterEntry; show
   const unavailable = visible && (Boolean(error) || (photos !== undefined && !anyReady
     && (!photos?.front || front.broken) && (!photos?.back || back.broken)));
   const moving = paired && delay !== undefined;
+  // Hold the old footprint until the staggered turn completes.
+  const sizeFromBack = moving ? !displayBack : displayBack;
+  const ratio = (sizeFromBack ? back.ratio : front.ratio) ?? 2;
+  const tileStyle = { '--poster-ratio': ratio } as CSSProperties;
   const name = [formatDenomination(note.denomination) + ' ' + series.currency, series.country, series.name, note.year, note.serial].filter(Boolean).join(' · ');
   const motion = moving ? {
     '--poster-delay': `${delay}ms`, '--poster-duration': `${POSTER_TILE_MS}ms`,
     '--poster-from': displayBack ? '0deg' : '180deg', '--poster-to': displayBack ? '180deg' : '0deg',
   } as CSSProperties : undefined;
-  return <button ref={ref} type="button" className="note-poster-tile" aria-haspopup="dialog"
+  return <button ref={ref} type="button" className="note-poster-tile" style={tileStyle} aria-haspopup="dialog"
     aria-label={`${name} – Vitrine öffnen`} title={name} data-poster-id={paired ? note.id : undefined}
     onClick={() => open(entry, displayBack && !moving ? 'back' : undefined)}>
     <span className="note-poster-tile-lift" aria-hidden="true">
       <span className="note-poster-turn" data-reverse={displayBack || undefined} data-turning={moving || undefined} style={motion}>
         <span className="note-poster-face">{front.url && <img alt="" src={front.url} draggable={false}
-          onLoad={() => front.setStatus({ url: front.url!, ok: true })} onError={() => front.setStatus({ url: front.url!, ok: false })} />}</span>
+          onLoad={({ currentTarget: image }) => front.setStatus({ url: front.url!,
+            ratio: image.naturalHeight ? image.naturalWidth / image.naturalHeight : undefined })}
+          onError={() => front.setStatus({ url: front.url! })} />}</span>
         <span className="note-poster-face note-poster-face-back">{back.url && <img alt="" src={back.url} draggable={false}
-          onLoad={() => back.setStatus({ url: back.url!, ok: true })} onError={() => back.setStatus({ url: back.url!, ok: false })} />}</span>
+          onLoad={({ currentTarget: image }) => back.setStatus({ url: back.url!,
+            ratio: image.naturalHeight ? image.naturalWidth / image.naturalHeight : undefined })}
+          onError={() => back.setStatus({ url: back.url! })} />}</span>
       </span>
       {!anyReady && <span className="note-poster-placeholder">{unavailable && 'Foto nicht verfügbar'}</span>}
     </span>
