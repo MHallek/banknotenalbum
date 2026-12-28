@@ -1,11 +1,24 @@
 import { createClient } from "npm:@supabase/supabase-js@2.102.0";
 
 const URL_PROJECT = Deno.env.get("SUPABASE_URL") ?? "";
-const APP = (Deno.env.get("BANKNOTE_SITE_URL") ?? "").trim();
+function siteUrl(value: string | undefined) {
+  try {
+    const url = new URL(value?.trim() ?? "");
+    if (url.protocol === "https:" && !url.username && !url.password && !url.search && !url.hash) return url.href;
+  } catch { /* Report a configuration error without writing the supplied value into the log. */ }
+  console.error("BANKNOTE_SITE_URL fehlt oder ist keine gültige HTTPS-App-Adresse.");
+  return "";
+}
+const APP = siteUrl(Deno.env.get("BANKNOTE_SITE_URL"));
 function platformKey(dict: string, single: string, legacy: string) {
   const raw = Deno.env.get(dict);
-  return (raw ? (JSON.parse(raw) as Record<string, string>).default : undefined) ||
-    Deno.env.get(single) || Deno.env.get(legacy) || "";
+  if (raw) {
+    try {
+      const key: unknown = JSON.parse(raw)?.default;
+      if (typeof key === "string" && key) return key;
+    } catch { console.error(`Ungültige Supabase-Schlüsselkonfiguration: ${dict}.`); }
+  }
+  return Deno.env.get(single) || Deno.env.get(legacy) || "";
 }
 const PUBLIC_KEY = platformKey("SUPABASE_PUBLISHABLE_KEYS", "SUPABASE_PUBLISHABLE_KEY", "SUPABASE_ANON_KEY");
 const SECRET_KEY = platformKey("SUPABASE_SECRET_KEYS", "SUPABASE_SECRET_KEY", "SUPABASE_SERVICE_ROLE_KEY");

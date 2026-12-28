@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { appBase, fetchProfile, isMailLink, passwordHint, passwordOkay, touchAlbum } from '../lib/account';
+import { appBase, fetchProfile, isMailLink, passwordHint, passwordOkay, signOutAndClearDevice, signOutTab, touchAlbum } from '../lib/account';
 import type { MailLink, Profile } from '../lib/account';
 import { albumActivity, mailFlowClient, supabase } from '../lib/supabase';
 import { ErrorMessage, Field, Icon } from './ui';
-import { bindOffline, forgetBinding, localCopy, networkFailure, offlineOwner } from '../lib/offline-store';
+import { bindOffline, forgetBinding, localCopy, offlineOwner } from '../lib/offline-store';
+import { networkFailure, OfflineError } from '../lib/request-error';
 import './Account.css';
 
 function AuthFrame({ title, subtitle, children }: { title: string; subtitle?: string; children?: ReactNode }) {
@@ -126,8 +127,10 @@ function VerifyLink() {
       if ((await client.auth.getUser()).data.user?.id !== owner.id) throw new Error();
       const result = await client.auth.updateUser({ password });
       if (result.error) throw result.error;
+      const sameTabAccount = (await supabase?.auth.getSession())?.data.session?.user.id === owner.id;
       const out = await client.auth.signOut({ scope: 'global' });
-      if (out.error) { await client.auth.signOut({ scope: 'local' }); }
+      if (out.error) await client.auth.signOut({ scope: 'local' });
+      if (sameTabAccount) await signOutTab();
       setStep('done');
     } catch { setError('Das Passwort konnte nicht gesetzt werden. Prüfe die Regeln oder fordere einen neuen Link an.'); }
     finally { setBusy(false); }
@@ -149,6 +152,8 @@ function VerifyLink() {
 function SignedIn({ session, children }: { session: Session; children: (session: Session, profile: Profile, refresh: () => void) => ReactNode }) {
   const [profile, setProfile] = useState<Profile>();
   const [fault, setFault] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const [leaveError, setLeaveError] = useState(false);
   const [reload, bump] = useState(0);
   const { pathname } = useLocation();
   useEffect(() => {
@@ -159,7 +164,7 @@ function SignedIn({ session, children }: { session: Session; children: (session:
       const owner = session.user.id;
       const accept = (p:Profile) => { if (!controller.signal.aborted && sequence===run) { setProfile(p);setFault(false); } };
       const fail = () => { if (!controller.signal.aborted && sequence===run) { forgetBinding();setProfile(undefined);setFault(true); } };
-      const request = navigator.onLine ? fetchProfile(controller.signal) : Promise.reject(new Error('Offline'));
+      const request = navigator.onLine ? fetchProfile(owner, controller.signal) : Promise.reject(new OfflineError());
       void request.then(p=>{
         if (controller.signal.aborted || sequence!==run) return;
         bindOffline(owner); accept(p);
@@ -188,7 +193,12 @@ function SignedIn({ session, children }: { session: Session; children: (session:
   }, [Boolean(profile), pathname, session.user.id]);
   if (!profile && fault) return <AuthFrame title="Sitzung nicht verfügbar" subtitle="Deine Sitzung ist abgelaufen, das Konto lässt kein Album zu oder der Dienst ist nicht erreichbar.">
     <div className="account-links"><button className="btn secondary" onClick={() => bump(n => n+1)}>Erneut versuchen</button>
-      <button className="btn quiet" onClick={() => void supabase?.auth.signOut({ scope: 'local' })}>Abmelden</button></div>
+      <button className="btn quiet" disabled={leaving} onClick={() => {
+        if (!window.confirm('Bei der Abmeldung werden eine Gerätekopie und nicht synchronisierte Entwürfe dieses Kontos entfernt. Fortfahren?')) return;
+        setLeaving(true); setLeaveError(false);
+        void signOutAndClearDevice(session.user.id).catch(() => setLeaveError(true)).finally(() => setLeaving(false));
+      }}>Abmelden</button></div>
+      {leaveError && <ErrorMessage text="Abmelden nicht abgeschlossen. Versuche es erneut." />}
   </AuthFrame>;
   if (!profile) return <AuthFrame title="Album wird geöffnet"><p role="status">Einen Moment …</p></AuthFrame>;
   return <>{children(session, profile, () => bump(n => n+1))}</>;

@@ -2,10 +2,9 @@ import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { Link, useNavigate } from 'react-router-dom';
-import { AccountError, accountCall, appBase, passwordHint, passwordOkay } from '../lib/account';
+import { AccountError, accountCall, appBase, passwordHint, passwordOkay, signOutAndClearDevice } from '../lib/account';
 import type { Profile as ProfileData } from '../lib/account';
 import { mailFlowClient, supabase } from '../lib/supabase';
-import { removeLocal } from '../lib/offline-store';
 import { OfflinePanel } from './OfflinePanel';
 import { NewPassword } from './AuthGate';
 import { ErrorMessage, Field } from './ui';
@@ -106,20 +105,26 @@ export function Profile({ session, profile, refresh, offline }: { session: Sessi
       } else {
         if (profile.workspace || form.get('confirm') !== 'LÖSCHEN' || !session.user.email) return;
         const password = String(form.get('current') ?? '');
-        const login = await supabase.auth.signInWithPassword({ email: session.user.email, password });
-        if (login.error || login.data.user.id !== session.user.id) { report(false, 'Das aktuelle Passwort wurde nicht bestätigt.'); return; }
-        const level = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-        if (level.data?.nextLevel === 'aal2' && level.data.currentLevel !== 'aal2') {
-          const factors = await supabase.auth.mfa.listFactors();
-          const factorId = factors.data?.totp[0]?.id;
-          const code = String(form.get('totp') ?? '').trim();
-          if (!factorId || !/^\d{6}$/.test(code) || (await supabase.auth.mfa.challengeAndVerify({ factorId, code })).error) {
-            report(false, 'Gib zusätzlich den aktuellen Code aus deiner Authenticator-App ein.'); return;
+        const verifier = mailFlowClient();
+        try {
+          const login = await verifier.auth.signInWithPassword({ email: session.user.email, password });
+          if (login.error || login.data.user.id !== session.user.id) { report(false, 'Das aktuelle Passwort wurde nicht bestätigt.'); return; }
+          const level = await verifier.auth.mfa.getAuthenticatorAssuranceLevel();
+          if (level.error) throw level.error;
+          if (level.data?.nextLevel === 'aal2' && level.data.currentLevel !== 'aal2') {
+            const factors = await verifier.auth.mfa.listFactors();
+            const factorId = factors.data?.totp[0]?.id;
+            const code = String(form.get('totp') ?? '').trim();
+            if (!factorId || !/^\d{6}$/.test(code) || (await verifier.auth.mfa.challengeAndVerify({ factorId, code })).error) {
+              report(false, 'Gib zusätzlich den aktuellen Code aus deiner Authenticator-App ein.'); return;
+            }
           }
-        }
-        await accountCall({ action: 'self-delete', confirm: 'LÖSCHEN' });
-        await removeLocal(session.user.id).catch(()=>undefined);
-        await supabase.auth.signOut({ scope: 'local' }); navigate('/anmelden', { replace: true });
+          const proof = (await verifier.auth.getSession()).data.session?.access_token;
+          if (!proof) throw new Error('Keine Bestätigung der Sitzung.');
+          await accountCall({ action: 'self-delete', confirm: 'LÖSCHEN' }, undefined, proof);
+        } finally { await verifier.auth.signOut({ scope: 'local' }).catch(() => undefined); }
+        await signOutAndClearDevice(session.user.id);
+        navigate('/anmelden', { replace: true });
       }
     } catch (err) {
       report(false, mode === 'delete' && err instanceof Error && err.message.startsWith('Konto ist gesperrt')

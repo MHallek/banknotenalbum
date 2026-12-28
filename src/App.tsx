@@ -9,6 +9,7 @@ import { Album } from './components/Album';
 import { Atlas, GlobeMark } from './components/Atlas';
 import { AuthGate } from './components/AuthGate';
 import { AccountMenu, Profile } from './components/Profile';
+import { signOutAndClearDevice } from './lib/account';
 import type { Profile as AccountProfile } from './lib/account';
 import { TimeMachine } from './components/TimeMachine';
 import { Backup } from './components/Backup';
@@ -21,9 +22,11 @@ import { Statistics } from './components/Statistics';
 import { BackLink, ErrorMessage, Icon, PageTitle } from './components/ui';
 import { PageHelp, helpFor } from './components/PageHelp';
 import { errorText, flushDrafts, onAlbumChange, readAlbum } from './lib/db';
-import { forgetBinding, localCopy, networkFailure, offlineEvent, offlineOwner, queued, removeLocal } from './lib/offline-store';
+import { localCopy, offlineEvent, offlineOwner, queued } from './lib/offline-store';
+import type { OfflineChange } from './lib/offline-store';
+import { networkFailure, OfflineError } from './lib/request-error';
 import type { AlbumData } from './lib/db';
-import { forgetTabSession, supabase } from './lib/supabase';
+
 import { PhotoRevision } from './lib/usePhotos';
 import { groupCollection } from './lib/model';
 import { collectionSeries, isUnassigned } from './lib/series-assignment';
@@ -76,6 +79,7 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
   const [leaving, setLeaving] = useState(false);
   const [busy, setBusy] = useState(true);
   const owner = session.user.id;
+  const showingCopy = useRef(false);
   const [offline,setOffline] = useState(!navigator.onLine);
   const [draftCount,setDraftCount] = useState(0);
   const [syncIssue,setSyncIssue] = useState(false);
@@ -84,6 +88,7 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const help = helpFor(pathname);
+  const standalone = pathname === '/profil' || pathname === '/anmelden' || /^\/verwaltung(?:\/|$)/.test(pathname);
   const more = useRef<HTMLDetailsElement>(null);
   const main = useRef<HTMLElement>(null);
   const moreActive = ['/zeitmaschine', '/statistik', '/backup', '/feedback'].includes(pathname);
@@ -104,18 +109,22 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
     function load() {
       const run = ++last;
       setBusy(true); setFailure('');
-      const request = navigator.onLine ? readAlbum() : Promise.reject(new Error('Offline'));
+      const request = navigator.onLine ? readAlbum(owner) : Promise.reject(new OfflineError());
       void request.then(result=>{
         if (!active || last!==run) return;
-        setOffline(false);setData({...result,loadedAt:Date.now()});setBusy(false);
+        showingCopy.current = false;
+        setOffline(false); setData({ ...result, loadedAt: Date.now() }); setBusy(false);
       },async err=>{
         if (!active || last!==run) return;
         const failed = networkFailure(err);
         const copy = failed ? await localCopy(owner).catch(()=>undefined) : undefined;
         if (!active || last!==run) return;
         setOffline(failed);
-        if (copy) setData({...copy.album,loadedAt:copy.savedAt});
-        else {
+        if (copy && offlineOwner() === owner) {
+          showingCopy.current = true;
+          setData({ ...copy.album, loadedAt: copy.savedAt });
+        } else {
+          showingCopy.current = false;
           setData(undefined);
           setFailure(failed ? 'Keine aktuelle Offline-Kopie verfügbar. Öffne das Album wieder mit Internet.' : errorText(err));
         }
@@ -123,11 +132,18 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
       });
     }
     function foreground() { if (!document.hidden) load(); }
+    function deviceChange(event: Event) {
+      const change = (event as CustomEvent<OfflineChange>).detail;
+      if (!change?.clear || change.owner !== owner) return;
+      if (showingCopy.current) { showingCopy.current = false; setData(undefined); }
+      load();
+    }
+    window.addEventListener(offlineEvent, deviceChange);
     const stop = onAlbumChange(load);
     document.addEventListener('visibilitychange', foreground);
     window.addEventListener('online',load);window.addEventListener('offline',load);
     load();
-    return () => { active = false; stop(); document.removeEventListener('visibilitychange', foreground); window.removeEventListener('online',load);window.removeEventListener('offline',load); };
+    return () => { active = false; stop(); document.removeEventListener('visibilitychange', foreground); window.removeEventListener('online',load);window.removeEventListener('offline',load); window.removeEventListener(offlineEvent, deviceChange); };
   }, [reload,owner]);
   useEffect(()=>{
     let active=true; let sending=false;
@@ -148,29 +164,23 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
       finally { sending=false; void counts(); }
     }
     const run=()=>void sync();
-    const update=()=>{ if (!navigator.onLine && offlineOwner()!==owner) setData(undefined); run(); };
+    const update=(event: Event)=>{
+      if ((event as CustomEvent<OfflineChange>).detail?.owner === owner) run();
+    };
     run(); window.addEventListener('online',run); window.addEventListener(offlineEvent,update);
     document.addEventListener('visibilitychange',run);
     const timer=window.setInterval(run,45_000);
     return ()=>{active=false;window.clearInterval(timer);window.removeEventListener('online',run);window.removeEventListener(offlineEvent,update);document.removeEventListener('visibilitychange',run);};
   },[owner]);
   async function logout() {
-    if (!supabase || leaving) return;
+    if (leaving) return;
     setLeaving(true); setLogoutError('');
     try {
-      const drafts = await queued(owner).catch(()=>[]);
+      const drafts = await queued(owner).catch(() => []);
       if (drafts.length && !window.confirm('Noch nicht gespeicherte Scheine liegen in der Warteschlange. Beim Abmelden wird die Gerätekopie mit diesen Einträgen entfernt. Trotzdem abmelden?')) return;
-      forgetBinding(); await removeLocal(owner).catch(()=>undefined);
-      if (offline) setData(undefined);
-      const { error } = await supabase.auth.signOut({ scope: 'local' });
-      if (error) throw error;
+      await signOutAndClearDevice(owner);
       navigate('/anmelden', { replace: true });
-    } catch (err) {
-      if (networkFailure(err)) {
-        forgetTabSession();
-        window.location.replace(new URL('./?abgemeldet=1#/anmelden',document.baseURI).href);
-      } else setLogoutError(errorText(err));
-    }
+    } catch (err) { setLogoutError(errorText(err)); }
     finally { setLeaving(false); }
   }
   return <div className="app-shell">
@@ -201,12 +211,13 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
     <main className={`shell-width app-main${pathname === '/karte' ? ' app-main-atlas' : pathname === '/motive' ? ' mw-container' : ''}`} id="inhalt" ref={main} tabIndex={-1}>
       <ErrorMessage text={logoutError} />
       {(offline||draftCount>0) && <div className="offline-status" role="status"><span>{offline?'Offline · Supabase nicht erreichbar':syncIssue?'Synchronisierung offen':'Wird synchronisiert'}</span>{draftCount>0 && <Link to="/profil">{draftCount} {draftCount===1?'Schein':'Scheine'} in der Warteschlange</Link>}</div>}
-      {failure && <div className="panel content-panel connection-error"><ErrorMessage text={failure} />
+      {!standalone && failure && <div className="panel content-panel connection-error"><ErrorMessage text={failure} />
         <button className="btn secondary" type="button" onClick={() => setReload(value => value + 1)}>Erneut versuchen</button>
       </div>}
-      {!data && busy && <p role="status" className="panel content-panel">Dein Album wird geladen …</p>}
+      {!standalone && !data && busy && <p role="status" className="panel content-panel">Dein Album wird geladen …</p>}
       {data && help && pathname !== '/motive' && <h1 className="sr-only">{help.title}</h1>}
-      {data && <PhotoRevision.Provider value={offline ? -(data.revision+1) : data.revision}><Routes>
+      <PhotoRevision.Provider value={data ? (offline ? -(data.revision + 1) : data.revision) : 0}><Routes>
+        {data && <>
         <Route path="/" element={<Album countries={groups} onboarded={data.onboarded} photoRefs={data.photoRefs} />} />
         <Route path="/sammlung/ansichten" element={offline ? <NeedsInternet /> : <CollectionTools data={data} />} />
         <Route path="/ausgaben" element={<IssueTimeline />} />
@@ -222,11 +233,12 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
         <Route path="/statistik" element={<Statistics countries={groups} loadedAt={data.loadedAt} />} />
         <Route path="/zeitmaschine" element={<TimeMachine series={data.series} notes={data.notes} />} />
         <Route path="/backup" element={<Backup owner={owner} offline={offline} />} />
+        </>}
         <Route path="/anmelden" element={<Navigate to="/" replace />} />
         <Route path="/profil" element={<Profile session={session} profile={profile} refresh={refreshProfile} offline={offline} />} />
         {profile.workspace && !offline && <Route path="/verwaltung/*" element={<Suspense fallback={<p role="status">Wird geladen …</p>}><Admin access={profile.workspace} refresh={refreshProfile} ownId={owner} /></Suspense>} />}
-        <Route path="*" element={<MissingPage />} />
-      </Routes></PhotoRevision.Provider>}
+        <Route path="*" element={standalone || data ? <MissingPage /> : null} />
+      </Routes></PhotoRevision.Provider>
     </main>
     <footer className="shell-width footer site-footer"><span>Banknotenalbum · Private Sammlung</span>
       <button className="btn quiet compact" type="button" disabled={busy} onClick={() => setReload(value => value + 1)}>{busy ? 'Wird aktualisiert …' : 'Sammlung aktualisieren'}</button>

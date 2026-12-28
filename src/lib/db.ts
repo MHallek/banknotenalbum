@@ -2,8 +2,9 @@ import { checkedIdentity, labelKey, seriesKey, sides } from './model';
 import type { LiveSeries, Note, PhotoChanges, Photos, SeriesIdentity, SeriesReference, Side, Snapshot } from './model';
 import { PHOTO_MIME, STORED_PHOTO_LIMIT } from './images';
 import { supabase } from './supabase';
-import { enqueueDraft, localCopy, networkFailure, offlineOwner, queued, removeDraft, saveLocalCopy } from './offline-store';
+import { enqueueDraft, localCopy, localGeneration, offlineOwner, queued, removeDraft, saveLocalCopy } from './offline-store';
 import type { OfflineCopy } from './offline-store';
+import { DataRequestError, networkFailure, OfflineError } from './request-error';
 import { NO_SERIES_ID_PREFIX, NO_SERIES_NAME, reservedSeriesName } from './series-assignment';
 import type { NoteSeriesTarget, SeriesMove } from './series-assignment';
 
@@ -14,7 +15,7 @@ type NoteData = Omit<Note, 'id' | 'seriesId'>;
 type NoteRow = { id: string; series_id: string; data: NoteData };
 type AlbumState = { onboarded: boolean; revision: number };
 type PhotoRow = { note_id: string; side: Side; image: string };
-type ApiResult<T> = { data: T | null; error: unknown };
+type ApiResult<T> = { data: T | null; error: unknown; status?: number };
 const changeEvent = 'banknotenalbum:data';
 const PAGE = 250;
 const CHUNK_BYTES = 3_000_000;
@@ -24,7 +25,7 @@ function client() {
   return supabase;
 }
 function unwrap<T>(result: ApiResult<T>): T | null {
-  if (result.error) throw result.error;
+  if (result.error) throw new DataRequestError(result.status, result.error);
   return result.data;
 }
 function changed() { window.dispatchEvent(new Event(changeEvent)); }
@@ -35,7 +36,7 @@ export function onAlbumChange(callback: () => void) {
 
 async function membership(owner: string) {
   const row = unwrap(await client().from('banknote_members').select('onboarded,revision').eq('owner_id',owner).maybeSingle());
-  if (!row) throw new Error('Dieses Konto ist nicht für das Album freigegeben.');
+  if (!row) throw new DataRequestError(403, { message: 'Dieses Konto ist nicht für das Album freigegeben.' });
   return row as AlbumState;
 }
 async function readPages<T>(query: (start: number, end: number) => PromiseLike<ApiResult<unknown>>): Promise<T[]> {
@@ -52,7 +53,9 @@ async function readPages<T>(query: (start: number, end: number) => PromiseLike<A
   return rows;
 }
 async function currentOwner() {
-  const id = (await client().auth.getSession()).data.session?.user.id;
+  const { data, error } = await client().auth.getSession();
+  if (error) throw error;
+  const id = data.session?.user.id;
   if (!id) throw new Error('Sitzung nicht verfügbar.');
   return id;
 }
@@ -63,13 +66,17 @@ async function allNotes(owner: string): Promise<Note[]> {
   const rows = await readPages<NoteRow>((from, to) => client().from('banknote_notes').select('id,series_id,data').eq('owner_id',owner).order('id').range(from, to));
   return rows.map(row => ({ ...row.data, id: row.id, seriesId: row.series_id }));
 }
-export async function readAlbum() {
+export async function readAlbum(expectedOwner?: string) {
   const owner = await currentOwner();
+  if (expectedOwner && owner !== expectedOwner) throw new Error('Das Konto wurde gewechselt.');
   // Verhindert inkonsistente Kombinationen, falls ein anderes Gerät gerade schreibt.
   for (let attempt = 0; attempt < 3; attempt++) {
     const before = await membership(owner);
     const [series, all, photoRefs] = await Promise.all([allSeries(owner), allNotes(owner), allPhotoRefs(owner)]);
-    if ((await membership(owner)).revision === before.revision) return { ...before, series, notes: all.filter(note => !note.deletedAt), trash: all.filter(note => note.deletedAt), photoRefs };
+    if ((await membership(owner)).revision === before.revision) {
+      if (await currentOwner() !== owner) throw new Error('Das Konto wurde gewechselt.');
+      return { ...before, series, notes: all.filter(note => !note.deletedAt), trash: all.filter(note => note.deletedAt), photoRefs };
+    }
   }
   throw new Error('Das Album wurde beim Laden geändert. Versuche es bitte erneut.');
 }
@@ -135,7 +142,8 @@ function decodePhoto(encoded: string) {
 export async function saveNote(input: SeriesIdentity, fields: NoteData, changes: PhotoChanges, target: NoteSeriesTarget,
   note?: Pick<Note, 'id' | 'seriesId'>) {
   const owner = offlineOwner();
-  const copy = !note && owner ? await localCopy(owner,false).catch(()=>undefined) : undefined;
+  const generation = !note && owner ? await localGeneration(owner).catch(() => undefined) : undefined;
+  const copy = generation !== undefined ? await localCopy(owner).catch(() => undefined) : undefined;
   const offlineInput = target.mode === 'unassigned' ? { ...input, name: NO_SERIES_NAME } : input;
   const identity = target.mode === 'existing' ? checkedIdentity(input)
     : copy && !navigator.onLine ? checkedIdentity(offlineInput)
@@ -156,8 +164,21 @@ export async function saveNote(input: SeriesIdentity, fields: NoteData, changes:
     p_key: seriesKey(identity), p_country: identity.country, p_currency: identity.currency,
     p_name: identity.name, p_data: fields, p_photos: photos,
   };
-  if (copy) {
-    await enqueueDraft(owner,{ id, write: payload, label: `${fields.denomination} · ${identity.currency} · ${identity.name}`, createdAt: Date.now() });
+  if (copy && generation !== undefined) {
+    if (navigator.onLine) {
+      try {
+        if (await currentOwner() !== owner) throw new Error('Das Konto wurde gewechselt.');
+        const result = await client().rpc('banknote_sync_new', { p_owner: owner, p_op: id, p_write: payload });
+        refreshOnConflict(result.error);
+        const seriesId = unwrap(result);
+        if (typeof seriesId !== 'string') throw new Error('Der Server hat keine Serien-ID zurückgegeben.');
+        changed();
+        void downloadOfflineCopy(owner, undefined, generation).catch(() => undefined);
+        return seriesId;
+      } catch (err) { if (!networkFailure(err)) throw err; }
+    }
+    // Reuse the same operation ID in case the server saved it before the connection dropped.
+    await enqueueDraft(owner, { id, write: payload, label: `${fields.denomination} · ${identity.currency} · ${identity.name}`, createdAt: Date.now() }, generation);
     return null;
   }
   const result = await client().rpc('banknote_save_note_assignment', payload);
@@ -188,7 +209,7 @@ export async function readPhotos(noteId: string, signal?: AbortSignal, viewerTar
   if (viewerTarget) return (await readPhotoBatch([noteId], signal, viewerTarget))[0] ?? null;
   const owner = offlineOwner();
   try {
-    if (!navigator.onLine) throw new Error('Offline');
+    if (!navigator.onLine) throw new OfflineError();
     return (await readPhotoBatch([noteId], signal,undefined,owner || undefined))[0] ?? null;
   } catch (err) {
     if (!signal?.aborted && networkFailure(err)) {
@@ -204,7 +225,7 @@ function allPhotoRefs(owner: string) {
 }
 export async function readFullAlbum(owner: string, signal?: AbortSignal): Promise<OfflineCopy> {
   if (await currentOwner() !== owner) throw new Error('Das Konto wurde gewechselt.');
-  const album = await readAlbum();
+  const album = await readAlbum(owner);
   const ids = [...new Set(album.photoRefs.map(row => row.note_id))];
   const present = new Set<string>();
   const photos: Photos[] = [];
@@ -223,8 +244,10 @@ export async function readSnapshot(): Promise<Snapshot> {
   const { album, photos } = await readFullAlbum(await currentOwner());
   return { series: album.series.map(({ edit_token: _token, ...rest }) => rest), notes: [...album.notes, ...album.trash], photos };
 }
-export async function downloadOfflineCopy(owner: string, signal?: AbortSignal) {
-  await saveLocalCopy(owner,await readFullAlbum(owner,signal),signal);
+export async function downloadOfflineCopy(owner: string, signal?: AbortSignal, before?: number) {
+  const generation = before ?? await localGeneration(owner);
+  if (owner !== offlineOwner() || generation !== await localGeneration(owner)) throw new Error('Die Gerätekopie wurde entfernt.');
+  await saveLocalCopy(owner, await readFullAlbum(owner, signal), generation, signal);
 }
 const flushes = new Map<string, Promise<void>>();
 export function flushDrafts(owner:string) {
@@ -232,20 +255,21 @@ export function flushDrafts(owner:string) {
   if (running) return running;
   const task = (async () => {
     if (!navigator.onLine || offlineOwner()!==owner) return;
+    const generation = await localGeneration(owner);
     const pending = await queued(owner);
     let synced = false;
     let fault: unknown;
     for (const draft of pending) {
-      if (offlineOwner()!==owner || await currentOwner()!==owner) break;
+      if (offlineOwner() !== owner || await currentOwner() !== owner || generation !== await localGeneration(owner)) break;
       try {
         unwrap(await client().rpc('banknote_sync_new',{ p_owner: owner, p_op: draft.id, p_write: draft.write }));
         await removeDraft(owner,draft.id);
         synced = true;
       } catch (err) { fault ??= err; if (networkFailure(err)) break; }
     }
-    if (synced && offlineOwner()===owner) {
+    if (synced) {
       changed();
-      await downloadOfflineCopy(owner).catch(()=>undefined);
+      if (offlineOwner() === owner) await downloadOfflineCopy(owner, undefined, generation).catch(() => undefined);
     }
     if (fault) throw fault;
   })().finally(()=>{ flushes.delete(owner); });
@@ -327,12 +351,12 @@ export async function deleteView(id: string) {
 }
 export function errorText(error: unknown) {
   const message = error && typeof error === 'object' && 'message' in error && typeof error.message === 'string' ? error.message : '';
-  if (/Could not find the function.*banknote_(sync_new|own_photos|stage_merge|commit_merge)/i.test(message)) return 'Führe zuerst album-werkzeuge.sql im Supabase SQL Editor aus.';
+  if (/Could not find the function.*banknote_(sync_new|own_photos|stage_merge|commit_merge)/i.test(message)) return 'Führe zuerst 07-album-werkzeuge.sql im Supabase SQL Editor aus.';
   if (/banknote_(saved_views|workshop_action|undo_state|undo_note_action)|banknote_note_journal/i.test(message))
-    return 'Führe zuerst sammlungswerkstatt.sql im Supabase SQL Editor aus.';
+    return 'Führe zuerst 05-sammlungswerkstatt.sql im Supabase SQL Editor aus.';
   if (/Could not find the function.*banknote_(save_note_assignment|create_series_with_notes)/i.test(message))
-    return 'Die Serienzuordnung ist in Supabase noch nicht eingerichtet. Führe einmal serienzuordnung.sql im SQL Editor aus.';
-  if (/banknote_series\.(archive|edit_token)|banknote_save_series_archive/.test(message)) return 'Das Serienarchiv fehlt in Supabase. Führe zuerst die Datei serienarchiv.sql im SQL Editor aus.';
+    return 'Die Serienzuordnung ist in Supabase noch nicht eingerichtet. Führe einmal 04-serienzuordnung.sql im SQL Editor aus.';
+  if (/banknote_series\.(archive|edit_token)|banknote_save_series_archive/.test(message)) return 'Das Serienarchiv fehlt in Supabase. Führe zuerst die Datei 02-serienarchiv.sql im SQL Editor aus.';
   if (/failed to fetch|load failed|networkerror|network error/i.test(message)) return 'Supabase ist gerade nicht erreichbar. Prüfe die Verbindung und versuche es erneut.';
   return message || 'Die Aktion war nicht möglich.';
 }

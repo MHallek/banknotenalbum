@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { downloadOfflineCopy, errorText, flushDrafts } from '../lib/db';
 import { bindOffline, localCopy, offlineEvent, queued, removeDraft, removeLocal } from '../lib/offline-store';
 import type { Draft } from '../lib/offline-store';
+import { waitForOfflineShell } from '../lib/offline-shell';
 import { ErrorMessage } from './ui';
 
 export function OfflinePanel({ owner, offline }: { owner: string; offline: boolean }) {
@@ -10,10 +11,14 @@ export function OfflinePanel({ owner, offline }: { owner: string; offline: boole
   const [working, setWorking] = useState(false);
   const [error, setError] = useState('');
   useEffect(()=>{
-    let alive=true;
-    const refresh=()=>void Promise.all([localCopy(owner,false),queued(owner)]).then(([copy,items])=>{
-      if (alive) { setSaved(copy?.savedAt); setDrafts(items); }
-    }).catch(()=>{ if (alive) setError('Dieser Browser stellt keinen lokalen Speicher bereit.'); });
+    let alive = true;
+    let version = 0;
+    const refresh = () => {
+      const current = ++version;
+      void Promise.all([localCopy(owner, false), queued(owner)]).then(([copy, items]) => {
+        if (alive && current === version) { setSaved(copy?.savedAt); setDrafts(items); }
+      }).catch(() => { if (alive && current === version) setError('Der Gerätespeicher ist gerade nicht verfügbar.'); });
+    };
     refresh(); window.addEventListener(offlineEvent,refresh);
     return ()=>{alive=false;window.removeEventListener(offlineEvent,refresh);};
   },[owner]);
@@ -25,16 +30,12 @@ export function OfflinePanel({ owner, offline }: { owner: string; offline: boole
   const stamp = saved ? new Date(saved).toLocaleString('de-DE') : '';
   return <section className="panel content-panel offline-panel" aria-labelledby="offline-title">
     <h2 id="offline-title">Auf diesem Gerät</h2>
-    <p className="muted">Halte eine Kopie deiner Sammlung mit Fotos für unterwegs bereit. Nutze das nur auf einem privaten Gerät. Ohne Netz bleiben bestehende Einträge lesbar. Neue Scheine werden später synchronisiert.</p>
+    <p className="muted">Halte eine Kopie deiner Sammlung mit Fotos für unterwegs bereit. Nutze das nur auf einem privaten Gerät. Mit einer noch gültigen Sitzung kannst du ohne Netz lesen und neue Scheine vormerken. Ist die Sitzung beim Neustart abgelaufen, melde dich zuerst wieder online an.</p>
     {stamp && <p>Letzte Offline-Kopie: <strong>{stamp}</strong></p>}
     <div className="offline-actions">
       <button className="btn secondary compact" type="button" disabled={working||offline} onClick={()=>void action(async()=>{
         if (!saved && !window.confirm('Sammlung und Fotos unverschlüsselt in diesem Browser speichern?')) return;
-        if (!('serviceWorker' in navigator)) throw new Error('Offline-Start wird von diesem Browser nicht unterstützt.');
-        let timer=0;
-        try {
-          await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>{timer=window.setTimeout(()=>reject(new Error('Öffne die veröffentlichte App online oder teste den Build mit npm run preview.')),5000);})]);
-        } finally { window.clearTimeout(timer); }
+        await waitForOfflineShell();
         bindOffline(owner); await downloadOfflineCopy(owner);
       })}>{working?'Bitte warten …':saved?'Kopie aktualisieren':'Offline speichern'}</button>
       {saved && <button className="btn quiet compact" disabled={working} type="button" onClick={()=>void action(async()=>{

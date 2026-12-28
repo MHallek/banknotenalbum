@@ -9,27 +9,47 @@ const dbName = `Banknotenalbum Offline ${scope}`;
 const maxAge = 7 * 86_400_000;
 export type OfflineCopy = { savedAt: number; album: AlbumData; photos: Photos[] };
 export type Draft = { id: string; write: Record<string, unknown>; label: string; createdAt: number };
-type Store = 'copy' | 'queue';
+type Store = 'copy' | 'queue' | 'generation';
+export type OfflineChange = { owner: string; clear: boolean };
 const cache = new Map<string, Promise<OfflineCopy | undefined>>();
 const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel(binding) : undefined;
 export function offlineOwner() { try { return sessionStorage.getItem(binding) ?? ''; } catch { return ''; } }
 export function forgetBinding() { try { sessionStorage.removeItem(binding); } catch { /* unavailable */ } }
-function notify() { window.dispatchEvent(new Event(offlineEvent)); }
+function notify(change: OfflineChange) {
+  cache.delete(change.owner);
+  if (change.clear && offlineOwner() === change.owner) forgetBinding();
+  window.dispatchEvent(new CustomEvent<OfflineChange>(offlineEvent, { detail: change }));
+}
 channel?.addEventListener('message', e => {
-  if (typeof e.data?.owner !== 'string') return;
-  cache.delete(e.data.owner);
-  if (e.data.clear && offlineOwner() === e.data.owner) forgetBinding();
-  notify();
+  if (typeof e.data?.owner === 'string' && typeof e.data.clear === 'boolean') notify(e.data);
 });
-export function bindOffline(owner: string) { try { sessionStorage.setItem(binding,owner); } catch { /* unavailable */ } }
-function broadcast(owner: string, clear = false) { channel?.postMessage({ owner, clear }); notify(); }
+export function bindOffline(owner: string) { try { sessionStorage.setItem(binding, owner); } catch { /* unavailable */ } }
+function broadcast(owner: string, clear = false) {
+  const change = { owner, clear };
+  notify(change);
+  channel?.postMessage(change);
+}
 let connection: Promise<IDBDatabase>|undefined;
 function database() {
   if (!connection) connection = new Promise<IDBDatabase>((resolve,reject) => {
-    const request = indexedDB.open(dbName,1);
-    request.onupgradeneeded = () => { request.result.createObjectStore('copy'); request.result.createObjectStore('queue'); };
+    const request = indexedDB.open(dbName, 2);
+    let blocked = false;
+    request.onblocked = () => {
+      blocked = true;
+      reject(new Error('Schließe andere Tabs mit einer älteren Album-Version und versuche es erneut.'));
+    };
+    request.onupgradeneeded = event => {
+      if (event.oldVersion < 1) {
+        request.result.createObjectStore('copy'); request.result.createObjectStore('queue');
+      }
+      if (event.oldVersion < 2) request.result.createObjectStore('generation');
+    };
     request.onerror = () => reject(request.error);
-    request.onsuccess = () => resolve(request.result);
+    request.onsuccess = () => {
+      if (blocked) { request.result.close(); return; }
+      request.result.onversionchange = () => { request.result.close(); connection = undefined; cache.clear(); };
+      resolve(request.result);
+    };
   }).catch(err => { connection=undefined; throw err; });
   return connection;
 }
@@ -55,13 +75,19 @@ export async function localCopy(owner: string, fresh = true) {
   const copy = await cache.get(owner);
   return owner===offlineOwner() && copy && (!fresh || Date.now()-copy.savedAt<maxAge) ? copy : undefined;
 }
-export async function saveLocalCopy(owner:string, copy: OfflineCopy, signal?:AbortSignal) {
-  if (owner!==offlineOwner() || signal?.aborted) throw new Error('Das Konto wurde gewechselt.');
-  await transaction(['copy'],tx=>{
-    if (owner!==offlineOwner() || signal?.aborted) throw new Error('Das Konto wurde gewechselt.');
-    tx.objectStore('copy').put(copy,owner);
+export async function localGeneration(owner: string) {
+  return (await stored<number>('generation', owner)) ?? 0;
+}
+export async function saveLocalCopy(owner: string, copy: OfflineCopy, generation: number, signal?: AbortSignal) {
+  if (owner !== offlineOwner() || signal?.aborted) throw new Error('Das Konto wurde gewechselt.');
+  await transaction(['copy', 'generation'], tx => {
+    const req = tx.objectStore('generation').get(owner);
+    req.onsuccess = () => {
+      if (owner !== offlineOwner() || signal?.aborted || (req.result ?? 0) !== generation) { tx.abort(); return; }
+      tx.objectStore('copy').put(copy, owner);
+    };
   });
-  cache.set(owner,Promise.resolve(copy)); broadcast(owner);
+  broadcast(owner);
 }
 export async function queued(owner: string) {
   if (!owner || owner!==offlineOwner()) return [];
@@ -73,29 +99,32 @@ export async function queued(owner: string) {
   });
   return owner===offlineOwner() ? result.sort((a,b)=>a.createdAt-b.createdAt) : [];
 }
-export async function enqueueDraft(owner:string,draft:Draft) {
-  await transaction(['copy','queue'],tx=>{
-    if (owner!==offlineOwner()) throw new Error('Das Konto wurde gewechselt.');
-    const req=tx.objectStore('copy').getKey(owner);
-    req.onsuccess=()=>{ if (!req.result || owner!==offlineOwner()) tx.abort(); else tx.objectStore('queue').add(draft,[owner,draft.id]); };
+export async function enqueueDraft(owner: string, draft: Draft, generation: number) {
+  if (owner !== offlineOwner()) throw new Error('Das Konto wurde gewechselt.');
+  await transaction(['copy', 'queue', 'generation'], tx => {
+    const state = tx.objectStore('generation').get(owner);
+    state.onsuccess = () => {
+      if ((state.result ?? 0) !== generation) { tx.abort(); return; }
+      const req = tx.objectStore('copy').getKey(owner);
+      req.onsuccess = () => {
+        if (!req.result || owner !== offlineOwner()) tx.abort();
+        else tx.objectStore('queue').add(draft, [owner, draft.id]);
+      };
+    };
   });
   broadcast(owner);
 }
 export async function removeDraft(owner:string,id:string) {
   await transaction(['queue'],tx=>tx.objectStore('queue').delete([owner,id])); broadcast(owner);
 }
-export async function removeLocal(owner:string) {
-  if (!owner || typeof indexedDB==='undefined') return;
-  await transaction(['copy','queue'],tx=>{
+export async function removeLocal(owner: string) {
+  if (!owner || typeof indexedDB === 'undefined') return;
+  await transaction(['copy', 'queue', 'generation'], tx => {
+    const state = tx.objectStore('generation');
+    const req = state.get(owner);
+    req.onsuccess = () => state.put((req.result ?? 0) + 1, owner);
     tx.objectStore('copy').delete(owner);
-    tx.objectStore('queue').delete(IDBKeyRange.bound([owner,''],[owner,'\uffff']));
+    tx.objectStore('queue').delete(IDBKeyRange.bound([owner, ''], [owner, '\uffff']));
   });
-  cache.delete(owner); broadcast(owner,true);
-}
-export function networkFailure(value:unknown) {
-  if (value && typeof value==='object' && (('code' in value && value.code==='42501') || ('status' in value && (value.status===401||value.status===403)))) return false;
-  if (!navigator.onLine) return true;
-  if (value instanceof TypeError) return /fetch|network|load failed/i.test(value.message);
-  return !!value && typeof value==='object' && 'message' in value && typeof value.message==='string'
-    && /failed to fetch|networkerror|network request failed|load failed|fetch failed/i.test(value.message);
+  broadcast(owner, true);
 }

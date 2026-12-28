@@ -1,27 +1,27 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
-import { appShellWorker } from './src/lib/app-shell-sw';
+import { offlineShell } from './scripts/app-shell.mjs';
 
-export default defineConfig({
-  base: './',
-  plugins: [react(), tailwindcss(), {
-    name: 'banknote-csp',
-    apply: 'build',
-    transformIndexHtml: () => [{ tag: 'meta', injectTo: 'head-prepend', attrs: {
-      'http-equiv': 'Content-Security-Policy',
-      content: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'",
-    } }],
-  }, {
-    name: 'banknote-offline-shell',
-    apply: 'build',
-    generateBundle: { order:'post', handler(_options,bundle) {
-      const files=Object.keys(bundle).filter(name=>name==='index.html'||name.startsWith('assets/')).sort();
-      const html=bundle['index.html'];
-      const alphabet=files.join('|')+(html?.type==='asset'?String(html.source):'');
-      let hash=2166136261;
-      for (let i=0;i<alphabet.length;i++) hash=Math.imul(hash^alphabet.charCodeAt(i),16777619);
-      this.emitFile({type:'asset',fileName:'album-sw.js',source:appShellWorker(files,(hash>>>0).toString(36))});
-    } },
-  }],
+export default defineConfig(({ command, mode }) => {
+  if (command === 'build') {
+    const env = loadEnv(mode, '.', 'VITE_SUPABASE_');
+    if (!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(env.VITE_SUPABASE_URL?.trim() ?? '') ||
+        !/^sb_publishable_[A-Za-z0-9_-]+$/.test(env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim() ?? '') ||
+        env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim() === 'sb_publishable_DEIN_KEY' ||
+        env.VITE_SUPABASE_URL?.trim().toLowerCase().includes('dein-projekt.supabase.co')) {
+      throw new Error('Für den Build fehlen eine gültige VITE_SUPABASE_URL und/oder ein VITE_SUPABASE_PUBLISHABLE_KEY. Siehe BETRIEB.txt.');
+    }
+  }
+  return {
+    base: './',
+    plugins: [react(), tailwindcss(), {
+      name: 'banknote-csp',
+      apply: 'build',
+      transformIndexHtml: () => [{ tag: 'meta', injectTo: 'head-prepend', attrs: {
+        'http-equiv': 'Content-Security-Policy',
+        content: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'",
+      } }],
+    }, offlineShell()],
+  };
 });
