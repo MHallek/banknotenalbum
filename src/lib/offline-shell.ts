@@ -3,7 +3,8 @@ function shellLocation() {
   return { scope, script: new URL('album-sw.js', scope).href };
 }
 
-type Candidate = { version: string; worker: ServiceWorker; waiting: boolean };
+type Release = { version: string; notes: readonly string[] };
+type Candidate = Release & { worker: ServiceWorker; waiting: boolean };
 let registration: ServiceWorkerRegistration | undefined;
 let candidate: Candidate | undefined;
 let scanId = 0;
@@ -15,19 +16,26 @@ export function subscribeToAppUpdate(notify: () => void) {
   subscribers.add(notify);
   return () => { subscribers.delete(notify); };
 }
-export function appUpdateVersion() { return candidate?.version; }
+export function appUpdateRelease(): Release | undefined { return candidate; }
 
 function workerRelease(worker: ServiceWorker) {
-  return new Promise<string | undefined>(resolve => {
+  return new Promise<Release | undefined>(resolve => {
     const channel = new MessageChannel();
-    const finish = (version?: string) => {
+    const finish = (release?: Release) => {
       window.clearTimeout(timer);
       channel.port1.close();
-      resolve(version);
+      resolve(release);
     };
     const timer = window.setTimeout(finish, 2500);
-    channel.port1.onmessage = ({ data }) => finish(typeof data === 'string' && /^[a-f0-9]{24}$/.test(data) ? data : undefined);
-    try { worker.postMessage({ type: 'banknote:release' }, [channel.port2]); }
+    channel.port1.onmessage = ({ data }) => {
+      const version = typeof data === 'string' ? data : data?.version;
+      if (typeof version !== 'string' || !/^[a-f0-9]{24}$/.test(version)) { finish(); return; }
+      const notes: string[] = Array.isArray(data?.notes)
+        ? data.notes.filter((line: unknown): line is string => typeof line === 'string' && line.length <= 180).slice(0, 5)
+        : [];
+      finish({ version, notes });
+    };
+    try { worker.postMessage({ type: 'banknote:release', includeNotes: true }, [channel.port2]); }
     catch { channel.port2.close(); finish(); }
   });
 }
@@ -41,12 +49,13 @@ async function scanForUpdate() {
   const controller = workers.controller;
   const validWaiting = Boolean(waiting?.state === 'installed' && registration.active);
   const worker = validWaiting ? waiting : controller;
-  const version = current && worker && worker.scriptURL === shellLocation().script ? await workerRelease(worker) : undefined;
+  const release = current && worker && worker.scriptURL === shellLocation().script ? await workerRelease(worker) : undefined;
   if (seq !== scanId) return;
   if (waiting !== registration.waiting || controller !== workers.controller) {
     void scanForUpdate(); return;
   }
-  const next = version && version !== current && worker?.state !== 'redundant' && worker ? { version, worker, waiting: validWaiting } : undefined;
+  const next = release && release.version !== current && worker && worker.state !== 'redundant'
+    ? { ...release, worker, waiting: validWaiting } : undefined;
   if (next?.version === candidate?.version && next?.worker === candidate?.worker && next?.waiting === candidate?.waiting) return;
   candidate = next;
   subscribers.forEach(notify => notify());

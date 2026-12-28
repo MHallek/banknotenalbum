@@ -1,6 +1,6 @@
 import { useRef, useState, useSyncExternalStore } from 'react';
 import { useLocation } from 'react-router-dom';
-import { activateAppUpdate, appUpdateVersion, subscribeToAppUpdate } from '../lib/offline-shell';
+import { activateAppUpdate, appUpdateRelease, subscribeToAppUpdate } from '../lib/offline-shell';
 import './AppUpdateNotice.css';
 
 // Keep edits, crop dialogs and account/backup actions safe: reload only from browsing screens.
@@ -9,7 +9,8 @@ const browsing = new Set(['/', '/karte', '/statistik', '/zeitmaschine', '/motive
 export function AppUpdateNotice({ leaving }: { leaving: boolean }) {
   const { pathname } = useLocation();
   const allowed = browsing.has(pathname) && !leaving;
-  const version = useSyncExternalStore(subscribeToAppUpdate, appUpdateVersion);
+  const release = useSyncExternalStore(subscribeToAppUpdate, appUpdateRelease);
+  const version = release?.version;
   const [dismissed, setDismissed] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -36,6 +37,9 @@ export function AppUpdateNotice({ leaving }: { leaving: boolean }) {
   return <aside className="app-update" aria-label="App-Update">
     <div className="app-update-copy" role="status">
       <strong>Neue Version verfügbar</strong>
+      {release && release.notes.length > 0 && <ul className="app-update-notes" aria-label="Was ist neu?">
+        {release.notes.map((line, i) => <li key={i}>{line}</li>)}
+      </ul>}
       {!allowed && <small>Beende zuerst deine Aktion und wechsle ins Album.</small>}
     </div>
     <div className="app-update-actions">

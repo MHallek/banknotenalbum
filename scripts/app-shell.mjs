@@ -7,10 +7,12 @@ const hash = (content, encoding = 'hex') => createHash('sha256').update(content)
 
 export function offlineShell() {
   let publicDir;
+  let notesFile;
   return {
     name: 'banknote-offline-shell',
     apply: 'build',
-    configResolved(config) { publicDir = config.publicDir; },
+    configResolved(config) { publicDir = config.publicDir;
+      notesFile = join(config.root, 'UPDATE-HINWEISE.txt'); },
     generateBundle: {
       order: 'post',
       handler(_options, bundle) {
@@ -23,21 +25,27 @@ export function offlineShell() {
           return [name, hash(file.type === 'chunk' ? file.code : file.source, 'base64')];
         });
         for (const name of publicFiles) entries.push([name, hash(readFileSync(join(publicDir, name)), 'base64')]);
-        const release = hash(JSON.stringify([source, entries])).slice(0, 24);
+        const notes = readFileSync(notesFile, 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/)
+          .map(line => line.trim()).filter(Boolean);
+        if (notes.length > 5 || notes.some(line => line.length > 180)) {
+          this.error('UPDATE-HINWEISE.txt: höchstens 5 Zeilen mit jeweils maximal 180 Zeichen.');
+        }
+        const release = hash(JSON.stringify([source, entries, notes])).slice(0, 24);
         html.source = source.replace('</head>', `  <meta name="banknote-release" content="${release}">\n  </head>`);
         entries.unshift(['index.html', hash(html.source, 'base64')]);
         const cacheRevision = `${release}-${hash(appShellWorker.toString()).slice(0, 12)}`;
-        this.emitFile({ type: 'asset', fileName: 'album-sw.js', source: appShellWorker(entries, release, cacheRevision) });
+        this.emitFile({ type: 'asset', fileName: 'album-sw.js', source: appShellWorker(entries, release, cacheRevision, notes) });
       },
     },
   };
 }
 
 // Only release assets are cached here. The private offline copy and queue live separately in IndexedDB.
-function appShellWorker(entries, release, cacheRevision) {
+function appShellWorker(entries, release, cacheRevision, notes) {
   return `
 const scope = self.registration.scope;
 const release = ${JSON.stringify(release)};
+const notes = ${JSON.stringify(notes)};
 const urls = ${JSON.stringify(entries)}.map(([path,digest]) => [new URL(path,scope).href,'sha256-'+digest]);
 const index = new URL('index.html',scope).href;
 const assetPath = new URL('assets/',scope).pathname;
@@ -69,7 +77,10 @@ self.addEventListener('message',event=>{
   if (event.source?.type !== 'window' || !event.source.url.startsWith(scope)) return;
   const {type,entry,version} = event.data ?? {};
   const port = event.ports[0];
-  if (type === 'banknote:release') { port?.postMessage(release); return; }
+  if (type === 'banknote:release') {
+    port?.postMessage(event.data.includeNotes === true ? { version: release, notes } : release);
+    return;
+  }
   if (type === 'banknote:activate' && version === release) {
     event.waitUntil(self.skipWaiting()); return;
   }

@@ -11,7 +11,10 @@
   background: #222b2c;
   color: #f9efd6;
 }
-.app-update-copy { display: grid; gap: .15rem; font-size: .9rem; }
+.app-update-copy { display: grid; flex: 1 1 15rem; min-width: 0; gap: .15rem; font-size: .9rem; }
+.app-update-notes { margin: .25rem 0; padding-inline-start: 1.15rem; color: #e0dacd; overflow-wrap: anywhere; }
+.app-update-notes li { list-style: disc; }
+.app-update-notes li + li { margin-top: .15rem; }
 .app-update small { color: #e0dacd; }
 .app-update-error { flex: 0 0 100%; }
 .app-update-actions { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; margin-inline-start: auto; }
