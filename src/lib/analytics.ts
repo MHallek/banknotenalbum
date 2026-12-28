@@ -3,6 +3,7 @@ import { compareDecimals, de, formatDenomination, measureSeries, sumMetrics } fr
 import type { CountryGroup, Metrics, Note, Series, SeriesGroup } from './model.ts';
 
 export const UNKNOWN = 'unknown' as const;
+export const UNC_BUCKET = 11;
 export type Scope = { country: string; currency: string; series: string };
 export const emptyScope: Scope = { country: '', currency: '', series: '' };
 export type Bucket = number | typeof UNKNOWN;
@@ -15,7 +16,7 @@ export function percent(part: number, total: number) { return total ? (part === 
 
 export function bucket(note: Note, kind: Facet): Bucket {
   if (kind === 'decade') return decadeOf(note.year) ?? UNKNOWN;
-  if (kind === 'condition') return note.condition ?? UNKNOWN;
+  if (kind === 'condition') return note.grade === 'UNC' ? UNC_BUCKET : note.condition ?? UNKNOWN;
   if (note.eurCents === undefined) return UNKNOWN;
   let index = 0;
   for (let i = 1; i < bands.length; i++) if (note.eurCents >= bands[i]) index = i;
@@ -25,6 +26,7 @@ export function bucketLabel(kind: Facet, key: Bucket) {
   if (key === UNKNOWN) return kind === 'decade' ? 'Ohne Druckjahr' : kind === 'condition' ? 'Ohne Zustandsnote' : 'Ohne EUR-Angabe';
   if (kind === 'decade') return `${key}–${key + 9}`;
   if (kind === 'value') return bandLabels[key];
+  if (kind === 'condition' && key === UNC_BUCKET) return 'UNC · unzirkuliert';
   return key === 0 ? '0 · perfekt' : key === 10 ? '10 · sehr schlecht' : String(key);
 }
 export function selectedNotes(notes: readonly Note[], facets: Facets, except?: Facet) {

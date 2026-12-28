@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { analytics, bucketLabel, distribution, emptyScope, nextGoals, nextScope, newNotePath, number, percent, selectedNotes, UNKNOWN } from '../lib/analytics';
+import { analytics, bucketLabel, distribution, emptyScope, nextGoals, nextScope, newNotePath, number, percent, selectedNotes, UNC_BUCKET, UNKNOWN } from '../lib/analytics';
 import type { Bin, Bucket, DataRow, Facet, Facets, Scope } from '../lib/analytics';
 import { compareDecimals, de, formatDenomination, formatEur } from '../lib/model';
 import type { CountryGroup } from '../lib/model';
 import { albumPath, Icon } from './ui';
+import { CollectionInsights } from './CollectionInsights';
 import './Statistics.css';
 
 const fmt = (value: number) => number.format(value);
@@ -82,11 +83,11 @@ function ConditionChart({ bins, current, change }: { bins: Bin[]; current?: Buck
   return <section className="panel ins-card" aria-labelledby="ins-condition-title">
     <header className="ins-card-head"><div><p className="ins-kicker">ERHALTUNG</p><h2 id="ins-condition-title">Zustand</h2></div></header>
     <div className="ins-conditions" role="group" aria-label="Exemplare je Zustandsnote">
-      {bins.filter(bin => bin.key !== UNKNOWN).map(bin => <button className="ins-grade" type="button" key={bin.key} aria-label={`${bin.label}: ${fmt(bin.count)} Exemplare`} aria-pressed={current === bin.key} disabled={!bin.count && current !== bin.key} onClick={() => change(bin.key)}>
+      {bins.filter(bin => bin.key !== UNKNOWN && bin.key !== UNC_BUCKET).map(bin => <button className="ins-grade" type="button" key={bin.key} aria-label={`${bin.label}: ${fmt(bin.count)} Exemplare`} aria-pressed={current === bin.key} disabled={!bin.count && current !== bin.key} onClick={() => change(bin.key)}>
         <span>{bin.key}</span><strong>{fmt(bin.count)}</strong><span className="ins-grade-tick" style={{ width: `${bin.count / max * 100}%` }} aria-hidden="true"/>
       </button>)}
     </div>
-    <div className="ins-chart-foot">{bins.filter(bin => bin.key === UNKNOWN).map(bin => <ChartPill key={bin.key} bin={bin} active={current} pick={change}/>)}</div>
+    <div className="ins-chart-foot">{bins.filter(bin => bin.key === UNKNOWN || bin.key === UNC_BUCKET).map(bin => <ChartPill key={bin.key} bin={bin} active={current} pick={change}/>)}</div>
   </section>;
 }
 function Ranking({ rows, level, drill }: { rows: DataRow[]; level: number; drill: (key: string) => void }) {
@@ -192,6 +193,7 @@ export function Statistics({ countries, loadedAt }: { countries: CountryGroup[];
       <div className="ins-detail-grid"><ConditionChart bins={conditions} current={facets.condition} change={value => pick('condition', value)}/>
         <section className="panel ins-card" aria-labelledby="ins-value-title"><header className="ins-card-head"><div><p className="ins-kicker">MANUELLE BEWERTUNG</p><h2 id="ins-value-title">Wertverteilung</h2></div></header>
           <HorizontalBins bins={values} current={facets.value} change={value => pick('value', value)}/></section></div>
+      <CollectionInsights notes={selectedNotes(data.notes,facets)} groups={data.groups} />
       <section className="panel ins-card ins-goals" aria-labelledby="ins-goals-title">
         <div className="ins-goals-overview"><header className="ins-card-head"><div><p className="ins-kicker">SOLL & IST</p><h2 id="ins-goals-title">Sammelziele</h2><p>{data.targets ? `${fmt(data.complete)} von ${fmt(data.targets)} Serien mit Soll-Nennwerten komplett` : 'Noch keine Serien mit Soll-Nennwerten'}</p></div></header><ProgressRing owned={metrics.owned} total={metrics.total}/>
           <p className="ins-secondary">{metrics.total ? `${fmt(metrics.owned)} vorhanden · ${fmt(metrics.total - metrics.owned)} fehlen` : 'Lege Soll-Nennwerte in einer Serie fest.'} Exemplarfilter verändern diesen Fortschritt nicht.</p>

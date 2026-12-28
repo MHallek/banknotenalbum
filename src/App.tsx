@@ -2,6 +2,8 @@ import { Component, useEffect, useMemo, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import type { ReactNode } from 'react';
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useParams, useSearchParams } from 'react-router-dom';
+import { CollectionTools } from './components/CollectionTools';
+import { IssueTimeline } from './components/IssueTimeline';
 import { AddEntry } from './components/AddEntry';
 import { Album } from './components/Album';
 import { Atlas, GlobeMark } from './components/Atlas';
@@ -148,6 +150,8 @@ function PrivateAlbum({ session }: { session: Session }) {
       {data && help && pathname !== '/motive' && <h1 className="sr-only">{help.title}</h1>}
       {data && <PhotoRevision.Provider value={data.revision}><Routes>
         <Route path="/" element={<Album countries={groups} onboarded={data.onboarded} />} />
+        <Route path="/sammlung/ansichten" element={<CollectionTools data={data} />} />
+        <Route path="/ausgaben" element={<IssueTimeline />} />
         <Route path="/karte" element={<Atlas countries={groups} />} />
         <Route path="/katalog" element={<Catalog series={data.series} notes={data.notes} />} />
         <Route path="/hinzufuegen" element={<Navigate to="/" replace />} />

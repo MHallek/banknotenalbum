@@ -4,8 +4,9 @@ import type { Note, Series, Side } from './model.ts';
 export const themes = [
   { id: 'tiere', label: 'Tiere', color: '#f0ba80' },
   { id: 'natur', label: 'Natur', color: '#8ddac1' },
-  { id: 'menschen', label: 'Menschen', color: '#eeafd0' },
+  { id: 'menschen', label: 'Persönlichkeiten & Menschen', color: '#eeafd0' },
   { id: 'architektur', label: 'Architektur', color: '#9cc5ff' },
+  { id: 'technik', label: 'Technik', color: '#76dfea' },
   { id: 'unterwegs', label: 'Unterwegs', color: '#87dce8' },
   { id: 'kultur', label: 'Kultur', color: '#c6aff7' },
   { id: 'symbole', label: 'Symbole', color: '#eed88e' },
@@ -30,6 +31,7 @@ const words = {
   natur: /^(?:landschaft(?:en)?|nature|landscapes?|mountains?|rivers?|flowers?|natur|berg(?:e|en|kette|gipfel|landschaft)?|gebirge|alpen|fluss(?:e|landschaft)?|wasserfall(?:e)?|see(?:n)?|ozean|meer|welle(?:n)?|kuste|insel(?:n)?|wald|walder|regenwald|baum|baume|eiche|eichenblatt|kiefer|blume(?:n)?|blute(?:n)?|lotus|orchidee(?:n)?|pflanze(?:n)?|blatter|feld(?:er)?|wuste|vulkan|fels(?:en)?|gletscher|fruchte|ahornblatt|savanne|nationalpark)$/u,
   menschen: /^(?:portrat(?:s)?|portrait(?:s)?|people|queen|king|bildnis|buste|mensch(?:en)?|mann|frau(?:en)?|mutter|kind(?:er)?|konig(?:in)?|kaiser(?:in)?|prasident(?:in)?|person(?:en)?|arbeiter(?:in)?|bauer(?:in)?|tanzer(?:in)?|schriftsteller(?:in)?|komponist(?:in)?|dichter(?:in)?|wissenschaftler(?:in)?|schauspieler(?:in)?)$/u,
   architektur: /^(?:architektur(?:motiv)?|architecture|bridges?|buildings?|brucke(?:n)?|viadukt|gebaude|bauwerk(?:e)?|haus|hauser|palast|schloss|burg|tempel|kirche|dom|kathedrale|moschee|pagode|pyramide(?:n)?|turm|leuchtturm|tor|stadttor|gebaudeensemble|parlament|rathaus|synagoge|stadion|denkm[aä]l|obelisk|stadtsilhouette|stadtansicht|fenster|portal|fassade)$/u,
+  technik: /^(?:technik|technology|mikroskop|microscope|teleskop|telescope|sextant|kompass|druckerpresse|dampfmaschine|maschine|maschinen|rechenmaschine|computer|radar|satellit(?:en)?|rakete|kraftwerk|glocke|astronomisch|elektrizitat)$/u,
   unterwegs: /^(?:ships?|boats?|railway|trains?|aircraft|schiff(?:e|en)?|segelboot|segelschiff|dampfschiff|schaufelraddampfer|boot(?:e)?|kanu|dschunke|fahre|floss|hafen|eisenbahn|zug|lokomotive|strassenbahn|flugzeug(?:e)?|doppeldecker|ballon|heissluftballon|auto|automobil|wagen|kutsche|fahrrad|rakete|raumschiff|kompass|navigation)$/u,
   kultur: /^(?:music|paintings?|sculpture|musik|notenblatt|partitur|instrument(?:e)?|klavier|geige|violine|cello|harfe|trommel(?:n)?|laute|tanz|ballett|theater|buhne|schauspiel|oper|literatur|buch|bucher|manuskript|gedicht|gemalde|holzschnitt|malerei|kunst(?:werk)?|skulptur|statue|relief|fresko|mosaik|textil|stickerei|teppich|keramik|druckerpresse)$/u,
   symbole: /^(?:flags?|symbols?|wappen|staatswappen|wappenschild|flagge|nationalflagge|siegel|emblem|symbol|ornament(?:e)?|rosette|rosetten|girlande|stern(?:e)?|sternbild|krone|fahne|adlerwappen|landkarte|weltkarte|europakarte|karte|geometrie|guilloche(?:n)?)$/u,

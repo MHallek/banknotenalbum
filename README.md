@@ -72,3 +72,13 @@ Führe `supabase/banknoten-feedback.sql` im SQL Editor deines Supabase-Projekts 
 Danach können freigeschaltete Nutzer unter **Mehr → Feedback** Nachrichten speichern.
 Lies und verwalte die Eingänge im **Table Editor → banknote_feedback**. Es werden keine
 E-Mails versandt. Feedback ist von der Sammlung getrennt und nicht Teil des Album-Backups.
+
+## Sammlungswerkstatt
+
+Vor dem ersten Deployment dieses Updates einmal `supabase/sammlungswerkstatt.sql` im SQL Editor ausführen. Die Migration setzt `schema.sql`, `serienarchiv.sql` und `serienzuordnung.sql` voraus. Vor dem Update ein JSON-Backup sichern. Es sind keine neuen Pakete nötig.
+
+- **Meine Sammlung → Suchen & verwalten:** kombinierbare Filter, gespeicherte Ansichten, Favoriten, Sammlerdetails, Mehrfachauswahl und Papierkorb. Sammelzuordnung funktioniert für dieselbe Währung und dasselbe Ausgabegebiet. Dubletten bedeuten mehrere Exemplare desselben Nennwerts in derselben Serie. Fotos werden für Filter nicht heruntergeladen.
+- **Rückgängig** nimmt den letzten protokollierten Datenänderungsschritt an Scheinen zurück, auch Verschieben. Fotos, Serienanlage, Neuanlage und endgültiges Löschen werden dadurch nicht rückgängig gemacht. Der Papierkorb bewahrt die Fotos bis zum endgültigen Löschen. Serien mit Scheinen im Papierkorb können erst nach deren Bereinigung gelöscht werden.
+- **Mehrfachauswahl → CSV** exportiert die ausgewählten Tabellenfelder ohne Fotos, Seriennummern, Herkunft, Verleih- oder Versicherungsnotizen. Es ist kein Backup.
+- **JSON-Backup V3** enthält alle Scheine einschließlich Papierkorb und Fotos sowie die neuen Felder. V1 und V2 können weiter importiert werden. Gespeicherte Filter und der letzte Rückgängig-Schritt sind keine Bestandteile der Sicherung. Der Import ersetzt weiterhin das Album.
+- **Zeitmaschine → Ausgabe-Zeitleiste:** belegte Erstausgaben und Gültigkeit, zunächst DM BBK3 und Euro. Nicht mit dem Druckjahr deines Exemplars verwechseln.

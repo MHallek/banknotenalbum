@@ -49,6 +49,14 @@ const series = (edit: boolean): Help => ({ title: edit ? 'Serie bearbeiten' : 'N
 export function helpFor(pathname: string): Help | undefined {
   const route = pathname.replace(/\/+$/u, '').toLowerCase() || '/';
   switch (route) {
+    case '/sammlung/ansichten': return { title: 'Suchen & verwalten', items: [
+      ['Ansichten', 'Speichere kombinierte Filter für dein Konto. Eine Ansicht ändert keine Scheine.'],
+      ['Papierkorb', 'Scheine bleiben mitsamt Fotos wiederherstellbar, bis du sie endgültig löschst.'],
+      ['Rückgängig', 'Die letzte protokollierte Schein-Änderung lässt sich zurücknehmen. Fotos, neue Einträge, Serienanlage und endgültiges Löschen sind davon ausgenommen.'],
+    ] };
+    case '/ausgaben': return { title: 'Ausgabe-Zeitleiste', items: [
+      ['Erstausgabe', 'Diese Zeitleiste nutzt belegte Erstausgaben des Katalogs. Ein Druckjahr auf deinem Exemplar ist etwas anderes.'],
+    ] };
     case '/motive': return { title: 'Motivwelten', items: [
       ['Themen', 'Ein Schein kann zu mehreren Themen passen. Pro Thema zählt jedes deiner Exemplare einmal. Bei zwei passenden Seiten wird eine davon gezeigt.'],
       ['Woher die Motive kommen', 'Der eigene Motiveintrag hat Vorrang. Ist er leer, nutzt die Galerie einen belegten Katalog-Steckbrief zur eindeutig zugeordneten Ausgabe und der jeweiligen Seite. Die Themen beruhen auf Stichwörtern im Text, nicht auf Bilderkennung.'],

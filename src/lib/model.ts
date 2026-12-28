@@ -13,6 +13,14 @@ export type Note = {
   year?: number;
   serial?: string;
   originNote?: string;
+  tags?: string[];
+  favorite?: boolean;
+  purchaseCents?: number;
+  location?: string;
+  lentTo?: string;
+  insurance?: string;
+  grade?: 'UNC';
+  deletedAt?: string;
   // Nur zur verlustfreien Übernahme alter Einträge und Backups; nicht mehr in der UI.
   widthMm?: string;
   heightMm?: string;
@@ -85,7 +93,8 @@ export function parseEur(raw: string) {
 }
 export function formatEur(cents: number | bigint) {
   const n = BigInt(cents);
-  return `${integerFormat.format(n / 100n)},${(n % 100n).toString().padStart(2, '0')} €`;
+  const amount = n < 0n ? -n : n;
+  return `${n < 0n ? '−' : ''}${integerFormat.format(amount / 100n)},${(amount % 100n).toString().padStart(2, '0')} €`;
 }
 
 function searchable(value: string) {

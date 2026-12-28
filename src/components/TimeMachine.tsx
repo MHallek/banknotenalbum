@@ -142,6 +142,7 @@ export function TimeMachine({ series, notes }: { series: Series[]; notes: Note[]
   // Album nicht mehr existiert. Die Auswahl bleibt sichtbar und löschbar.
   const periodListed = !period || (period === 'unknown' ? hasUnknown : decades.some(value => String(value) === period));
   return <div className="tm-page">
+    <div><Link className="btn secondary compact" to="/ausgaben">Ausgabe-Zeitleiste ↗</Link></div>
     <div className="tm-hero compact-tools">
       {!!entries.length && <div className="tm-timespan"><strong>{dated.length ? dated[0] === dated[dated.length - 1] ? dated[0] : `${dated[0]}–${dated[dated.length - 1]}` : 'Ohne Druckjahr'}</strong><span>{dated.length ? 'Druckjahre deiner Sammlung' : 'Trag ein Druckjahr ein, um die Chronik zu füllen'}</span></div>}
     </div>

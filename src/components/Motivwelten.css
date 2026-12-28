@@ -130,3 +130,5 @@
 @media (prefers-reduced-motion:reduce) {
  .mw *, .mw *::before, .mw *::after { transition:none!important; animation:none!important; }
 }
+
+.mw-personal-tag{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:.5rem 0 1.25rem}.mw-personal-tag select{min-width:10rem;max-width:100%;padding:.48rem;background:#111c2e;color:#edf1fa;border:1px solid #45536d;border-radius:.5rem}

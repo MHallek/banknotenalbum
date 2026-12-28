@@ -122,7 +122,7 @@ export function NoteForm({ series, note, initialSeries, catalogEntry, preset = '
     finally { setBusy(false); }
   }
   async function remove() {
-    if (!note || !window.confirm('Diesen Schein und seine Fotos aus dem Album löschen?')) return;
+    if (!note || !window.confirm('Diesen Schein mit seinen Fotos in den Papierkorb verschieben?')) return;
     setBusy(true); setError('');
     try { await deleteNote(note.id); navigate(albumPath(note.seriesId), { replace: true }); }
     catch (err) { setError(errorText(err)); }
@@ -131,6 +131,7 @@ export function NoteForm({ series, note, initialSeries, catalogEntry, preset = '
   return <>
     {catalogEntry ? <Link className="btn quiet compact" to="/katalog">← Zum Weltkatalog</Link> : <BackLink id={initialSeries?.id} />}
     {catalogEntry && <p className="inline-message">Aus dem Weltkatalog vorausgefüllt. Erst „Schein speichern“ legt dein Exemplar an.</p>}
+    {note && <div className="compact-tools"><Link className="btn secondary compact" to={`/sammlung/ansichten?${new URLSearchParams({ schein:note.id })}`}>Tags, Kaufpreis &amp; Aufbewahrung</Link></div>}
     <form onSubmit={submit} className="form-stack">
       <fieldset disabled={busy} className="panel form-panel">
         <legend>Grunddaten</legend>
@@ -176,7 +177,7 @@ export function NoteForm({ series, note, initialSeries, catalogEntry, preset = '
       <div className="form-actions">
         <button type="submit" className="btn primary" disabled={busy || pending > 0}>{busy ? 'Wird gespeichert …' : 'Schein speichern'}</button>
         <Link to={catalogEntry ? '/katalog' : albumPath(initialSeries?.id)} className="btn secondary">Abbrechen</Link>
-        {note && <button type="button" className="btn danger" disabled={busy || pending > 0} onClick={() => void remove()}>Schein löschen</button>}
+        {note && <button type="button" className="btn danger" disabled={busy || pending > 0} onClick={() => void remove()}>In den Papierkorb</button>}
       </div>
     </form>
   </>;

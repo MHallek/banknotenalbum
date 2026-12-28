@@ -55,7 +55,7 @@ export function Backup() {
     {pending && <section className="panel restore-panel" aria-labelledby="restore-title">
       <h2 id="restore-title">Supabase-Sammlung ersetzen?</h2>
       <p className="break-words">Datei: <strong>{pending.name}</strong></p>
-      <p>{pending.snapshot.series.length} Serien · {pending.snapshot.notes.length} Scheine · {photoCount} Fotos</p>
+      <p>{pending.snapshot.series.length} Serien · {pending.snapshot.notes.length} Scheine (davon {pending.snapshot.notes.filter(n => n.deletedAt).length} im Papierkorb) · {photoCount} Fotos</p>
       <p>Beim Wiederherstellen werden alle in deinem Supabase-Album gespeicherten Serien, Scheine und Fotos ersetzt. Exportiere sie vorher, wenn du sie behalten möchtest.</p>
       <div className="flex flex-wrap gap-2">
         <button type="button" className="btn danger solid" disabled={busy} onClick={() => void restore()}>Sammlung ersetzen</button>

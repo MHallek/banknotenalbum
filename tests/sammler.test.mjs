@@ -22,12 +22,12 @@ test('Sammelziel und Referenz bleiben getrennt: entfernte Stückelung bleibt im 
   assert.ok(a.series.archive.reference.values.includes('500'));
 });
 
-test('Backup V2 behält Katalogreferenz, selbst erfasste Ausgabeliste und erstes Ziel unverändert', async () => {
+test('Neuer Export und Backup V2 behalten Katalogreferenz, selbst erfasste Ausgabeliste und erstes Ziel unverändert', async () => {
   const input = miniBackup();
   input.series.push(series('m','Eigene Ausgabe',['5'],{baseline:['2','5'],reference:{kind:'manual',values:['2','5','100']}}));
   const state = await decodeBackup(input);
   const payload = JSON.parse(await (await encodeBackup(state)).text());
-  assert.equal(payload.version,2);
+  assert.equal(payload.version,3);
   assert.deepEqual(await decodeBackup(payload),state);
   assert.deepEqual(payload.series[1].expected,['5','10','20']);
   assert.equal(payload.series[0].archive.reference.source,original.source);

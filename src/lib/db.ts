@@ -5,6 +5,9 @@ import { supabase } from './supabase';
 import { NO_SERIES_ID_PREFIX, NO_SERIES_NAME, reservedSeriesName } from './series-assignment';
 import type { NoteSeriesTarget, SeriesMove } from './series-assignment';
 
+import { validFilters } from './collection-tools';
+import type { Filters, PhotoRef, SavedView } from './collection-tools';
+
 type NoteData = Omit<Note, 'id' | 'seriesId'>;
 type NoteRow = { id: string; series_id: string; data: NoteData };
 type AlbumState = { onboarded: boolean; revision: number };
@@ -57,8 +60,8 @@ export async function readAlbum() {
   // Verhindert inkonsistente Kombinationen, falls ein anderes Gerät gerade schreibt.
   for (let attempt = 0; attempt < 3; attempt++) {
     const before = await membership();
-    const [series, notes] = await Promise.all([allSeries(), allNotes()]);
-    if ((await membership()).revision === before.revision) return { ...before, series, notes };
+    const [series, all, photoRefs] = await Promise.all([allSeries(), allNotes(), allPhotoRefs()]);
+    if ((await membership()).revision === before.revision) return { ...before, series, notes: all.filter(note => !note.deletedAt), trash: all.filter(note => note.deletedAt), photoRefs };
   }
   throw new Error('Das Album wurde beim Laden geändert. Versuche es bitte erneut.');
 }
@@ -157,15 +160,17 @@ async function readPhotoBatch(noteIds: string[], signal?: AbortSignal) {
 export async function readPhotos(noteId: string, signal?: AbortSignal) {
   return (await readPhotoBatch([noteId], signal))[0] ?? null;
 }
-export async function readSnapshot(): Promise<Snapshot> {
-  const { revision, series, notes } = await readAlbum();
-  const refs = await readPages<{ note_id: string }>((from, to) => client().from('banknote_photos').select('note_id,side')
+function allPhotoRefs() {
+  return readPages<PhotoRef>((from, to) => client().from('banknote_photos').select('note_id,side')
     .order('note_id').order('side').range(from, to));
+}
+export async function readSnapshot(): Promise<Snapshot> {
+  const { revision, series, notes, trash, photoRefs: refs } = await readAlbum();
   const ids = [...new Set(refs.map(row => row.note_id))];
   const photos: Photos[] = [];
   for (let i = 0; i < ids.length; i += 4) photos.push(...await readPhotoBatch(ids.slice(i, i + 4)));
   if ((await membership()).revision !== revision) throw new Error('Das Album wurde während des Exports geändert. Starte den Export erneut.');
-  return { series: series.map(({ edit_token: _token, ...rest }) => rest), notes, photos };
+  return { series: series.map(({ edit_token: _token, ...rest }) => rest), notes: [...notes, ...trash], photos };
 }
 
 async function* photoRows(photos: Photos[]) {
@@ -213,8 +218,36 @@ export async function replaceSnapshot(snapshot: Snapshot) {
     throw err;
   }
 }
+export type WorkshopAction = 'trash' | 'restore' | 'purge' | 'move' | 'tags' | 'details';
+export async function workshopAction(action: WorkshopAction, ids: string[], revision: number, target?: string, patch?: Record<string, unknown>) {
+  const result = await client().rpc('banknote_workshop_action', { p_action: action, p_ids: ids, p_revision: revision, p_target: target ?? null, p_patch: patch ?? {} });
+  refreshOnConflict(result.error);
+  unwrap(result);
+  changed();
+}
+export async function undoState(): Promise<string | null> {
+  const token = unwrap(await client().rpc('banknote_undo_state'));
+  return typeof token === 'string' ? token : null;
+}
+export async function undoNoteAction(token: string) {
+  unwrap(await client().rpc('banknote_undo_note_action', { p_token: token }));
+  changed();
+}
+export async function readSavedViews(): Promise<SavedView[]> {
+  const rows = await readPages<{ id: string; name: string; filters: unknown }>((from, to) => client().from('banknote_saved_views')
+    .select('id,name,filters').order('name').order('id').range(from, to));
+  return rows.map(row => ({ ...row, filters: validFilters(row.filters) }));
+}
+export async function saveView(name: string, filters: Filters) {
+  unwrap(await client().from('banknote_saved_views').insert({ name, filters }));
+}
+export async function deleteView(id: string) {
+  unwrap(await client().from('banknote_saved_views').delete().eq('id', id));
+}
 export function errorText(error: unknown) {
   const message = error && typeof error === 'object' && 'message' in error && typeof error.message === 'string' ? error.message : '';
+  if (/banknote_(saved_views|workshop_action|undo_state|undo_note_action)|banknote_note_journal/i.test(message))
+    return 'Führe zuerst sammlungswerkstatt.sql im Supabase SQL Editor aus.';
   if (/Could not find the function.*banknote_(save_note_assignment|create_series_with_notes)/i.test(message))
     return 'Die Serienzuordnung ist in Supabase noch nicht eingerichtet. Führe einmal serienzuordnung.sql im SQL Editor aus.';
   if (/banknote_series\.(archive|edit_token)|banknote_save_series_archive/.test(message)) return 'Das Serienarchiv fehlt in Supabase. Führe zuerst die Datei serienarchiv.sql im SQL Editor aus.';

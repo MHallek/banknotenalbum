@@ -7,7 +7,7 @@ import type { Note, Photos, Series, SeriesArchive, Snapshot } from './model.ts';
 export const BACKUP_LIMIT_MIB = 128;
 export const BACKUP_LIMIT = BACKUP_LIMIT_MIB * 1024 * 1024;
 const FORMAT = 'banknotenalbum';
-const VERSION = 2;
+const VERSION = 3;
 const WEBP = `data:${PHOTO_MIME};base64,`;
 
 type RecordValue = Record<string, unknown>;
@@ -25,6 +25,26 @@ function str(value: unknown, label: string, limit: number) {
 }
 function optionalText(value: unknown, label: string, limit: number) {
   return value === undefined ? undefined : str(value, label, limit);
+}
+function optionalTags(value: unknown) {
+  if (value === undefined) return undefined;
+  const values = list(value, 'Tags');
+  if (values.length > 25) throw new Error('Maximal 25 Tags pro Schein.');
+  return values.map(tag => str(tag, 'Tag', 40));
+}
+function optionalFavorite(value: unknown) {
+  if (value === undefined || typeof value === 'boolean') return value;
+  throw new Error('Ungültiger Favorit.');
+}
+function optionalGrade(value: unknown) {
+  if (value === undefined || value === 'UNC') return value;
+  throw new Error('Ungültiger Erhaltungsgrad.');
+}
+function optionalStamp(value: unknown) {
+  if (value === undefined) return undefined;
+  const stamp = str(value, 'Papierkorb-Datum', 48);
+  if (!/^\d{4}-\d{2}-\d{2}T/.test(stamp) || !Number.isFinite(Date.parse(stamp))) throw new Error('Ungültiges Papierkorb-Datum.');
+  return new Date(stamp).toISOString();
 }
 function integer(value: unknown, label: string, min: number, max: number) {
   if (value === undefined) return undefined;
@@ -95,7 +115,7 @@ function readArchive(raw: unknown): SeriesArchive | undefined {
 // Vollständig prüfen und decodieren, bevor die Wiederherstellung beginnt.
 export async function decodeBackup(input: unknown, inspectImage = verifyBackupPhoto): Promise<Snapshot> {
   const data = obj(input, 'Backup');
-  if (data.format !== FORMAT || (data.version !== 1 && data.version !== VERSION)) throw new Error('Das ist kein unterstütztes Banknotenalbum-Backup (Version 1 oder 2).');
+  if (data.format !== FORMAT || (data.version !== 1 && data.version !== 2 && data.version !== VERSION)) throw new Error('Das ist kein unterstütztes Banknotenalbum-Backup (Version 1 bis 3).');
   const seriesIDs = new Set<string>();
   const keys = new Set<string>();
   const noteIDs = new Set<string>();
@@ -114,7 +134,7 @@ export async function decodeBackup(input: unknown, inspectImage = verifyBackupPh
     if (raw.length > MAX_EXPECTED) throw new Error(`${label}: zu viele Nominale.`);
     const expected = raw.map(value => decimal(str(value, 'Nominal', 24))).sort(compareDecimals);
     if (new Set(expected).size !== expected.length) throw new Error(`${label}: doppelte Nominale.`);
-    const archive = data.version === VERSION ? readArchive(item.archive) : undefined;
+    const archive = data.version !== 1 ? readArchive(item.archive) : undefined;
     return { id: seriesId, ...identity, key, expected, ...(archive ? { archive } : {}) };
   });
 
@@ -129,6 +149,10 @@ export async function decodeBackup(input: unknown, inspectImage = verifyBackupPh
       id: noteId, seriesId, denomination: decimal(str(item.denomination, 'Nennwert', 24)),
       year: integer(item.year, 'Druckjahr', 1, 9999), serial: optionalText(item.serial, 'Seriennummer', TEXT_LIMIT),
       originNote: optionalText(item.originNote, 'Herkunft', NOTE_LIMIT),
+      tags: optionalTags(item.tags), favorite: optionalFavorite(item.favorite),
+      purchaseCents: integer(item.purchaseCents, 'Kaufpreis in Cent', 0, MAX_EUR_CENTS),
+      location: optionalText(item.location, 'Aufbewahrung', 160), lentTo: optionalText(item.lentTo, 'Verliehen an', 160),
+      insurance: optionalText(item.insurance, 'Versicherung', 160), grade: optionalGrade(item.grade), deletedAt: optionalStamp(item.deletedAt),
       widthMm: optionalDimension(item.widthMm, 'Breite'), heightMm: optionalDimension(item.heightMm, 'Höhe'),
       frontMotif: optionalText(item.frontMotif, 'Motiv vorne', TEXT_LIMIT), frontNote: optionalText(item.frontNote, 'Notiz vorne', NOTE_LIMIT),
       backMotif: optionalText(item.backMotif, 'Motiv hinten', TEXT_LIMIT), backNote: optionalText(item.backNote, 'Notiz hinten', NOTE_LIMIT),

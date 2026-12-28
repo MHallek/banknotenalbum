@@ -4,7 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { catalogMotif } from '../lib/catalogMotifs';
 import { filterExhibits, makeExhibits, sideLabel, themeCounts, themes } from '../lib/motifs';
 import type { Match, MotifSide } from '../lib/motifs';
-import { formatDenomination } from '../lib/model';
+import { formatDenomination, labelKey } from '../lib/model';
 import type { Note, Series, Side } from '../lib/model';
 import { usePhotos, useThumbnail } from '../lib/usePhotos';
 import { Icon, PhotoImage } from './ui';
@@ -12,6 +12,7 @@ import { Vitrine } from './Vitrine';
 import './Motivwelten.css';
 
 const paths = {
+  technik: 'M8 8h8v8H8zM10 3v5m4-5v5m-4 8v5m4-5v5M3 10h5m-5 4h5m8-4h5m-5 4h5M11 11h2v2h-2z',
   alle: 'M4 8.5 12 4l8 4.5-8 4.5-8-4.5Zm0 4 8 4.5 8-4.5m-16 4 8 4.5 8-4.5',
   tiere: 'M6 11c-3 .2-3-5-1-5 2 0 3 5 1 5Zm5-2c-2.8 0-2.8-5 0-5 2 0 2.7 5 0 5Zm5 1c-2.4 0-2-5 0-5 3 0 3 5 0 5Zm3 4c-2 0 0-5 2-4 2 1 0 4-2 4ZM6 17c0-2 3-6 6-6s6 4 6 6c0 2-2 3-4 2l-2-1-2 1c-2 1-4 0-4-2Z',
   natur: 'm2 19 6.5-10 4 6 3.2-4.7L22 19H2Zm13-11a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z',
@@ -120,7 +121,9 @@ export function Motivwelten({ series, notes }: { series: Series[]; notes: Note[]
   const theme = themes.find(item => item.id === params.get('thema'));
   const query = (params.get('suche') ?? '').slice(0, 100);
   const selection = theme?.id ?? '';
-  const exhibits = useMemo(() => makeExhibits(series, notes, catalogMotif), [series, notes]);
+  const tag = (params.get('tag') ?? '').slice(0,40);
+  const tags = useMemo(() => [...new Map(notes.flatMap(n => (n.tags ?? []).map(t => [labelKey(t), t] as const))).values()].sort((a,b) => a.localeCompare(b,'de')), [notes]);
+  const exhibits = useMemo(() => makeExhibits(series, tag ? notes.filter(n => n.tags?.some(t => labelKey(t) === labelKey(tag))) : notes, catalogMotif), [series, notes, tag]);
   const counts = useMemo(() => themeCounts(exhibits), [exhibits]);
   const results = useMemo(() => filterExhibits(exhibits, selection, query), [exhibits, selection, query]);
   const annotated = exhibits.length - (counts.get('offen') ?? 0);
@@ -132,7 +135,7 @@ export function Motivwelten({ series, notes }: { series: Series[]; notes: Note[]
   const [active, setActive] = useState<{ id: string; side?: Side }>();
   const lastTrigger = useRef<HTMLElement>(null);
   const galleryRef = useRef<HTMLDivElement>(null);
-  const key = `${selection}\u0000${query}`;
+  const key = `${selection}\u0000${query}\u0000${tag}`;
   const limit = page?.key === key ? page.limit : PER_PAGE;
   const feature = (spot?.key === key ? show.find(n => n.note.id === spot.id) : undefined) ?? show[0];
   const gallery = show.filter(n => n.note.id !== feature?.note.id);
@@ -167,6 +170,7 @@ export function Motivwelten({ series, notes }: { series: Series[]; notes: Note[]
         <input type="search" value={query} maxLength={100} aria-label="Motive und Scheine suchen" placeholder="Motiv, Land oder Serie suchen" onChange={event => update('suche', event.target.value, true)} />
       </div>}
     </div>
+    {tags.length > 0 && <label className="mw-personal-tag">Meine Tags <select value={tags.find(t => labelKey(t) === labelKey(tag)) ?? ''} onChange={e => update('tag',e.target.value)}><option value="">Alle Tags</option>{tags.map(t => <option key={t}>{t}</option>)}</select>{tag && <button type="button" className="btn quiet compact" onClick={() => update('tag','')}>Tag zurücksetzen</button>}</label>}
     {exhibits.length ? <div className="mw-layout">
       <aside className="mw-rail" aria-label="Motivwelten filtern">
         <h2>Themen</h2>
@@ -203,7 +207,7 @@ export function Motivwelten({ series, notes }: { series: Series[]; notes: Note[]
           <button type="button" className="mw-shuffle" onClick={() => setParams(new URLSearchParams())}>Filter zurücksetzen</button>
         </div>}
       </div>
-    </div> : <div className="mw-empty"><MotifMark size={38} /><h2>Platz für dein erstes Motiv</h2><p>Lege einen Schein an und ergänze ein Motiv oder wähle eine Ausgabe aus dem Weltkatalog.</p>
+    </div> : <div className="mw-empty"><MotifMark size={38} /><h2>{tag ? `Keine Scheine mit „${tag}“` : 'Platz für dein erstes Motiv'}</h2><p>{tag ? 'Wähle einen anderen Tag oder setze den Tagfilter zurück.' : 'Lege einen Schein an und ergänze ein Motiv oder wähle eine Ausgabe aus dem Weltkatalog.'}</p>
       <Link to="/neu" className="mw-open">Schein hinzufügen <Icon name="arrow" size={17} /></Link>
     </div>}
     {activeItem && <Vitrine series={activeItem.series} notes={show.filter(x => x.series.id === activeItem.series.id).map(x => x.note)}
