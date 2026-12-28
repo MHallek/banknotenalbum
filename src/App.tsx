@@ -5,6 +5,7 @@ import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate, usePa
 import { CollectionTools } from './components/CollectionTools';
 import { IssueTimeline } from './components/IssueTimeline';
 import { AddEntry } from './components/AddEntry';
+import { AppUpdateNotice } from './components/AppUpdateNotice';
 import { Album } from './components/Album';
 import { Atlas, GlobeMark } from './components/Atlas';
 import { AuthGate } from './components/AuthGate';
@@ -209,6 +210,7 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
       </div>
     </div></header>
     <main className={`shell-width app-main${pathname === '/karte' ? ' app-main-atlas' : pathname === '/motive' ? ' mw-container' : ''}`} id="inhalt" ref={main} tabIndex={-1}>
+      <AppUpdateNotice leaving={leaving} />
       <ErrorMessage text={logoutError} />
       {(offline||draftCount>0) && <div className="offline-status" role="status"><span>{offline?'Offline · Supabase nicht erreichbar':syncIssue?'Synchronisierung offen':'Wird synchronisiert'}</span>{draftCount>0 && <Link to="/profil">{draftCount} {draftCount===1?'Schein':'Scheine'} in der Warteschlange</Link>}</div>}
       {!standalone && failure && <div className="panel content-panel connection-error"><ErrorMessage text={failure} />

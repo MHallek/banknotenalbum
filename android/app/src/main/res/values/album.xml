@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Banknotenalbum</string>
+    <string name="launch_url" translatable="false">https://mhallek.github.io/banknotenalbum/</string>
+    <string name="asset_statements" translatable="false">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://mhallek.github.io\"}}]</string>
+    <color name="album_background">#101823</color>
+</resources>

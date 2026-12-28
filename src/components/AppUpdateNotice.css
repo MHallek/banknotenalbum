@@ -1,0 +1,18 @@
+.app-update {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  margin-bottom: .75rem;
+  padding: .5rem .65rem .5rem .85rem;
+  border: 1px solid #58604c;
+  border-radius: .75rem;
+  background: #222b2c;
+  color: #f9efd6;
+}
+.app-update-copy { display: grid; gap: .15rem; font-size: .9rem; }
+.app-update small { color: #e0dacd; }
+.app-update-error { flex: 0 0 100%; }
+.app-update-actions { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; margin-inline-start: auto; }
+@media print { .app-update { display: none; } }

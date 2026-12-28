@@ -1,0 +1,63 @@
+name: Android-APK bauen
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@0f481fcb613427c0f801b606911222b5b6f3083a # v5.5.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@3f131e8634966bd73d06cc69884922b02e6faf92 # v6.2.0
+        with:
+          gradle-version: '8.13'
+          cache-disabled: true
+      - name: Android-SDK und App-Icon vorbereiten
+        shell: bash
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'platforms;android-36' 'build-tools;35.0.0'
+          install -D public/icons/album-192.png android/app/src/main/res/drawable-nodpi/album_icon.png
+      - name: APK bauen (noch ohne Schlüssel)
+        run: gradle -p android :app:assembleRelease --no-daemon -PapkVersion="$GITHUB_RUN_NUMBER"
+      - name: APK signieren und verifizieren
+        shell: bash
+        env:
+          APK_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          APK_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [[ -z "$APK_KEYSTORE_B64" || -z "$APK_PASSWORD" ]]; then
+            echo '::error::ANDROID_KEYSTORE_BASE64 oder ANDROID_KEYSTORE_PASSWORD fehlt. Siehe ANDROID-SETUP.txt.'
+            exit 1
+          fi
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          umask 077
+          tmp="$(mktemp -d "$RUNNER_TEMP/banknoten-android.XXXXXXXX")"
+          trap 'rm -rf "$tmp"' EXIT
+          mkdir -p "$RUNNER_TEMP/banknoten-apk"
+          out="$RUNNER_TEMP/banknoten-apk"
+          printf '%s' "$APK_KEYSTORE_B64" | base64 --decode > "$tmp/release.p12"
+          unset APK_KEYSTORE_B64
+          "$tools/zipalign" -f -P 16 4 android/app/build/outputs/apk/release/app-release-unsigned.apk "$tmp/aligned.apk"
+          "$tools/apksigner" sign --ks "$tmp/release.p12" --ks-type PKCS12 --ks-key-alias banknotenalbum \
+            --ks-pass env:APK_PASSWORD --key-pass env:APK_PASSWORD --v4-signing-enabled false \
+            --out "$out/Banknotenalbum.apk" "$tmp/aligned.apk"
+          unset APK_PASSWORD
+          "$tools/apksigner" verify --print-certs "$out/Banknotenalbum.apk" | python3 android/assetlinks.py > "$out/assetlinks.json"
+          (cd "$out" && sha256sum Banknotenalbum.apk > Banknotenalbum.apk.sha256)
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: Banknotenalbum-Android
+          path: ${{ runner.temp }}/banknoten-apk/
+          if-no-files-found: error
+          retention-days: 30

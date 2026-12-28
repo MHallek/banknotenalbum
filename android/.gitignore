@@ -1,0 +1,9 @@
+.gradle/
+**/build/
+local.properties
+app/src/main/res/drawable-nodpi/album_icon.png
+*.apk
+*.aab
+*.jks
+*.keystore
+*.p12

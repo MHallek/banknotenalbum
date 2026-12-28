@@ -1,0 +1,22 @@
+plugins {
+    id 'com.android.application' version '8.13.2'
+}
+
+def apkVersion = providers.gradleProperty('apkVersion').orElse('1').get().toInteger()
+android {
+    namespace 'io.github.mhallek.banknotenalbum'
+    compileSdk 36
+    buildToolsVersion '35.0.0'
+
+    defaultConfig {
+        applicationId 'io.github.mhallek.banknotenalbum'
+        minSdk 24
+        targetSdk 36
+        versionCode apkVersion
+        versionName "1.0.${apkVersion}"
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.7.3'
+}

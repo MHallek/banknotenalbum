@@ -110,7 +110,7 @@ export function Album({ countries, onboarded, photoRefs }: { countries: CountryG
       <p>{viewer ? 'In dieser Sammlung sind noch keine Banknoten.' : onboarded ? 'Lege einen Schein an oder definiere zuerst die Nominale einer Serie.' : 'Schlag deine Scheine im Weltkatalog nach oder starte mit einem eigenen Eintrag. Der Katalog zählt nicht als Besitz.'}</p>
       {!viewer && <div className="flex flex-wrap justify-center gap-2">
         <Link className="btn secondary" to="/katalog">Im Weltkatalog stöbern</Link>
-        {!onboarded && <button className="btn quiet" disabled={busy} onClick={() => void setup(startEmpty)}>Leer starten</button>}
+        {!onboarded && <button className="btn quiet" disabled={busy} data-app-update-block={busy ? true : undefined} onClick={() => void setup(startEmpty)}>Leer starten</button>}
         {onboarded && <Link className="btn quiet" to="/backup">Backup importieren</Link>}
       </div>}
       <ErrorMessage text={error} />
