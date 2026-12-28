@@ -82,3 +82,6 @@
   .entry-popover { inset: auto .5rem max(.5rem, env(safe-area-inset-bottom)) .5rem; margin: 0 auto; width: calc(100% - 1rem); max-height: 90dvh; }
   .entry-popover-body { padding: .8rem; }
 }
+
+.redesigned-topbar .btn.site-add.site-add-compact { min-height: 36px; padding-block: .25rem; padding-inline: .65rem; font-size: .81rem; gap: .3rem; }
+@media (max-width: 620px) { .redesigned-topbar .btn.site-add.site-add-compact { min-height: 36px; padding-inline: .4rem; font-size: .76rem; gap: .2rem; } }

@@ -6,6 +6,8 @@ html:has(.vitrine[open]) { overflow: hidden; }
   --v-hue: 219;
   --v-saturation: 34%;
   --v-surface: hsl(var(--v-hue) var(--v-saturation) 11%);
+  --v-stage-light: .25;
+  --v-stage-mid: .12;
   --v-underlay: hsl(var(--v-hue) 22% 7%);
   --v-ink: #f7f8fb;
   --v-muted: #c6ccd7;
@@ -31,6 +33,34 @@ html:has(.vitrine[open]) { overflow: hidden; }
   box-shadow: 0 22px 70px #070c0b88;
 }
 .vitrine::backdrop { background: #070a11db; }
+.vitrine.vitrine-pending {
+  width: max-content;
+  max-width: calc(100% - 28px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #f7f8fb;
+}
+.vitrine-pending:focus { outline: none; }
+.vitrine-loading { display: grid; place-items: center; padding: 12px; }
+.vitrine-spinner {
+  width: 28px;
+  height: 28px;
+  border: 2px solid #ffffff38;
+  border-top-color: #f7f8fb;
+  border-radius: 50%;
+  animation: vitrine-spin .85s linear infinite;
+}
+@keyframes vitrine-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .vitrine-spinner { animation: none; } }
+.vitrine-load-error {
+  padding: 16px;
+  background: #17191e;
+  border: 1px solid #ffffff24;
+  border-radius: 12px;
+}
+.vitrine-load-error > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .vitrine :where(button, a, [tabindex]):focus-visible { outline: 2px solid var(--v-highlight); outline-offset: 3px; }
 .vitrine-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 13px; }
 .vitrine-kicker { display: flex; align-items: center; gap: 7px; color: var(--v-highlight); font-size: .72rem; font-weight: 750; letter-spacing: .11em; text-transform: uppercase; }
@@ -134,8 +164,8 @@ html:has(.vitrine[open]) { overflow: hidden; }
   position: absolute;
   inset: 0;
   background: radial-gradient(ellipse 86% 110% at 50% 46%,
-    hsl(var(--v-hue) clamp(30%, var(--v-saturation), 56%) 63% / .25),
-    hsl(var(--v-hue) 35% 48% / .12) 55%, transparent 100%);
+    hsl(var(--v-hue) clamp(30%, var(--v-saturation), 56%) 63% / var(--v-stage-light)),
+    hsl(var(--v-hue) 35% 48% / var(--v-stage-mid)) 55%, transparent 100%);
   opacity: .76;
   animation: vitrine-ambient-light 18s ease-in-out infinite alternate;
   pointer-events: none;

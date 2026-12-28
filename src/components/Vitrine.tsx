@@ -14,9 +14,8 @@ const sides = { front: 'Vorderseite', back: 'Rückseite' } as const;
 
 type View = Side | 'orbit';
 
-function LightTable({ note, tableId, initialSide, front, back, waiting, error, retry }: {
-  note: Note; tableId: string; initialSide?: Side; front: VitrinePhoto | null | undefined;
-  back: VitrinePhoto | null | undefined; waiting: boolean; error: string; retry: () => void;
+function LightTable({ note, tableId, initialSide, front, back }: {
+  note: Note; tableId: string; initialSide?: Side; front: VitrinePhoto | null; back: VitrinePhoto | null;
 }) {
   const [selectedView, setSelectedView] = useState<View>();
   const [orbitSide, setOrbitSide] = useState<Side | undefined>(initialSide);
@@ -42,11 +41,7 @@ function LightTable({ note, tableId, initialSide, front, back, waiting, error, r
   }, [zoomed, view]);
 
   function selectView(next: View) {
-    if (next === view) {
-      // Selecting the currently visible photo while the other is loading opts out of auto 3D.
-      if (waiting) setSelectedView(next);
-      return;
-    }
+    if (next === view) return;
     setSelectedView(next);
     setOrbitSide(next === 'orbit' ? side : next);
     setMagnified(false);
@@ -77,8 +72,7 @@ function LightTable({ note, tableId, initialSide, front, back, waiting, error, r
           <div className="vitrine-canvas">
             {photo ? <img src={photo.url} alt={motif ? `${sides[side]}: ${motif}` : sides[side]} draggable={false} /> :
               <div className="vitrine-placeholder"><Icon name="image" size={34} />
-                <p role="status">{error || (waiting || photo === undefined ? 'Foto wird geladen …' : `Kein darstellbares Foto der ${sides[side]}`)}</p>
-                {error && <button className="vitrine-zoom" type="button" onPointerDown={event => event.stopPropagation()} onClick={retry}>Erneut laden</button>}
+                <p role="status">Kein darstellbares Foto der {sides[side]}</p>
               </div>}
           </div>
         </div>}
@@ -117,7 +111,8 @@ export function Vitrine({ notes, startId, startSide, series, close }: { notes: r
   const tone = front?.tone ?? back?.tone;
   const palette = tone ? { '--v-hue': tone.hue, '--v-saturation': `${tone.saturation}%` } as CSSProperties : undefined;
   const waiting = !error && (photos === undefined || front === undefined || back === undefined);
-
+  const pending = waiting || Boolean(error);
+  const focusAfterLoad = useRef<'prev' | 'next' | 'close'>('close');
 
   useEffect(() => {
     const el = dialog.current;
@@ -125,6 +120,15 @@ export function Vitrine({ notes, startId, startSide, series, close }: { notes: r
     el.showModal();
     return () => { if (el.open) el.close(); };
   }, []);
+
+  useEffect(() => {
+    const el = dialog.current;
+    if (!el?.open || (el.contains(document.activeElement) && document.activeElement !== el)) return;
+    const target = pending ? (error ? el.querySelector<HTMLButtonElement>('.vitrine-retry') : el) :
+      el.querySelector<HTMLButtonElement>(focusAfterLoad.current === 'prev' ? '.vitrine-pagination button:first-child' :
+        focusAfterLoad.current === 'next' ? '.vitrine-pagination button:last-child' : '.vitrine-close');
+    target?.focus({ preventScroll: true });
+  }, [pending, error]);
 
   function dismiss() {
     dialog.current?.close();
@@ -154,7 +158,10 @@ export function Vitrine({ notes, startId, startSide, series, close }: { notes: r
   }
   function step(delta: number) {
     const next = notes[index + delta];
-    if (next) setActiveId(next.id);
+    if (!pending && next) {
+      focusAfterLoad.current = delta < 0 ? 'prev' : 'next';
+      setActiveId(next.id);
+    }
   }
   function handleKeys(event: KeyboardEvent<HTMLDialogElement>) {
     // Pfeiltasten im fokussierten Zoom-Bereich verschieben das Foto statt zu blättern.
@@ -173,7 +180,9 @@ export function Vitrine({ notes, startId, startSide, series, close }: { notes: r
 
   if (!note) return null;
 
-  return <dialog ref={dialog} className="vitrine" style={palette} aria-labelledby={headingId} onKeyDown={handleKeys}
+  return <dialog ref={dialog} className={pending ? 'vitrine vitrine-pending' : 'vitrine'}
+    style={pending ? undefined : palette} aria-labelledby={pending ? undefined : headingId}
+    aria-label={waiting ? 'Sammlervitrine wird geladen' : error ? 'Sammlervitrine' : undefined} onKeyDown={handleKeys}
     onPointerDown={startBackdropPress} onPointerMove={moveBackdropPress} onPointerUp={endBackdropPress}
     onPointerCancel={() => { backdropPress.current = null; }}
     onClick={event => {
@@ -182,31 +191,42 @@ export function Vitrine({ notes, startId, startSide, series, close }: { notes: r
       if (pressedOutside && event.target === event.currentTarget) dismiss();
     }}
     onCancel={event => { event.preventDefault(); dismiss(); }}>
-    <header className="vitrine-header">
+    {waiting ? <div className="vitrine-loading" role="status">
+      <span className="vitrine-spinner" aria-hidden="true" />
+      <span className="sr-only">Sammlervitrine wird geladen …</span>
+    </div> : error ? <div className="vitrine-load-error">
+      <p role="alert">Fotos konnten nicht geladen werden.</p>
       <div>
-        <p className="vitrine-kicker"><Icon name="album" size={17} /> Sammlervitrine</p>
-        <h2 id={headingId}>{formatDenomination(note.denomination)} <span>{series.currency}</span></h2>
-        <p className="vitrine-origin">{series.country} · {series.name}</p>
+        <button type="button" className="btn secondary compact vitrine-retry" onClick={retry}>Erneut laden</button>
+        <button type="button" className="btn quiet compact" onClick={dismiss}>Schließen</button>
       </div>
-      <button type="button" className="vitrine-close" aria-label="Vitrine schließen" onClick={dismiss}>
-        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round">
-          <path d="m6 6 12 12M18 6 6 18" />
-        </svg>
-      </button>
-    </header>
-    <LightTable key={note.id} note={note} tableId={tableId} initialSide={note.id === startId ? startSide : undefined}
-      front={front} back={back} waiting={waiting} error={error} retry={retry} />
-    <footer className="vitrine-footer">
-      <div className="vitrine-pagination" role="group" aria-label="In der Serie blättern">
-        <button type="button" aria-label="Vorheriger Schein" aria-disabled={index === 0} onClick={() => step(-1)}>
-          <span className="vitrine-prev"><Icon name="arrow" size={19} /></span>
+    </div> : <>
+      <header className="vitrine-header">
+        <div>
+          <p className="vitrine-kicker"><Icon name="album" size={17} /> Sammlervitrine</p>
+          <h2 id={headingId}>{formatDenomination(note.denomination)} <span>{series.currency}</span></h2>
+          <p className="vitrine-origin">{series.country} · {series.name}</p>
+        </div>
+        <button type="button" className="vitrine-close" aria-label="Vitrine schließen" onClick={dismiss}>
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round">
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
         </button>
-        <span className="vitrine-count" aria-live="polite">{index + 1} / {notes.length}<span className="sr-only"> Scheine</span></span>
-        <button type="button" aria-label="Nächster Schein" aria-disabled={index === notes.length - 1} onClick={() => step(1)}>
-          <Icon name="arrow" size={19} />
-        </button>
-      </div>
-      {!viewer && <Link to={`/schein/${note.id}`} onClick={dismiss} className="vitrine-edit">Schein bearbeiten <Icon name="arrow" size={15} /></Link>}
-    </footer>
+      </header>
+      <LightTable key={note.id} note={note} tableId={tableId} initialSide={note.id === startId ? startSide : undefined}
+        front={front ?? null} back={back ?? null} />
+      <footer className="vitrine-footer">
+        <div className="vitrine-pagination" role="group" aria-label="In der Serie blättern">
+          <button type="button" aria-label="Vorheriger Schein" aria-disabled={index === 0} onClick={() => step(-1)}>
+            <span className="vitrine-prev"><Icon name="arrow" size={19} /></span>
+          </button>
+          <span className="vitrine-count" aria-live="polite">{index + 1} / {notes.length}<span className="sr-only"> Scheine</span></span>
+          <button type="button" aria-label="Nächster Schein" aria-disabled={index === notes.length - 1} onClick={() => step(1)}>
+            <Icon name="arrow" size={19} />
+          </button>
+        </div>
+        {!viewer && <Link to={`/schein/${note.id}`} onClick={dismiss} className="vitrine-edit">Schein bearbeiten <Icon name="arrow" size={15} /></Link>}
+      </footer>
+    </>}
   </dialog>;
 }

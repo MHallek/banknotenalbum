@@ -28,11 +28,11 @@ export function touchAlbum(force = false) {
 export class AccountError extends Error {
   constructor(public status: number, message: string) { super(message); }
 }
-export async function accountCall<T>(body: Record<string, unknown>, signal?: AbortSignal) {
-  const session = (await supabase?.auth.getSession())?.data.session;
-  if (!session) throw new AccountError(404, 'Nicht gefunden.');
+export async function accountCall<T>(body: Record<string, unknown>, signal?: AbortSignal, proofToken?: string) {
+  const accessToken = proofToken ?? (await supabase?.auth.getSession())?.data.session?.access_token;
+  if (!accessToken) throw new AccountError(404, 'Nicht gefunden.');
   const res = await fetch(accountEndpoint, { method: 'POST', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer',
-    headers: { Authorization: `Bearer ${session.access_token}`, apikey: browserApiKey, 'Content-Type': 'application/json' },
+    headers: { Authorization: `Bearer ${accessToken}`, apikey: browserApiKey, 'Content-Type': 'application/json' },
     body: JSON.stringify(body), signal });
   const data: unknown = await res.json().catch(() => null);
   if (!res.ok) throw new AccountError(res.status, res.status === 404 ? 'Nicht gefunden.' :

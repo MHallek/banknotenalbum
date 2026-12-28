@@ -13,15 +13,20 @@ export function useVitrinePhoto(blob?: Blob) {
   const [result, setResult] = useState<{ blob: Blob; photo: VitrinePhoto | null }>();
   useEffect(() => {
     if (!blob) return;
-    const url = URL.createObjectURL(blob);
+    const source = blob;
+    const url = URL.createObjectURL(source);
     const image = new Image();
-    image.onload = () => {
+    let cancelled = false;
+    function fail() { if (!cancelled) setResult({ blob: source, photo: null }); }
+    image.onload = async () => {
+      try { await image.decode?.(); } catch { fail(); return; }
+      if (cancelled) return;
       const width = image.naturalWidth, height = image.naturalHeight;
       let tone: NoteTone | undefined;
       try {
         const canvas = document.createElement('canvas');
         canvas.width = 32; canvas.height = 32;
-        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        const ctx = canvas.getContext('2d', { willReadFrequently: true }) ?? canvas.getContext('2d');
         if (ctx && width && height) {
           ctx.drawImage(image, width * .12, height * .12, width * .76, height * .76, 0, 0, 32, 32);
           tone = noteTone(ctx.getImageData(0, 0, 32, 32).data);
@@ -29,9 +34,10 @@ export function useVitrinePhoto(blob?: Blob) {
       } catch { /* A colour sampling failure must not hide the photo. */ }
       setResult({ blob, photo: width && height ? { url, width, height, tone } : null });
     };
-    image.onerror = () => setResult({ blob, photo: null });
+    image.onerror = fail;
     image.src = url;
     return () => {
+      cancelled = true;
       image.onload = null; image.onerror = null;
       URL.revokeObjectURL(url);
     };

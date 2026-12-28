@@ -2,7 +2,7 @@ import { useAlbumViewer } from '../lib/usePhotos';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { albumAreaPath, atlasAreas, atlasMapArea, mapCamera, matchesArea, overview, worldGrid, worldPolys, worldShapes, WORLD_HEIGHT, WORLD_WIDTH } from '../lib/atlas';
+import { albumAreaPath, atlasAreas, atlasMapArea, mapCamera, matchesArea, overview, worldGrid, worldPolys, WORLD_HEIGHT, WORLD_WIDTH } from '../lib/atlas';
 import { atlasPreview } from '../lib/atlas-preview';
 import type { AtlasArea, Camera } from '../lib/atlas';
 import { formatDenomination } from '../lib/model';
@@ -57,9 +57,8 @@ function MapStage({ areas, selected, pick }: { areas: AtlasArea[]; selected?: At
     return () => window.removeEventListener('keydown', close);
   }, [hover]);
   const drag = useRef<{ id: number; startX: number; startY: number; moved: boolean; w: number; h: number; camera: Camera } | null>(null);
-  const mapped = areas.filter(area => area.location);
   const byCode = useMemo(() => new Map(areas.flatMap(area => area.code ? [[area.code, area] as const] : [])), [areas]);
-  const hoverPath = hover?.area.code ? shapePaths.get(hover.area.code) : undefined;
+  const hoverPath = hover?.area.code && hover.area.id !== selected?.id ? shapePaths.get(hover.area.code) : undefined;
   const zoom = (factor: number) => { dismissHover(); setCamera(current => mapCamera(current.x, current.y, current.zoom * factor)); };
   const pan = (dx: number, dy: number) => { dismissHover(); setCamera(current => mapCamera(current.x + dx / current.zoom, current.y + dy / current.zoom, current.zoom)); };
   const viewWidth = WORLD_WIDTH / camera.zoom, viewHeight = WORLD_HEIGHT / camera.zoom;
@@ -107,20 +106,7 @@ function MapStage({ areas, selected, pick }: { areas: AtlasArea[]; selected?: At
             onClick={area ? () => { dismissHover(); pick(area); } : undefined} />;
         })}
         {hoverPath && <g pointerEvents="none" aria-hidden="true"><path key={hover?.area.id} className="atlas-hover-shape" fillRule="evenodd" d={hoverPath} /></g>}
-        {[...mapped].sort((a, b) => Number(a.id === selected?.id) - Number(b.id === selected?.id)).map(area => {
-          const [x, y] = area.location!;
-          const current = area.id === selected?.id;
-          const r = 1 / camera.zoom;
-          const hasShape = !!area.code && worldShapes.has(area.code);
-          return <g key={area.id} className={current ? 'atlas-pin is-selected' : 'atlas-pin'} transform={`translate(${x} ${y})`} onClick={() => { dismissHover(); pick(area); }} onPointerEnter={event => peek(event, area)} onPointerLeave={deferLeave}>
-            {current && <circle className="atlas-pin-ring" r={12 * r} />}
-            <circle className="atlas-pin-center" r={(current ? 6 : hasShape ? 3.2 : 5) * r}/><circle className="atlas-hit" r={15 * r}/>
-          </g>;
-        })}
       </svg>
-      {selected && <div className="atlas-map-selection" aria-hidden="true">
-        <CountryFlag country={selected.label} />{selected.label} · {copies(selected.metrics.copies)}
-      </div>}
       {hover && <aside className={`atlas-hover-card at-${hover.align}`} aria-hidden="true" onPointerEnter={clearLeave} onPointerLeave={deferLeave}>
         <strong className="country-inline"><CountryFlag country={hover.area.label} />{hover.area.label}</strong>
         <AtlasFact area={hover.area} compact />
@@ -162,14 +148,22 @@ export function Atlas({ countries }: { countries: CountryGroup[] }) {
   const [expand, setExpand] = useState(false);
   const detail = useRef<HTMLElement>(null);
   const requestedPlace = id?.startsWith('iso:') ? atlasMapArea(id.slice(4)) : undefined;
-  const selected = areas.find(area => area.id === id) ?? requestedPlace ?? areas.find(area => area.location) ?? areas[0];
+  const selected = areas.find(area => area.id === id) ?? requestedPlace;
   const mapped = areas.filter(area => area.location).length;
   const visible = areas.filter(area => matchesArea(area, search));
   const visiblePlaced = visible.filter(area => area.location);
   const visibleOther = visible.filter(area => !area.location);
   const preview = selected?.series.flatMap(group => group.notes.slice(0, 8).map(note => ({ group, note }))).slice(0, 8) ?? [];
   const showDetail = () => { detail.current?.focus({ preventScroll: true }); detail.current?.scrollIntoView({ block: 'start' }); };
-  function pick(area: AtlasArea) { setParams({ gebiet: area.id }, { replace: true }); setExpand(false); }
+  function pick(area?: AtlasArea) {
+    setParams(current => {
+      const next = new URLSearchParams(current);
+      if (area) next.set('gebiet', area.id);
+      else next.delete('gebiet');
+      return next;
+    }, { replace: true });
+    setExpand(false);
+  }
   function surprise() {
     const rest = areas.filter(area => area.id !== selected?.id);
     if (rest.length) { pick(rest[Math.floor(Math.random() * rest.length)]); setSearch(''); }
@@ -205,12 +199,12 @@ export function Atlas({ countries }: { countries: CountryGroup[] }) {
       {preview.length > 0 && <div className="atlas-previews" aria-label="Banknotenvorschau">{preview.map(({ group, note }) => <AtlasNote key={note.id} group={group} note={note} open={() => setVitrine({ group, note })} />)}</div>}
       {selected.series.length > 0 && <ul className="atlas-series" aria-label="Serien im ausgewählten Gebiet">{(expand ? selected.series : selected.series.slice(0, 5)).map(({ series }) => <li key={series.id}><Link to={`${viewer ? `${viewer.path}/` : "/"}?${new URLSearchParams({ gebiet: selected.id, serie: series.id })}`}>{series.name} <Icon name="arrow" size={14}/></Link></li>)}</ul>}
       {selected.series.length > 5 && <button type="button" className="btn quiet compact" onClick={() => setExpand(current => !current)}>{expand ? 'Weniger Serien' : 'Alle Serien zeigen'}</button>}
-    </section> : <section className="panel empty-state atlas-empty"><GlobeMark size={34}/><h2>Deine Karte wartet auf den ersten Schein</h2>{!viewer && <Link className="btn primary" to="/neu">Schein hinzufügen</Link>}</section>}
+    </section> : !areas.length ? <section className="panel empty-state atlas-empty"><GlobeMark size={34}/><h2>Deine Karte wartet auf den ersten Schein</h2>{!viewer && <Link className="btn primary" to="/neu">Schein hinzufügen</Link>}</section> : null}
       <aside className="panel atlas-sidebar" aria-labelledby="atlas-land-title">
         <div className="atlas-sidebar-head"><div><h2 id="atlas-land-title">Ausgabegebiete</h2></div><span className="atlas-count">{number(areas.length)}</span></div>
         <label className="atlas-country-jump"><span>Land auf der Karte wählen</span><select value={mapOptions.some(area => area.id === selected?.id) ? selected?.id ?? '' : ''}
-          onChange={event => { const area = areas.find(item => item.id === event.target.value) ?? mapOptions.find(item => item.id === event.target.value); if (area) pick(area); }}>
-          <option value="" disabled>Land wählen …</option>
+          onChange={event => { const area = areas.find(item => item.id === event.target.value) ?? mapOptions.find(item => item.id === event.target.value); pick(area); }}>
+          <option value="">Land wählen …</option>
           {mapOptions.map(area => <option key={area.id} value={area.id}>{area.label}</option>)}
         </select></label>
         <label className="search-field atlas-search"><Icon name="search" size={18} /><span className="sr-only">Ausgabegebiete filtern</span><input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Land oder Gebiet suchen" /></label>

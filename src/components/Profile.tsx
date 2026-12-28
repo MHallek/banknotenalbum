@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { Link, useNavigate } from 'react-router-dom';
-import { accountCall, appBase, passwordHint, passwordOkay } from '../lib/account';
+import { AccountError, accountCall, appBase, passwordHint, passwordOkay } from '../lib/account';
 import type { Profile as ProfileData } from '../lib/account';
 import { mailFlowClient, supabase } from '../lib/supabase';
 import { removeLocal } from '../lib/offline-store';
@@ -24,7 +24,7 @@ export function AccountMenu({ session, profile, leaving, logout }: { session: Se
     </div></details>;
 }
 
-type Mode = 'profile' | 'email' | 'password' | 'delete';
+type Mode = 'profile' | 'email' | 'admin-email' | 'password' | 'delete';
 export function Profile({ session, profile, refresh, offline }: { session: Session; profile: ProfileData; refresh: () => void; offline: boolean }) {
   const [busy, setBusy] = useState<Mode>();
   const [feedback, setFeedback] = useState<{ mode: Mode; ok: boolean; text: string }>();
@@ -68,6 +68,34 @@ export function Profile({ session, profile, refresh, offline }: { session: Sessi
         if (error?.code==='insufficient_aal') { report(false,'Bestätige zuerst den Code deiner Authenticator-App in der Administration.'); return; }
         if (error) throw error;
         report(true, 'Bestätige den Link in der Mail an deine neue Adresse. Bis dahin bleibt deine aktuelle Adresse gültig.');
+      } else if (mode === 'admin-email') {
+        const code = String(form.get('admin-email-code') ?? '').trim().toLowerCase();
+        const password = String(form.get('admin-email-password') ?? '');
+        const field = source.elements.namedItem('admin-email-password');
+        if (field instanceof HTMLInputElement) field.value = '';
+        if (profile.workspace || !session.user.email || !password || !/^[a-f0-9]{32}$/.test(code)) {
+          report(false, 'Gib den Code aus der E-Mail und dein aktuelles Passwort ein.'); return;
+        }
+        const verifier = mailFlowClient();
+        const login = await verifier.auth.signInWithPassword({ email: session.user.email, password });
+        const proof = login.data.session?.access_token;
+        try {
+          if (login.error || !proof || login.data.user?.id !== session.user.id) {
+            report(false, login.error?.status === 429 ? 'Zu viele Versuche. Warte kurz.' : 'Das aktuelle Passwort wurde nicht bestätigt.'); return;
+          }
+          if ((await supabase.auth.getSession()).data.session?.user.id !== session.user.id) return;
+          await accountCall({ action: 'confirm-admin-email', code }, undefined, proof);
+        } catch (err) {
+          report(false, err instanceof AccountError ? err.message : 'Änderung konnte nicht bestätigt werden.'); return;
+        } finally {
+          if (proof) await verifier.auth.signOut({ scope: 'local' }).catch(() => undefined);
+        }
+        source.reset();
+        report(true, 'E-Mail-Adresse bestätigt. Verwende beim nächsten Login die neue Adresse.');
+        if ((await supabase.auth.getSession()).data.session?.user.id === session.user.id) {
+          await supabase.auth.refreshSession().catch(() => undefined);
+          refresh();
+        }
       } else if (mode === 'password') {
         const password = String(form.get('new-password') ?? '');
         const current_password = String(form.get('current') ?? '');
@@ -118,6 +146,17 @@ export function Profile({ session, profile, refresh, offline }: { session: Sessi
           {message('email')}<button className="btn secondary">Bestätigung anfordern</button>
         </fieldset>
       </form>
+      {!profile.workspace && <details className="panel content-panel">
+        <summary>E-Mail-Änderung per Code bestätigen</summary>
+        <form className="account-form" onSubmit={e => void submit(e,'admin-email')}>
+          <fieldset disabled={Boolean(busy) || offline}>
+            <p className="muted">Falls die Administration eine Adressänderung angestoßen hat, findest du den Code in der Mail an deine neue Adresse.</p>
+            <Field label="Bestätigungscode"><input name="admin-email-code" type="text" autoComplete="one-time-code" autoCapitalize="none" spellCheck={false} maxLength={32} pattern="[0-9a-fA-F]{32}" required /></Field>
+            <Field label="Aktuelles Passwort"><input name="admin-email-password" type="password" autoComplete="current-password" maxLength={512} required /></Field>
+            {message('admin-email')}<button className="btn secondary">Neue Adresse bestätigen</button>
+          </fieldset>
+        </form>
+      </details>}
       <form className="panel content-panel account-form" onSubmit={e => void submit(e,'password')}>
         <h2>Passwort ändern</h2><fieldset disabled={Boolean(busy)||offline}>
           <Field label="Aktuelles Passwort"><input name="current" type="password" autoComplete="current-password" maxLength={512} required /></Field>

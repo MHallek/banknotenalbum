@@ -12,8 +12,30 @@ const SECRET_KEY = platformKey("SUPABASE_SECRET_KEYS", "SUPABASE_SECRET_KEY", "S
 const origin = APP ? new URL(APP).origin : "";
 const options = { auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false } };
 const uuid = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-const actions = new Set(["list", "audit", "view", "invite", "rename", "email-request", "block", "unblock", "reset", "delete"]);
+const actions = new Set(["list", "audit", "view", "invite", "rename", "email-request", "email-send", "block", "unblock", "reset", "delete"]);
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const hex = (data: Uint8Array) => Array.from(data, n => n.toString(16).padStart(2, "0")).join("");
+async function codeHash(code: string) {
+  return hex(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(code))));
+}
+async function sendEmailCode(key: string, from: string, to: string, code: string) {
+  const link = new URL(APP);
+  if (link.protocol !== "https:" || link.username || link.password) return false;
+  link.search = ""; link.hash = "/profil";
+  const safeLink = link.href.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST", redirect: "error", signal: AbortSignal.timeout(8000),
+    headers: { "api-key": key, "content-type": "application/json", accept: "application/json" },
+    body: JSON.stringify({
+      sender: { email: from, name: "Banknotenalbum" }, to: [{ email: to }],
+      subject: "Banknotenalbum · Neue E-Mail-Adresse bestätigen",
+      textContent: `Für dein Banknotenalbum wurde eine neue Adresse angefragt. Melde dich mit deiner bisherigen Adresse an. Öffne Konto → E-Mail-Änderung per Code bestätigen und gib diesen Code und dein aktuelles Passwort ein.\n\nCode: ${code}\n\n${link.href}\n\nDer Code ist 30 Minuten gültig. Wenn du nichts davon weißt, ignoriere die Mail.`,
+      htmlContent: `<h2>Neue E-Mail-Adresse bestätigen</h2><p>Für dein Banknotenalbum wurde eine neue Adresse angefragt. Melde dich mit deiner bisherigen Adresse an. Öffne <strong>Konto → E-Mail-Änderung per Code bestätigen</strong> und gib diesen Code und dein aktuelles Passwort ein.</p><p><code>${code}</code></p><p><a href="${safeLink}">Banknotenalbum öffnen</a></p><p>Der Code ist 30 Minuten gültig. Wenn du nichts davon weißt, ignoriere die Mail.</p>`,
+    }),
+  });
+  return res.status === 201;
+}
 
 function response(status: number, payload: unknown = { message: "Nicht gefunden." }, cors = false) {
   const headers = new Headers({ "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", Vary: "Origin" });
@@ -72,6 +94,24 @@ Deno.serve(async req => {
     if (!session) return missing();
     const body = await smallJson(req);
     const action = typeof body?.action === "string" ? body.action : "";
+    if (action === "confirm-admin-email") {
+      const code = typeof body?.code === "string" ? body.code.trim().toLowerCase() : "";
+      if (!/^[a-f0-9]{32}$/.test(code)) return invalid();
+      if (!SECRET_KEY) return failed();
+      const claim = await caller.rpc("banknote_admin_email_claim", { p_hash: await codeHash(code) });
+      if (claim.error || typeof claim.data !== "string" || !emailPattern.test(claim.data)) {
+        if (claim.error?.code === "PT401") return reply(401, { message: "Bestätige dein aktuelles Passwort erneut." });
+        if (claim.error?.code === "PT409") return reply(409, { message: "Der Code ist ungültig, abgelaufen oder wurde bereits verwendet." });
+        return failed();
+      }
+      const server = createClient(URL_PROJECT, SECRET_KEY, options);
+      // This path never accepts an email address or a target user ID from the browser.
+      const result = await server.auth.admin.updateUserById(actor, { email: claim.data, email_confirm: true });
+      if (result.error || result.data.user?.id !== actor || result.data.user.email !== claim.data) {
+        return reply(409, { message: "Die Adresse wurde nicht geändert. Bitte lass einen neuen Code anfordern." });
+      }
+      return reply(200, { ok: true, email: claim.data });
+    }
     if (action === "self-delete") {
       const check = await caller.rpc("banknote_can_delete_self");
       if (check.error || check.data !== true || body?.confirm !== "LÖSCHEN") return missing();
@@ -100,9 +140,26 @@ Deno.serve(async req => {
     if (action === "delete" && body?.confirm !== "LÖSCHEN") return invalid();
     const value = typeof body?.value === "string" ? body.value.trim() : "";
     if (action === "rename" && (!value || value.length > 80)) return invalid();
-    if ((action === "invite" || action === "email-request") && (value.length > 254 || !emailPattern.test(value))) return invalid();
+    if ((action === "invite" || action === "email-request" || action === "email-send") && (value.length > 254 || !emailPattern.test(value))) return invalid();
     if (!SECRET_KEY) return failed();
     const server = createClient(URL_PROJECT, SECRET_KEY, options);
+    if (action === "email-send") {
+      const key = Deno.env.get("BANKNOTE_BREVO_API_KEY")?.trim() ?? "";
+      const from = Deno.env.get("BANKNOTE_BREVO_SENDER")?.trim() ?? "";
+      if (!key || !emailPattern.test(from)) return reply(503, { message: "Der Versand für E-Mail-Änderungen ist noch nicht eingerichtet." });
+      const code = hex(crypto.getRandomValues(new Uint8Array(16)));
+      const address = value.toLowerCase();
+      const prepared = await server.rpc("banknote_admin_email_start", {
+        p_actor: actor, p_session: session, p_target: target, p_new: address, p_hash: await codeHash(code),
+      });
+      if (prepared.error?.code === "PT404") return missing();
+      if (prepared.error?.code === "PT409") return reply(409, { message: "E-Mail nicht vorgemerkt. Prüfe Adresse und Kontostatus." });
+      if (prepared.error?.code === "PT429") return reply(429, { message: "Warte kurz, bevor du einen weiteren Code anforderst." });
+      if (prepared.error) return failed();
+      const sent = await sendEmailCode(key, from, address, code).catch(() => false);
+      if (!sent) return reply(503, { message: "Versand nicht bestätigt. Prüfe Brevo und versuche es in einer Minute erneut." });
+      return reply(200, { ok: true });
+    }
     const prep = await server.rpc("banknote_account_operation", {
       p_actor: actor, p_session: session, p_target: target, p_action: action, p_value: action === "rename" || action === "email-request" ? value : null,
     });

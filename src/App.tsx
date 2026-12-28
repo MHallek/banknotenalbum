@@ -224,7 +224,7 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
         <Route path="/backup" element={<Backup owner={owner} offline={offline} />} />
         <Route path="/anmelden" element={<Navigate to="/" replace />} />
         <Route path="/profil" element={<Profile session={session} profile={profile} refresh={refreshProfile} offline={offline} />} />
-        {profile.workspace && !offline && <Route path="/verwaltung/*" element={<Suspense fallback={<p role="status">Wird geladen …</p>}><Admin access={profile.workspace} refresh={refreshProfile} /></Suspense>} />}
+        {profile.workspace && !offline && <Route path="/verwaltung/*" element={<Suspense fallback={<p role="status">Wird geladen …</p>}><Admin access={profile.workspace} refresh={refreshProfile} ownId={owner} /></Suspense>} />}
         <Route path="*" element={<MissingPage />} />
       </Routes></PhotoRevision.Provider>}
     </main>

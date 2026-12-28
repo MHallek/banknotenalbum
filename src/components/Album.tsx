@@ -52,7 +52,7 @@ function MissingCard({ series, value }: { series: Series; value: string }) {
 export function Album({ countries, onboarded, photoRefs }: { countries: CountryGroup[]; onboarded: boolean; photoRefs?: readonly PhotoRef[] }) {
   const viewer = useAlbumViewer();
   const [vitrine, setVitrine] = useState<{ seriesId: string; startId: string; wall?: true; startSide?: Side } | null>(null);
-  const poster = useMemo(() => !viewer && photoRefs ? buildPoster(countries, photoRefs) : [], [viewer, countries, photoRefs]);
+  const poster = useMemo(() => photoRefs ? buildPoster(countries, photoRefs) : [], [countries, photoRefs]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [params, setParams] = useSearchParams();
