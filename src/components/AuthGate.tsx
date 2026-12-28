@@ -6,6 +6,7 @@ import { appBase, fetchProfile, isMailLink, passwordHint, passwordOkay, touchAlb
 import type { MailLink, Profile } from '../lib/account';
 import { albumActivity, mailFlowClient, supabase } from '../lib/supabase';
 import { ErrorMessage, Field, Icon } from './ui';
+import { bindOffline, forgetBinding, localCopy, networkFailure, offlineOwner } from '../lib/offline-store';
 import './Account.css';
 
 function AuthFrame({ title, subtitle, children }: { title: string; subtitle?: string; children?: ReactNode }) {
@@ -81,6 +82,7 @@ function VerifyLink() {
   const navigate = useNavigate();
   const [step, setStep] = useState<'link' | 'password' | 'done'>('link');
   const [kind, setKind] = useState<MailLink>();
+  const [emailPending,setEmailPending] = useState(false);
   const [owner, setOwner] = useState<{ id: string; email?: string }>();
   const flow = useRef<ReturnType<typeof mailFlowClient> | null>(null);
   const [busy, setBusy] = useState(false);
@@ -101,7 +103,13 @@ function VerifyLink() {
         if (!data.session || !data.user) throw new Error();
         setOwner({ id: data.user.id, email: data.user.email }); setStep('password');
       } else {
-        if (data.session) await client.auth.signOut({ scope: 'local' });
+        if (type==='email_change') {
+          setEmailPending(!data.session);
+          if (data.session && data.user && (await supabase.auth.getSession()).data.session?.user.id===data.user.id) {
+            await supabase.auth.refreshSession().catch(()=>undefined);
+          }
+        }
+        if (data.session) await client.auth.signOut({ scope: 'local' }).catch(()=>undefined);
         setStep('done');
       }
     } catch { setError('Dieser Link ist ungültig, abgelaufen oder wurde bereits verwendet.'); }
@@ -129,7 +137,7 @@ function VerifyLink() {
     {step === 'link' && (valid || busy ? <><p className="muted">Mit diesem Link fährst du im Konto fort, für das die E-Mail verschickt wurde.</p><button type="button" className="btn primary" disabled={busy} onClick={() => void verify()}>{busy ? 'Wird geprüft …' : 'Link bestätigen'}</button></>
       : !error ? <p>Dieser Link ist nicht vollständig. Öffne den Link aus deiner E-Mail erneut.</p> : null)}
     {step === 'password' && <form className="account-form" onSubmit={update}><fieldset disabled={busy}><p className="account-mail">Konto: <strong>{owner?.email}</strong></p><NewPassword/><button className="btn primary">Passwort speichern</button></fieldset></form>}
-    {step === 'done' && <p role="status" className="account-notice">{kind === 'email_change' ? 'Die Bestätigung wurde verarbeitet. Falls du zwei Mails erhalten hast, bestätige auch den zweiten Link.'
+    {step === 'done' && <p role="status" className="account-notice">{kind === 'email_change' ? (emailPending?'Dieser Link wurde bestätigt. Die Adresse ändert sich erst, sobald alle erforderlichen Bestätigungen vorliegen.':'Deine neue E-Mail-Adresse wurde bestätigt. Melde dich mit ihr an.')
       : kind === 'recovery' || kind === 'invite' ? 'Dein Passwort ist gesetzt. Melde dich jetzt damit an.' : 'Deine E-Mail-Adresse wurde bestätigt. Melde dich jetzt an.'}</p>}
     <nav className="account-links" aria-label="Weiter zum Konto">
       {step !== 'password' && !busy && <Link to='/anmelden'>Weiter zur Anmeldung</Link>}
@@ -148,14 +156,26 @@ function SignedIn({ session, children }: { session: Session; children: (session:
     let sequence = 0;
     function load() {
       const run = ++sequence;
-      void fetchProfile(controller.signal).then(p => { if (!controller.signal.aborted && sequence === run) { setProfile(p); setFault(false); } },
-        () => { if (!controller.signal.aborted && sequence === run) { setProfile(undefined); setFault(true); } });
+      const owner = session.user.id;
+      const accept = (p:Profile) => { if (!controller.signal.aborted && sequence===run) { setProfile(p);setFault(false); } };
+      const fail = () => { if (!controller.signal.aborted && sequence===run) { forgetBinding();setProfile(undefined);setFault(true); } };
+      const request = navigator.onLine ? fetchProfile(controller.signal) : Promise.reject(new Error('Offline'));
+      void request.then(p=>{
+        if (controller.signal.aborted || sequence!==run) return;
+        bindOffline(owner); accept(p);
+      },async err=>{
+        if (controller.signal.aborted || sequence!==run) return;
+        if (networkFailure(err) && await localCopy(owner).catch(()=>undefined)) {
+          accept({displayName:'Mein Album',theme:'dark',language:'de',requestedEmail:null});
+        } else fail();
+      });
     }
     function focus() { if (!document.hidden) load(); }
     load();
     const timer = window.setInterval(focus, 60_000);
+    window.addEventListener('online',focus); window.addEventListener('offline',focus);
     document.addEventListener('visibilitychange', focus);
-    return () => { controller.abort(); window.clearInterval(timer); document.removeEventListener('visibilitychange', focus); };
+    return () => { controller.abort(); window.clearInterval(timer); document.removeEventListener('visibilitychange', focus); window.removeEventListener('online',focus); window.removeEventListener('offline',focus); };
   }, [session.access_token, pathname, reload]);
   useEffect(() => {
     if (!profile) return;
@@ -166,10 +186,6 @@ function SignedIn({ session, children }: { session: Session; children: (session:
     document.addEventListener('visibilitychange', show);
     return () => { window.removeEventListener('pointerdown', ping); window.removeEventListener('keydown', ping); window.removeEventListener(albumActivity, ping); document.removeEventListener('visibilitychange', show); };
   }, [Boolean(profile), pathname, session.user.id]);
-  useEffect(() => {
-    document.documentElement.dataset.banknoteTheme = profile?.theme ?? 'dark';
-    return () => { delete document.documentElement.dataset.banknoteTheme; };
-  }, [profile?.theme]);
   if (!profile && fault) return <AuthFrame title="Sitzung nicht verfügbar" subtitle="Deine Sitzung ist abgelaufen, das Konto lässt kein Album zu oder der Dienst ist nicht erreichbar.">
     <div className="account-links"><button className="btn secondary" onClick={() => bump(n => n+1)}>Erneut versuchen</button>
       <button className="btn quiet" onClick={() => void supabase?.auth.signOut({ scope: 'local' })}>Abmelden</button></div>
@@ -183,7 +199,13 @@ export function AuthGate({ children }: { children: (session: Session, profile: P
   const { pathname } = useLocation();
   useEffect(() => {
     if (!supabase) return;
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, next) => {
+      const old = offlineOwner();
+      if (event==='SIGNED_OUT' || (next && old && next.user.id!==old)) {
+        forgetBinding();
+      }
+      setSession(next);
+    });
     return () => subscription.unsubscribe();
   }, []);
   if (!supabase) return <AuthFrame title="Supabase fehlt" subtitle="Trage die Projekt-URL und den Publishable Key ein und veröffentliche die App erneut."/>;

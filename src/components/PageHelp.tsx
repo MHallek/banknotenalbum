@@ -32,7 +32,7 @@ const statistics: Help = { title: 'Statistik', items: [
 ] };
 const backup: Help = { title: 'Backup', items: [
   ['Export', 'Eine JSON-Datei enthält Serien, Scheine und Fotos. Sie ist nicht verschlüsselt. Bewahre sie an einem sicheren Ort auf.'],
-  ['Import', `Du kannst Banknotenalbum-Backups bis ${BACKUP_LIMIT_MIB} MiB einlesen. Eine Vorschau wird angezeigt. Erst nach ausdrücklicher Bestätigung ersetzt die Datei die gesamte Sammlung; es gibt keine Zusammenführung.`],
+  ['Import', `Du kannst Banknotenalbum-Backups bis ${BACKUP_LIMIT_MIB} MiB einlesen. Wähle in der Vorschau ganze Serien oder einzelne Scheine. Dein vorhandenes Album wird nicht überschrieben.`],
 ] };
 const note = (edit: boolean): Help => ({ title: edit ? 'Schein bearbeiten' : 'Schein hinzufügen', items: [
   ['Pflichtfelder', 'Wähle beim Schein eine vorhandene Serie, erstelle eine neue oder speichere ohne Serie. Ohne Serie gibst du Land und Währung an. Den Nennwert ohne Währungssymbol oder Tausendertrennzeichen eingeben.'],

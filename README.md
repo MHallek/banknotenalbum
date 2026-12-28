@@ -86,3 +86,7 @@ Vor dem ersten Deployment dieses Updates einmal `supabase/sammlungswerkstatt.sql
 ## Mehrbenutzerbetrieb
 
 Für öffentliche Registrierung, Brevo-SMTP und Administration siehe [Usermanagement-Setup.md](Usermanagement-Setup.md). Die Registrierung erst nach den dortigen Tests öffnen.
+
+## Konto, Offline-Kopie und Sicherungen
+
+Die Anzeige ist fest auf Darkmode eingestellt. Die Gerätekopie ist freiwillig: **Konto → Auf diesem Gerät**. **Mehr → Backup & Export** bietet JSON, verschlüsseltes Backup, CSV und die Druckvorschau. Ein neuer Import ergänzt den Bestand nur. Setup und Freigabetests: [Album-Werkzeuge-Setup.md](Album-Werkzeuge-Setup.md).

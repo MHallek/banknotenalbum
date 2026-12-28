@@ -216,11 +216,11 @@ export async function readBackupFile(file: File): Promise<Snapshot> {
   return decodeBackup(data);
 }
 
-export function downloadBackup(blob: Blob) {
+export function downloadBackup(blob: Blob, extension = 'json') {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `banknotenalbum-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `banknotenalbum-${new Date().toISOString().slice(0, 10)}.${extension}`;
   document.body.append(a);
   a.click();
   a.remove();

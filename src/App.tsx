@@ -20,9 +20,10 @@ import { Feedback } from './components/Feedback';
 import { Statistics } from './components/Statistics';
 import { BackLink, ErrorMessage, Icon, PageTitle } from './components/ui';
 import { PageHelp, helpFor } from './components/PageHelp';
-import { errorText, onAlbumChange, readAlbum } from './lib/db';
+import { errorText, flushDrafts, onAlbumChange, readAlbum } from './lib/db';
+import { forgetBinding, localCopy, networkFailure, offlineEvent, offlineOwner, queued, removeLocal } from './lib/offline-store';
 import type { AlbumData } from './lib/db';
-import { supabase } from './lib/supabase';
+import { forgetTabSession, supabase } from './lib/supabase';
 import { PhotoRevision } from './lib/usePhotos';
 import { groupCollection } from './lib/model';
 import { collectionSeries, isUnassigned } from './lib/series-assignment';
@@ -30,6 +31,8 @@ import { catalogById, catalogCollectionIndex, matchingCatalogSeries } from './li
 import type { LiveSeries, Note, Series } from './lib/model';
 
 const Admin = lazy(() => import('./components/Admin'));
+
+function NeedsInternet() { return <section className="panel content-panel"><h2>Gerade offline</h2><p>Das geht wieder, sobald Supabase erreichbar ist. Du kannst weiterhin Fotos ansehen und neue Scheine vormerken.</p><Link to="/">Zur Sammlung</Link></section>; }
 
 function MissingPage({ title = 'Seite nicht gefunden' }: { title?: string }) {
   return <><BackLink /><PageTitle kicker="BANKNOTENALBUM" title={title} description="Vielleicht wurde der Eintrag gelöscht oder der Link gehört zu einer anderen Sammlung." /></>;
@@ -72,6 +75,10 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
   const [logoutError, setLogoutError] = useState('');
   const [leaving, setLeaving] = useState(false);
   const [busy, setBusy] = useState(true);
+  const owner = session.user.id;
+  const [offline,setOffline] = useState(!navigator.onLine);
+  const [draftCount,setDraftCount] = useState(0);
+  const [syncIssue,setSyncIssue] = useState(false);
   const [reload, setReload] = useState(0);
   const groups = useMemo(() => data ? groupCollection(collectionSeries(data.series, data.notes), data.notes) : [], [data]);
   const { pathname } = useLocation();
@@ -97,29 +104,73 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
     function load() {
       const run = ++last;
       setBusy(true); setFailure('');
-      void readAlbum().then(
-        result => { if (active && last === run) { setData({ ...result, loadedAt: Date.now() }); setBusy(false); } },
-        err => { if (active && last === run) {
-          const text = errorText(err);
-          if (text === 'Dieses Konto ist nicht für das Album freigegeben.' || (err && typeof err === 'object' && 'code' in err && err.code === '42501')) setData(undefined);
-          setFailure(text); setBusy(false);
-        } },
-      );
+      const request = navigator.onLine ? readAlbum() : Promise.reject(new Error('Offline'));
+      void request.then(result=>{
+        if (!active || last!==run) return;
+        setOffline(false);setData({...result,loadedAt:Date.now()});setBusy(false);
+      },async err=>{
+        if (!active || last!==run) return;
+        const failed = networkFailure(err);
+        const copy = failed ? await localCopy(owner).catch(()=>undefined) : undefined;
+        if (!active || last!==run) return;
+        setOffline(failed);
+        if (copy) setData({...copy.album,loadedAt:copy.savedAt});
+        else {
+          setData(undefined);
+          setFailure(failed ? 'Keine aktuelle Offline-Kopie verfügbar. Öffne das Album wieder mit Internet.' : errorText(err));
+        }
+        setBusy(false);
+      });
     }
     function foreground() { if (!document.hidden) load(); }
     const stop = onAlbumChange(load);
     document.addEventListener('visibilitychange', foreground);
+    window.addEventListener('online',load);window.addEventListener('offline',load);
     load();
-    return () => { active = false; stop(); document.removeEventListener('visibilitychange', foreground); };
-  }, [reload]);
+    return () => { active = false; stop(); document.removeEventListener('visibilitychange', foreground); window.removeEventListener('online',load);window.removeEventListener('offline',load); };
+  }, [reload,owner]);
+  useEffect(()=>{
+    let active=true; let sending=false;
+    async function counts() {
+      const entries = await queued(owner).catch(()=>[]);
+      if (active) setDraftCount(entries.length);
+      return entries.length;
+    }
+    async function sync() {
+      if (!active || sending || document.hidden) return;
+      sending=true;
+      try {
+        if (await counts() && navigator.onLine) {
+          await flushDrafts(owner);
+          if (active) setSyncIssue(false);
+        }
+      } catch { if (active) setSyncIssue(true); }
+      finally { sending=false; void counts(); }
+    }
+    const run=()=>void sync();
+    const update=()=>{ if (!navigator.onLine && offlineOwner()!==owner) setData(undefined); run(); };
+    run(); window.addEventListener('online',run); window.addEventListener(offlineEvent,update);
+    document.addEventListener('visibilitychange',run);
+    const timer=window.setInterval(run,45_000);
+    return ()=>{active=false;window.clearInterval(timer);window.removeEventListener('online',run);window.removeEventListener(offlineEvent,update);document.removeEventListener('visibilitychange',run);};
+  },[owner]);
   async function logout() {
     if (!supabase || leaving) return;
     setLeaving(true); setLogoutError('');
     try {
+      const drafts = await queued(owner).catch(()=>[]);
+      if (drafts.length && !window.confirm('Noch nicht gespeicherte Scheine liegen in der Warteschlange. Beim Abmelden wird die Gerätekopie mit diesen Einträgen entfernt. Trotzdem abmelden?')) return;
+      forgetBinding(); await removeLocal(owner).catch(()=>undefined);
+      if (offline) setData(undefined);
       const { error } = await supabase.auth.signOut({ scope: 'local' });
       if (error) throw error;
       navigate('/anmelden', { replace: true });
-    } catch (err) { setLogoutError(errorText(err)); }
+    } catch (err) {
+      if (networkFailure(err)) {
+        forgetTabSession();
+        window.location.replace(new URL('./?abgemeldet=1#/anmelden',document.baseURI).href);
+      } else setLogoutError(errorText(err));
+    }
     finally { setLeaving(false); }
   }
   return <div className="app-shell">
@@ -132,11 +183,11 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
         <NavLink to="/katalog">Weltkatalog</NavLink>
         <details ref={more} className={moreActive ? 'site-more is-current' : 'site-more'} onKeyDown={event => {
           if (event.key === 'Escape' && event.currentTarget.open) { event.currentTarget.open = false; event.currentTarget.querySelector('summary')?.focus(); }
-        }}><summary>Mehr <span aria-hidden="true">⌄</span></summary>
+        }}><summary>Mehr <Icon name="moreDots" size={15}/></summary>
           <div className="site-menu">
             <NavLink to="/zeitmaschine" onClick={() => { if (more.current) more.current.open = false; }}>Zeitmaschine</NavLink>
             <NavLink to="/statistik" onClick={() => { if (more.current) more.current.open = false; }}>Statistik</NavLink>
-            <NavLink to="/backup" onClick={() => { if (more.current) more.current.open = false; }}>Backup &amp; Wiederherstellung</NavLink>
+            <NavLink to="/backup" onClick={() => { if (more.current) more.current.open = false; }}>Backup &amp; Export</NavLink>
             <NavLink to="/feedback" onClick={() => { if (more.current) more.current.open = false; }}>Feedback</NavLink>
           </div>
         </details>
@@ -149,30 +200,31 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
     </div></header>
     <main className={`shell-width app-main${pathname === '/karte' ? ' app-main-atlas' : pathname === '/motive' ? ' mw-container' : ''}`} id="inhalt" ref={main} tabIndex={-1}>
       <ErrorMessage text={logoutError} />
+      {(offline||draftCount>0) && <div className="offline-status" role="status"><span>{offline?'Offline · Supabase nicht erreichbar':syncIssue?'Synchronisierung offen':'Wird synchronisiert'}</span>{draftCount>0 && <Link to="/profil">{draftCount} {draftCount===1?'Schein':'Scheine'} in der Warteschlange</Link>}</div>}
       {failure && <div className="panel content-panel connection-error"><ErrorMessage text={failure} />
         <button className="btn secondary" type="button" onClick={() => setReload(value => value + 1)}>Erneut versuchen</button>
       </div>}
       {!data && busy && <p role="status" className="panel content-panel">Dein Album wird geladen …</p>}
       {data && help && pathname !== '/motive' && <h1 className="sr-only">{help.title}</h1>}
-      {data && <PhotoRevision.Provider value={data.revision}><Routes>
+      {data && <PhotoRevision.Provider value={offline ? -(data.revision+1) : data.revision}><Routes>
         <Route path="/" element={<Album countries={groups} onboarded={data.onboarded} photoRefs={data.photoRefs} />} />
-        <Route path="/sammlung/ansichten" element={<CollectionTools data={data} />} />
+        <Route path="/sammlung/ansichten" element={offline ? <NeedsInternet /> : <CollectionTools data={data} />} />
         <Route path="/ausgaben" element={<IssueTimeline />} />
         <Route path="/karte" element={<Atlas countries={groups} />} />
         <Route path="/katalog" element={<Catalog series={data.series} notes={data.notes} />} />
         <Route path="/hinzufuegen" element={<Navigate to="/" replace />} />
         <Route path="/neu" element={<NewNote series={data.series} />} />
-        <Route path="/schein/:id" element={<EditNote series={data.series} notes={data.notes} />} />
-        <Route path="/serie/neu" element={<SeriesForm series={data.series} notes={data.notes} />} />
-        <Route path="/serie/:id" element={<EditSeries series={data.series} notes={data.notes} />} />
+        <Route path="/schein/:id" element={offline ? <NeedsInternet /> : <EditNote series={data.series} notes={data.notes} />} />
+        <Route path="/serie/neu" element={offline ? <NeedsInternet /> : <SeriesForm series={data.series} notes={data.notes} />} />
+        <Route path="/serie/:id" element={offline ? <NeedsInternet /> : <EditSeries series={data.series} notes={data.notes} />} />
         <Route path="/motive" element={<Motivwelten series={data.series} notes={data.notes} />} />
-        <Route path="/feedback" element={<Feedback />} />
+        <Route path="/feedback" element={offline ? <NeedsInternet /> : <Feedback />} />
         <Route path="/statistik" element={<Statistics countries={groups} loadedAt={data.loadedAt} />} />
         <Route path="/zeitmaschine" element={<TimeMachine series={data.series} notes={data.notes} />} />
-        <Route path="/backup" element={<Backup />} />
+        <Route path="/backup" element={<Backup owner={owner} offline={offline} />} />
         <Route path="/anmelden" element={<Navigate to="/" replace />} />
-        <Route path="/profil" element={<Profile session={session} profile={profile} refresh={refreshProfile} />} />
-        {profile.workspace && <Route path="/verwaltung/*" element={<Suspense fallback={<p role="status">Wird geladen …</p>}><Admin access={profile.workspace} refresh={refreshProfile} /></Suspense>} />}
+        <Route path="/profil" element={<Profile session={session} profile={profile} refresh={refreshProfile} offline={offline} />} />
+        {profile.workspace && !offline && <Route path="/verwaltung/*" element={<Suspense fallback={<p role="status">Wird geladen …</p>}><Admin access={profile.workspace} refresh={refreshProfile} /></Suspense>} />}
         <Route path="*" element={<MissingPage />} />
       </Routes></PhotoRevision.Provider>}
     </main>

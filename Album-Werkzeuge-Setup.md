@@ -1,0 +1,46 @@
+# Banknotenalbum · Konto, Offline und Backup
+
+## 1. Update einspielen
+
+Das Update baut auf **Mehrbenutzer-Update + Build-Fix + Bilderwand + Layout-Fix** auf. Pushe während der Einrichtung noch nicht. Exportiere in der bisherigen App zuerst ein JSON-Backup. Lege den Patch neben die `package.json`, dann:
+
+```bash
+git apply --check banknotenalbum-konto-offline-backup-update.txt &&
+git apply banknotenalbum-konto-offline-backup-update.txt &&
+npm test && npm run build
+```
+
+Stoppe, falls der erste Befehl fehlschlägt. Schicke bei Bedarf `git status --short` und die erste Fehlermeldung, ohne Schlüssel oder Kundendaten. Alte Patches nicht erneut einspielen. Keine Paketinstallation nötig, wenn die bisherigen Abhängigkeiten bereits vorhanden sind.
+
+## 2. Supabase: neue Funktionen und Einzeladmin
+
+1. Öffne dein Supabase-Projekt `banknotenalbum`. Stelle sicher, dass `usermanagement.sql` bereits ausgeführt wurde und dein derzeitiger Login funktioniert.
+2. In **SQL Editor → New query** den vollständigen Inhalt von `supabase/album-werkzeuge.sql` einfügen, zunächst möglichst in einem Testprojekt mit demselben Schema, dann im Zielprojekt. Auf **Run** klicken. Die Migration legt zusätzliche private Tabellen, Funktionen und einen Auth-Trigger an; sie ersetzt keine Sammlungsdaten. Alte Migrationsdateien nicht erneut ausführen. Du musst die bestehende Edge Function nicht neu deployen.
+3. **Authentication → Users:** Prüfe vor dem Rollenwechsel, dass das gewünschte Konto eine bestätigte Adresse hat und du dich dort anmelden kannst. Führe danach `einzeladmin.sql` separat im SQL Editor aus. Die angehängte Datei ist für deine UID vorkonfiguriert; sie setzt alle anderen App-Admins auf `user`. Wenn das Zielkonto nicht bestätigt, aktiv und vorhanden ist, wird die gesamte Transaktion abgebrochen. Supabase-Projekt- und GitHub-Berechtigungen werden nicht geändert. Die SQL-Datei mit deiner UID muss nicht ins Repository.
+4. Prüfe, dass als Ergebnis genau ein `admin` erscheint. Melde dich mit dem Zielkonto erneut im Album an. Öffne **Kontomenü → Administration** und bestätige bzw. registriere deinen TOTP-Faktor wie bisher. Teste mit einem normalen Konto zusätzlich die geschützte Route und eine Admin-Aktion: Sie dürfen nicht verfügbar sein. Halte deinen unabhängigen Zugang zum Supabase-Projekt bereit.
+
+## 3. E-Mail-Wechsel auf die neue Adresse umstellen
+
+1. **Brevo:** Keine neue Einrichtung. Lass deinen verifizierten Absender und den bestehenden SMTP-Zugang in Supabase stehen. Weder neue Domain noch neuer Key nötig. Link-Umschreibung/Klicktracking für Auth-Mails weiter aus lassen.
+2. **Supabase → Authentication → Emails → Templates → Change email address**: Ersetze die Vorlage durch `supabase/mail/change-email.html`. Betreff z. B. `Banknotenalbum · Neue E-Mail-Adresse bestätigen`. Site URL und Redirect URLs bleiben wie in der Mehrbenutzer-Anleitung. Passe keine Reset- oder Registrierungsvorlage an.
+3. Veröffentliche den App-Build und prüfe in einer Testumgebung die Schutzfunktion. **Lass „Secure email change“ im produktiven Projekt bis dahin eingeschaltet.** Im Testprojekt findest du den Schalter normalerweise unter **Authentication → Sign In / Providers → Email**. Nur **Secure email change** ausschalten und speichern. **Confirm email** für Registrierungen und **Require current password when updating** für Passwortänderungen bleiben aktiv. Wenn dein Projekt die separate Sicherheitsnachricht „Email address changed“ anbietet, kannst du diese als Hinweis an die alte Adresse eingeschaltet lassen – sie ist keine zweite Bestätigung.
+4. Teste ein Wegwerf-Konto mit zwei Adressen, auf die du Zugriff hast. Falsches aktuelles Passwort: keine Freigabe und keine Bestätigung im App-Fluss. Richtiges Passwort: ein Bestätigungslink an die neue Adresse; die alte bleibt bis zum erfolgreichen Link-Klick und zur Bestätigung gültig. Prüfe danach Login, Passwort-Reset und normale Registrierung. Bei einem TOTP-Konto zuerst die aktuelle Anmeldung auf AAL2 bestätigen. Schalte die Bestätigung an der alten Adresse im Zielprojekt erst nach diesen Tests ab.
+5. Die DB-Prüfung ist bewusst strenger als das Formular: Der abschließende Wechsel benötigt eine einmalige, an Konto und beide Adressen gebundene Freigabe innerhalb 60 Minuten. Der Nachweis stammt aus einer höchstens 90 Sekunden alten Passwortanmeldung und kann nur einmal genutzt werden. Der native Auth-Endpunkt kann ohne Freigabe möglicherweise eine Mail verschicken; der eigentliche Wechsel muss aber scheitern. `supabase/tests/album-tools-rls.sql` prüft dies auf Datenbankebene mit künstlichen Fixtures. Zusätzlich mit einem entbehrlichen Testkonto den nativen Auth-Fluss ohne Freigabe testen: Ein Link allein darf die Adresse nicht ändern. Datenbank-Trigger auf der verwalteten Auth-Tabelle vor Produktivbetrieb testen; direkt im Dashboard erzwungene E-Mail-Änderungen bestehender Konten sind ebenfalls blockiert. Bei Problemen **Secure email change sofort wieder aktivieren** und den E-Mail-Wechsel bis zur Klärung nicht anbieten. Nicht nur den Trigger entfernen, während alte Bestätigung deaktiviert ist.
+
+## 4. Offline-Modus benutzen und testen
+
+- Einmal **mit Internet und angemeldet** unter **Konto → Auf diesem Gerät → Offline speichern** auswählen. Die App speichert Scheine, Serien und Fotos als freiwillige, **unverschlüsselte Gerätekopie** im Browser. Gib die Kopie auf gemeinsam genutzten Geräten nicht frei. Mit **Kopie aktualisieren** holst du Änderungen von anderen Geräten. Die App öffnet eine Gerätekopie bis zu sieben Tage nach dem Speichern, solange der Browser die zuvor bestätigte Sitzung im gleichen Tab bzw. dessen wiederhergestelltem Kontext hat. **Keine Offline-Neuanmeldung und kein dauerhaft gespeichertes Auth-Token**. Ein komplett neuer Browserkontext braucht zunächst Internet.
+- Test: In diesem Tab das Netz trennen, Seite neu laden, Fotos ansehen, einen neuen Schein mit Fotos erfassen. Der Schein steht in der Warteschlange, nicht im Cloud-Bestand. Verbindung wiederherstellen, die App offen lassen und die automatische Synchronisierung oder **Jetzt synchronisieren** nutzen. Die Wiederholung desselben Vorgangs soll keinen zweiten Schein erstellen. Das gilt auch, wenn die erste Antwort verloren ging. Bearbeiten oder Löschen bestehender Scheine, Kontoverwaltung sowie volle Sichern-/Importfunktionen brauchen Internet.
+- Die Kopie ist kein Backup. Bei Abmelden oder manuellem Entfernen der Kopie werden auch nicht synchronisierte Einträge dieses Kontos auf diesem Gerät entfernt; bei ausstehenden Einträgen fragt die App nach. Browser oder Betriebssystem können den Gerätespeicher leeren. Ein serverseitig gesperrtes Konto kann eine bereits vorhandene Kopie bei fehlender Verbindung bis zur Ablauffrist noch sehen; die Kopie kann offline nicht aus der Ferne gesperrt werden. Admin-Leseansichten und deren Fotos werden **nicht** für Offline gespeichert. Weder Auth-Antworten noch Supabase-Fotos landen im Service-Worker-Cache.
+
+## 5. Export, Druck und Import
+
+- **Mehr → Backup & Export:** **JSON** bleibt das vollständige Dateiformat mit Fotos und Papierkorb. **CSV für Excel** ist eine Auflistung des aktiven Bestands (UTF-8, Semikolon, deutsches Dezimalformat; bei Bedarf Trennzeichen im Importdialog wählen). Die Inventarliste gruppiert den aktiven Bestand nach Serie und zeigt Fotos, fehlende Soll-Nennwerte und Schätzwerte. Auf **Drucken / als PDF speichern** klicken und im Browser/OS das PDF-Ziel wählen. Das Drucken selbst nutzt keinen Online-Druckdienst.
+- **Backup wählen** akzeptiert JSON und verschlüsselte `.bna`-Dateien. In der Vorschau kannst du Serien oder einzelne Scheine wählen. Vorhandene Serien werden per Serienidentität zugeordnet, eigene Ziele und Archivwerte bleiben erhalten. Gleiche Exemplar-IDs und mögliche Dubletten sind abgewählt; du kannst sie bewusst als Kopie übernehmen. Ein Konflikt seit der Vorschau stoppt den Import. Abbrechen bzw. Datei erneut auswählen und prüfen, wenn du parallel auf einem anderen Gerät geändert hast. Hier wird nichts aus dem vorhandenen Album gelöscht oder überschrieben.
+- **Backup verschlüsseln:** Wähle eine starke eigene Passphrase, nicht das Login-Passwort. Die App nutzt Web Crypto mit AES-256-GCM, zufälligem Salt und IV und PBKDF2-SHA-256 (600.000 Iterationen). Die Passphrase verlässt den Browser nicht und lässt sich ohne deine Kopie nicht wiederherstellen. Für den Test eine Sicherung auf einem Testkonto mit richtiger und falscher Passphrase öffnen. Plaintext-JSON, CSV und PDF sind unverschlüsselt. Die Browser-Verschlüsselung schützt die Datei, nicht den Gerätespeicher.
+
+## Tests vor Freigabe
+
+- `npm test`, `npm run build`, danach für Service-Worker-Tests `npm run preview` oder GitHub Pages. `npm run dev` registriert absichtlich keinen Service Worker.
+- In einer Testdatenbank `supabase/tests/account-rls.sql` und `supabase/tests/album-tools-rls.sql` ausführen. Diese Tests ersetzen keinen echten HTTPS- und Mail-Fluss. Dessen Zugangsdaten nie in Dateien, Screenshots oder Logs übernehmen.
+- Zwei Konten auf demselben Browser testen: Konto A offline speichern, abmelden, Konto B anmelden; Fotos, Kopie und Warteschlange von A dürfen in B nicht erscheinen. PDF auf Desktop und Mobilgerät ausprobieren. Selektiven Import zweimal prüfen: normaler Restore lässt vorhandene IDs in Ruhe, bewusste Kopie erhält eine neue ID.

@@ -4,7 +4,9 @@ import type { Session } from '@supabase/supabase-js';
 import { Link, useNavigate } from 'react-router-dom';
 import { accountCall, appBase, passwordHint, passwordOkay } from '../lib/account';
 import type { Profile as ProfileData } from '../lib/account';
-import { supabase } from '../lib/supabase';
+import { mailFlowClient, supabase } from '../lib/supabase';
+import { removeLocal } from '../lib/offline-store';
+import { OfflinePanel } from './OfflinePanel';
 import { NewPassword } from './AuthGate';
 import { ErrorMessage, Field } from './ui';
 
@@ -16,20 +18,20 @@ export function AccountMenu({ session, profile, leaving, logout }: { session: Se
     if (event.key === 'Escape') { close(); ref.current?.querySelector('summary')?.focus(); }
   }}><summary aria-label="Kontomenü"><span className="account-avatar" aria-hidden="true">{initials}</span><span className="account-menu-name">{profile.displayName}</span></summary>
     <div className="site-menu account-popover"><p className="account-mail" title={session.user.email}>{session.user.email}</p>
-      <Link to="/profil" onClick={close}>Profil &amp; Einstellungen</Link>
+      <Link to="/profil" onClick={close}>Konto</Link>
       {profile.workspace && <Link to="/verwaltung" onClick={close}>Administration</Link>}
       <div className="site-menu-account"><button type="button" disabled={leaving} onClick={() => { close(); logout(); }}>{leaving ? 'Wird abgemeldet …' : 'Abmelden'}</button></div>
     </div></details>;
 }
 
 type Mode = 'profile' | 'email' | 'password' | 'delete';
-export function Profile({ session, profile, refresh }: { session: Session; profile: ProfileData; refresh: () => void }) {
+export function Profile({ session, profile, refresh, offline }: { session: Session; profile: ProfileData; refresh: () => void; offline: boolean }) {
   const [busy, setBusy] = useState<Mode>();
   const [feedback, setFeedback] = useState<{ mode: Mode; ok: boolean; text: string }>();
   const navigate = useNavigate();
   async function submit(event: FormEvent<HTMLFormElement>, mode: Mode) {
     event.preventDefault();
-    if (!supabase || busy) return;
+    if (!supabase || busy || offline) return;
     const source = event.currentTarget;
     const form = new FormData(source);
     setBusy(mode); setFeedback(undefined);
@@ -37,16 +39,35 @@ export function Profile({ session, profile, refresh }: { session: Session; profi
     try {
       if (mode === 'profile') {
         const p_name = String(form.get('name') ?? '').trim();
-        const p_theme = String(form.get('theme') ?? 'dark');
+        const p_theme = 'dark';
         if (!p_name) { report(false, 'Bitte gib einen Anzeigenamen ein.'); return; }
         const { error } = await supabase.rpc('banknote_save_profile', { p_name, p_theme });
         if (error) throw error;
         refresh(); report(true, 'Profil gespeichert.');
       } else if (mode === 'email') {
-        const email = String(form.get('new-email') ?? '').trim();
+        const email = String(form.get('new-email') ?? '').trim().toLowerCase();
+        const password = String(form.get('email-current') ?? '');
+        const field = source.elements.namedItem('email-current');
+        if (field instanceof HTMLInputElement) field.value='';
+        if (!session.user.email || !password || email===session.user.email.toLowerCase()) {
+          report(false, 'Gib dein aktuelles Passwort und eine andere E-Mail-Adresse ein.'); return;
+        }
+        const verifier = mailFlowClient();
+        const login = await verifier.auth.signInWithPassword({ email:session.user.email,password });
+        try {
+          if (login.error || login.data.user?.id !== session.user.id) {
+            report(false, login.error?.status===429 ? 'Zu viele Versuche. Warte kurz.' : 'Das aktuelle Passwort wurde nicht bestätigt.'); return;
+          }
+          const approval = await verifier.rpc('banknote_approve_email',{ p_new: email });
+          if (approval.error) throw approval.error;
+        } finally {
+          if (login.data.session) await verifier.auth.signOut({ scope:'local' }).catch(()=>undefined);
+        }
+        if ((await supabase.auth.getSession()).data.session?.user.id!==session.user.id) throw new Error();
         const { error } = await supabase.auth.updateUser({ email }, { emailRedirectTo: appBase() });
+        if (error?.code==='insufficient_aal') { report(false,'Bestätige zuerst den Code deiner Authenticator-App in der Administration.'); return; }
         if (error) throw error;
-        report(true, 'Bestätige die Änderung über die Links an deine aktuelle und deine neue Adresse.');
+        report(true, 'Bestätige den Link in der Mail an deine neue Adresse. Bis dahin bleibt deine aktuelle Adresse gültig.');
       } else if (mode === 'password') {
         const password = String(form.get('new-password') ?? '');
         const current_password = String(form.get('current') ?? '');
@@ -69,6 +90,7 @@ export function Profile({ session, profile, refresh }: { session: Session; profi
           }
         }
         await accountCall({ action: 'self-delete', confirm: 'LÖSCHEN' });
+        await removeLocal(session.user.id).catch(()=>undefined);
         await supabase.auth.signOut({ scope: 'local' }); navigate('/anmelden', { replace: true });
       }
     } catch (err) {
@@ -78,31 +100,32 @@ export function Profile({ session, profile, refresh }: { session: Session; profi
   }
   function message(mode: Mode) { return feedback?.mode === mode ? (feedback.ok ? <p role="status" className="account-notice">{feedback.text}</p> : <ErrorMessage text={feedback.text} />) : null; }
   return <section className="account-settings" aria-labelledby="profile-title">
-    <header className="account-section-title"><p className="account-eyebrow">DEIN KONTO</p><h1 id="profile-title">Profil &amp; Einstellungen</h1></header>
+    <header className="account-section-title"><h1 id="profile-title">Konto</h1></header>
     <div className="account-settings-grid">
+      <OfflinePanel owner={session.user.id} offline={offline} />
       <form className="panel content-panel account-form" onSubmit={e => void submit(e,'profile')}>
-        <h2>Persönliche Einstellungen</h2><fieldset disabled={Boolean(busy)}>
+        <h2>Persönlich</h2><fieldset disabled={Boolean(busy)||offline}>
           <Field label="Anzeigename"><input name="name" autoComplete="nickname" defaultValue={profile.displayName} maxLength={80} required /></Field>
-          <Field label="Darstellung"><select name="theme" defaultValue={profile.theme}><option value="dark">Nachtgalerie</option><option value="contrast">Nachtgalerie · hoher Kontrast</option></select></Field>
-          <p className="muted">Sprache: Deutsch</p>{message('profile')}<button className="btn primary">Profil speichern</button>
+          {message('profile')}<button className="btn primary">Namen speichern</button>
         </fieldset>
       </form>
       <form className="panel content-panel account-form" key={profile.requestedEmail ?? session.user.email} onSubmit={e => void submit(e,'email')}>
-        <h2>E-Mail-Adresse</h2><fieldset disabled={Boolean(busy)}>
+        <h2>E-Mail-Adresse</h2><fieldset disabled={Boolean(busy)||offline}>
           <p className="account-mail">Aktuell: <strong>{session.user.email}</strong></p>
           {profile.requestedEmail && <p className="account-notice">Für dein Konto wurde eine neue Adresse vorgeschlagen. Prüfe sie, bevor du die Änderung anforderst.</p>}
           <Field label="Neue E-Mail-Adresse"><input name="new-email" type="email" autoComplete="email" defaultValue={profile.requestedEmail ?? ''} maxLength={254} required /></Field>
+          <Field label="Aktuelles Passwort"><input name="email-current" type="password" autoComplete="current-password" maxLength={512} required /></Field>
           {message('email')}<button className="btn secondary">Bestätigung anfordern</button>
         </fieldset>
       </form>
       <form className="panel content-panel account-form" onSubmit={e => void submit(e,'password')}>
-        <h2>Passwort ändern</h2><fieldset disabled={Boolean(busy)}>
+        <h2>Passwort ändern</h2><fieldset disabled={Boolean(busy)||offline}>
           <Field label="Aktuelles Passwort"><input name="current" type="password" autoComplete="current-password" maxLength={512} required /></Field>
           <NewPassword />{message('password')}<button className="btn secondary">Passwort speichern</button>
         </fieldset>
       </form>
       {!profile.workspace && <details className="panel content-panel account-danger"><summary>Konto unwiderruflich löschen</summary>
-        <form className="account-form" onSubmit={e => void submit(e,'delete')}><fieldset disabled={Boolean(busy)}>
+        <form className="account-form" onSubmit={e => void submit(e,'delete')}><fieldset disabled={Boolean(busy)||offline}>
           <p>Deine Sammlung, Fotos und gespeicherten Ansichten werden dauerhaft gelöscht. Wenn du sie behalten willst, <Link to="/backup">erstelle vorher ein Backup</Link>.</p>
           <Field label="Aktuelles Passwort"><input name="current" type="password" maxLength={512} autoComplete="current-password" required /></Field>
           <Field label="Authenticator-Code (nur falls eingerichtet)"><input name="totp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} /></Field>

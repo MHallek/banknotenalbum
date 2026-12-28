@@ -5,6 +5,7 @@ import { de, formatEur, labelKey } from '../lib/model';
 import type { Metrics, Series, SeriesIdentity } from '../lib/model';
 
 const paths = {
+  moreDots: <><circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /></>,
   album: <><rect x="3" y="7" width="16" height="12" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v10M6 13h1m8 0h1"/><circle cx="11" cy="13" r="2"/></>,
   banknote: <><rect x="2.5" y="5.5" width="19" height="13" rx="2" /><circle cx="12" cy="12" r="2.5" /><path d="M6 12h.5m11 0h.5" /></>,
   plus: <path d="M12 5v14M5 12h14"/>,

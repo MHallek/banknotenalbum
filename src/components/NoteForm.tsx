@@ -117,7 +117,7 @@ export function NoteForm({ series, note, initialSeries, catalogEntry, preset = '
         backMotif: optionalText('backMotif'), backNote: optionalText('backNote'),
         eurCents: parseEur(fields.eurCents), condition: fields.condition === '' ? undefined : Number(fields.condition),
       }, photos, target, note && openedIn ? { id: note.id, seriesId: openedIn } : undefined);
-      navigate(albumPath(id), { replace: true });
+      navigate(id ? albumPath(id) : '/?warteschlange=1', { replace: true });
     } catch (err) { setError(errorText(err)); }
     finally { setBusy(false); }
   }

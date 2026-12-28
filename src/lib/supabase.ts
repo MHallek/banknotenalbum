@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 
 const url = String(import.meta.env.VITE_SUPABASE_URL ?? '').trim();
+export const browserProject = url;
 const key = String(import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? '').trim();
 
 function validProjectUrl(value: string) {
@@ -28,10 +29,12 @@ export function mailFlowClient() {
     flowType: 'pkce', storageKey: `banknote-mail-${crypto.randomUUID()}` },
     global: { fetch: (input, init) => fetch(input, { ...init, cache: 'no-store' }) } });
 }
+const tabKey = validProjectUrl(url) ? `banknote-auth-${new URL(url).host}${new URL(document.baseURI).pathname.replace(/index\.html$/, '')}` : '';
+export function forgetTabSession() { if (tabKey) for (const suffix of ['', '-user', '-code-verifier']) tabStorage.removeItem(tabKey+suffix); }
 export const supabase = validProjectUrl(url) && /^sb_publishable_[A-Za-z0-9_-]+$/.test(key)
   ? createClient(url, key, {
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, flowType: 'pkce',
-        storage: tabStorage, storageKey: `banknote-auth-${new URL(url).host}${new URL(document.baseURI).pathname.replace(/index\.html$/, '')}` },
+        storage: tabStorage, storageKey: tabKey },
       global: { fetch: async (input, init) => {
         const result = await fetch(input, { ...init, cache: 'no-store' });
         const path = new URL(result.url || url).pathname;
