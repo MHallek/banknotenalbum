@@ -1,18 +1,18 @@
-/* Full width inside the otherwise intentionally narrow album shell. */
+/* Wide poster with breathing room inside the album shell. */
 .note-poster {
-  --poster-gutter: clamp(10px, 1.45vw, 24px);
+  --poster-gutter: clamp(16px, 4vw, 64px);
   margin-inline: calc(50% - 50vw + var(--poster-gutter));
-  margin-block: -9px clamp(24px, 2.6vw, 38px);
+  margin-block: clamp(30px, 4vw, 54px) 0;
   position: relative;
   isolation: isolate;
 }
-.note-poster-bar { display:flex; align-items:center; justify-content:space-between; gap:8px 16px; flex-wrap:wrap; margin-bottom:8px; }
+.note-poster-bar { display:flex; align-items:center; justify-content:flex-start; gap:5px clamp(8px, 1.5vw, 16px); flex-wrap:wrap; margin-bottom:8px; }
 .note-poster-bar h2 { margin:0; color:var(--ink); font-size:clamp(.95rem, 1.35vw, 1.15rem); letter-spacing:-.023em; font-weight:730; }
 .note-poster-actions { display:flex; align-items:center; gap:5px; min-width:0; }
 .note-poster-order { position:relative; display:inline-flex; align-items:center; }
 .note-poster-order svg { position:absolute; right:8px; pointer-events:none; color:var(--muted); }
 .note-poster :is(.note-poster-order select, .note-poster-control, .note-poster-more) {
-  color:var(--ink); min-height:36px; border:1px solid var(--line); border-radius:7px; background:var(--panel);
+  color:var(--ink); min-height:32px; border:1px solid var(--line); border-radius:7px; background:var(--panel);
   font-size:.77rem; font-weight:630; line-height:1.15; cursor:pointer;
 }
 .note-poster-order select { appearance:none; padding:6px 24px 6px 8px; max-width:100%; color-scheme:dark; }
@@ -53,9 +53,13 @@
   .note-poster-tile:hover img { filter:drop-shadow(0 4px 7px rgb(0 0 0 / .34)); }
 }
 @media (max-width:560px) {
-  .note-poster { margin-block-start:-5px; }
-  .note-poster :is(.note-poster-order select, .note-poster-control, .note-poster-more) { min-height:42px; }
-  .note-poster-grid { --poster-height:clamp(56px, 19vw, 92px); }
+  .note-poster :is(.note-poster-order select, .note-poster-control, .note-poster-more) { min-height:38px; }
+  .note-poster-grid { --poster-height:clamp(52px, 17vw, 86px); }
+}
+@media (max-width:360px) {
+  .note-poster-order select { width:112px; padding-inline:6px 18px; }
+  .note-poster-order svg { right:4px; width:11px; }
+  .note-poster-control svg { display:none; }
 }
 @media (prefers-reduced-motion:reduce) {
   .note-poster .note-poster-tile .note-poster-tile-lift { transition:none; transform:none; }

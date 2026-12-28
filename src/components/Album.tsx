@@ -97,7 +97,6 @@ export function Album({ countries, onboarded, photoRefs }: { countries: CountryG
 
   const totals = sumMetrics(countries);
   return <>
-    <CollectionPoster entries={poster} open={(entry, startSide) => setVitrine({ seriesId: entry.series.id, startId: entry.note.id, startSide, wall: true })} />
     <div className="collection-toolbar">
       <div className="collection-heading"><h2>{viewer ? 'Sammlung' : 'Meine Sammlung'}</h2><p>{totals.copies} {totals.copies === 1 ? 'Schein' : 'Scheine'}{totals.total ? ` · ${totals.owned} / ${totals.total} im Sammelziel` : ''}</p></div>
       {!viewer && <div className="collection-actions">
@@ -167,6 +166,7 @@ export function Album({ countries, onboarded, photoRefs }: { countries: CountryG
         </section>)}
       </div>
     </div>}
+    <CollectionPoster entries={poster} open={(entry, startSide) => setVitrine({ seriesId: entry.series.id, startId: entry.note.id, startSide, wall: true })} />
     {vitrine && vitrineSeries && vitrineNotes.some(note => note.id === vitrine.startId) && <Vitrine series={vitrineSeries}
       notes={vitrineNotes} startId={vitrine.startId} startSide={vitrine.startSide} close={() => setVitrine(null)} />}
   </>;

@@ -143,7 +143,7 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
       </nav>
       <div className="topbar-tools">
         {data && help && <PageHelp pathname={pathname} info={help} />}
-        {data && !(profile.workspace && pathname.startsWith('/verwaltung')) && <AddEntry key={pathname} />}
+        {data && !(profile.workspace && pathname.startsWith('/verwaltung')) && <AddEntry />}
         <AccountMenu key={pathname} session={session} profile={profile} leaving={leaving} logout={() => void logout()} />
       </div>
     </div></header>

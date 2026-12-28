@@ -1,6 +1,7 @@
-import { useId, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode, Ref } from 'react';
-import { Link } from 'react-router-dom';
+import { createPortal } from 'react-dom';
+import { Link, useLocation } from 'react-router-dom';
 import type { Series } from '../lib/model';
 import { Icon } from './ui';
 import './AddEntry.css';
@@ -24,11 +25,16 @@ function PickerDialog({ dialog, title, children }: {
 
 export function AddEntry() {
   const dialog = useRef<HTMLDialogElement>(null);
+  const { key: locationKey } = useLocation();
+  useLayoutEffect(() => {
+    const element = dialog.current;
+    if (element?.open) element.close();
+  }, [locationKey]);
   const close = () => dialog.current?.close();
   return <>
     <button type="button" className="btn primary site-add" aria-haspopup="dialog"
       onClick={() => dialog.current?.showModal()}><Icon name="plus" size={18} /> <span>Hinzufügen</span></button>
-    <PickerDialog dialog={dialog} title="Hinzufügen">
+    {createPortal(<PickerDialog dialog={dialog} title="Hinzufügen">
       <div className="entry-options">
         <Link className="entry-option" to="/neu" onClick={close}>
           <span className="entry-option-mark"><Icon name="banknote" size={21} /></span>
@@ -41,7 +47,7 @@ export function AddEntry() {
           <span aria-hidden="true">›</span>
         </Link>
       </div>
-    </PickerDialog>
+    </PickerDialog>, document.body)}
   </>;
 }
 

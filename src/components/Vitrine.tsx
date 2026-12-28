@@ -105,6 +105,7 @@ function LightTable({ note, tableId, initialSide, front, back, waiting, error, r
 export function Vitrine({ notes, startId, startSide, series, close }: { notes: readonly Note[]; startId: string; startSide?: Side; series: Series; close: () => void }) {
   const viewer = useAlbumViewer();
   const dialog = useRef<HTMLDialogElement>(null);
+  const backdropPress = useRef<{ id: number; x: number; y: number; released?: boolean } | null>(null);
   const headingId = useId();
   const tableId = useId();
   const [activeId, setActiveId] = useState(startId);
@@ -129,6 +130,28 @@ export function Vitrine({ notes, startId, startSide, series, close }: { notes: r
     dialog.current?.close();
     close();
   }
+  function isBackdrop(event: PointerEvent<HTMLDialogElement>) {
+    if (event.target !== event.currentTarget) return false;
+    // Native dialogs retarget backdrop events to the dialog itself. Its padding is not outside.
+    const box = event.currentTarget.getBoundingClientRect();
+    return event.clientX < box.left || event.clientX >= box.right || event.clientY < box.top || event.clientY >= box.bottom;
+  }
+  function startBackdropPress(event: PointerEvent<HTMLDialogElement>) {
+    backdropPress.current = event.isPrimary && event.button === 0 && isBackdrop(event)
+      ? { id: event.pointerId, x: event.clientX, y: event.clientY }
+      : null;
+  }
+  function moveBackdropPress(event: PointerEvent<HTMLDialogElement>) {
+    const press = backdropPress.current;
+    if (press && (press.id !== event.pointerId || Math.hypot(event.clientX - press.x, event.clientY - press.y) > 8)) {
+      backdropPress.current = null;
+    }
+  }
+  function endBackdropPress(event: PointerEvent<HTMLDialogElement>) {
+    moveBackdropPress(event);
+    const press = backdropPress.current;
+    backdropPress.current = press && isBackdrop(event) ? { ...press, released: true } : null;
+  }
   function step(delta: number) {
     const next = notes[index + delta];
     if (next) setActiveId(next.id);
@@ -151,6 +174,13 @@ export function Vitrine({ notes, startId, startSide, series, close }: { notes: r
   if (!note) return null;
 
   return <dialog ref={dialog} className="vitrine" style={palette} aria-labelledby={headingId} onKeyDown={handleKeys}
+    onPointerDown={startBackdropPress} onPointerMove={moveBackdropPress} onPointerUp={endBackdropPress}
+    onPointerCancel={() => { backdropPress.current = null; }}
+    onClick={event => {
+      const pressedOutside = backdropPress.current?.released;
+      backdropPress.current = null;
+      if (pressedOutside && event.target === event.currentTarget) dismiss();
+    }}
     onCancel={event => { event.preventDefault(); dismiss(); }}>
     <header className="vitrine-header">
       <div>
