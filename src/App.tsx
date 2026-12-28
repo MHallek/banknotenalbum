@@ -1,13 +1,15 @@
-import { Component, useEffect, useMemo, useRef, useState } from 'react';
+import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import type { ReactNode } from 'react';
-import { Link, Navigate, NavLink, Route, Routes, useLocation, useParams, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { CollectionTools } from './components/CollectionTools';
 import { IssueTimeline } from './components/IssueTimeline';
 import { AddEntry } from './components/AddEntry';
 import { Album } from './components/Album';
 import { Atlas, GlobeMark } from './components/Atlas';
 import { AuthGate } from './components/AuthGate';
+import { AccountMenu, Profile } from './components/Profile';
+import type { Profile as AccountProfile } from './lib/account';
 import { TimeMachine } from './components/TimeMachine';
 import { Backup } from './components/Backup';
 import { Catalog } from './components/Catalog';
@@ -26,6 +28,8 @@ import { groupCollection } from './lib/model';
 import { collectionSeries, isUnassigned } from './lib/series-assignment';
 import { catalogById, catalogCollectionIndex, matchingCatalogSeries } from './lib/catalog';
 import type { LiveSeries, Note, Series } from './lib/model';
+
+const Admin = lazy(() => import('./components/Admin'));
 
 function MissingPage({ title = 'Seite nicht gefunden' }: { title?: string }) {
   return <><BackLink /><PageTitle kicker="BANKNOTENALBUM" title={title} description="Vielleicht wurde der Eintrag gelöscht oder der Link gehört zu einer anderen Sammlung." /></>;
@@ -59,10 +63,10 @@ function EditSeries({ series, notes }: { series: LiveSeries[]; notes: Note[] }) 
 }
 
 export function App() {
-  return <AuthGate>{session => <PrivateAlbum key={session.user.id} session={session} />}</AuthGate>;
+  return <AuthGate>{(session, profile, refresh) => <PrivateAlbum key={session.user.id} session={session} profile={profile} refreshProfile={refresh} />}</AuthGate>;
 }
 
-function PrivateAlbum({ session }: { session: Session }) {
+function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; profile: AccountProfile; refreshProfile: () => void }) {
   const [data, setData] = useState<AlbumData & { loadedAt: number }>();
   const [failure, setFailure] = useState('');
   const [logoutError, setLogoutError] = useState('');
@@ -71,6 +75,7 @@ function PrivateAlbum({ session }: { session: Session }) {
   const [reload, setReload] = useState(0);
   const groups = useMemo(() => data ? groupCollection(collectionSeries(data.series, data.notes), data.notes) : [], [data]);
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const help = helpFor(pathname);
   const more = useRef<HTMLDetailsElement>(null);
   const main = useRef<HTMLElement>(null);
@@ -113,6 +118,7 @@ function PrivateAlbum({ session }: { session: Session }) {
     try {
       const { error } = await supabase.auth.signOut({ scope: 'local' });
       if (error) throw error;
+      navigate('/anmelden', { replace: true });
     } catch (err) { setLogoutError(errorText(err)); }
     finally { setLeaving(false); }
   }
@@ -132,13 +138,13 @@ function PrivateAlbum({ session }: { session: Session }) {
             <NavLink to="/statistik" onClick={() => { if (more.current) more.current.open = false; }}>Statistik</NavLink>
             <NavLink to="/backup" onClick={() => { if (more.current) more.current.open = false; }}>Backup &amp; Wiederherstellung</NavLink>
             <NavLink to="/feedback" onClick={() => { if (more.current) more.current.open = false; }}>Feedback</NavLink>
-            <div className="site-menu-account"><span title={session.user.email}>{session.user.email}</span><button type="button" disabled={leaving} onClick={() => void logout()}>{leaving ? 'Wird abgemeldet …' : 'Abmelden'}</button></div>
           </div>
         </details>
       </nav>
       <div className="topbar-tools">
         {data && help && <PageHelp pathname={pathname} info={help} />}
-        {data && <AddEntry key={pathname} />}
+        {data && !(profile.workspace && pathname.startsWith('/verwaltung')) && <AddEntry key={pathname} />}
+        <AccountMenu key={pathname} session={session} profile={profile} leaving={leaving} logout={() => void logout()} />
       </div>
     </div></header>
     <main className={`shell-width app-main${pathname === '/karte' ? ' app-main-atlas' : pathname === '/motive' ? ' mw-container' : ''}`} id="inhalt" ref={main} tabIndex={-1}>
@@ -149,7 +155,7 @@ function PrivateAlbum({ session }: { session: Session }) {
       {!data && busy && <p role="status" className="panel content-panel">Dein Album wird geladen …</p>}
       {data && help && pathname !== '/motive' && <h1 className="sr-only">{help.title}</h1>}
       {data && <PhotoRevision.Provider value={data.revision}><Routes>
-        <Route path="/" element={<Album countries={groups} onboarded={data.onboarded} />} />
+        <Route path="/" element={<Album countries={groups} onboarded={data.onboarded} photoRefs={data.photoRefs} />} />
         <Route path="/sammlung/ansichten" element={<CollectionTools data={data} />} />
         <Route path="/ausgaben" element={<IssueTimeline />} />
         <Route path="/karte" element={<Atlas countries={groups} />} />
@@ -164,6 +170,9 @@ function PrivateAlbum({ session }: { session: Session }) {
         <Route path="/statistik" element={<Statistics countries={groups} loadedAt={data.loadedAt} />} />
         <Route path="/zeitmaschine" element={<TimeMachine series={data.series} notes={data.notes} />} />
         <Route path="/backup" element={<Backup />} />
+        <Route path="/anmelden" element={<Navigate to="/" replace />} />
+        <Route path="/profil" element={<Profile session={session} profile={profile} refresh={refreshProfile} />} />
+        {profile.workspace && <Route path="/verwaltung/*" element={<Suspense fallback={<p role="status">Wird geladen …</p>}><Admin access={profile.workspace} refresh={refreshProfile} /></Suspense>} />}
         <Route path="*" element={<MissingPage />} />
       </Routes></PhotoRevision.Provider>}
     </main>

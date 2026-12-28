@@ -1,3 +1,4 @@
+import { useAlbumViewer } from '../lib/usePhotos';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -151,6 +152,7 @@ function AtlasNote({ note, group, open }: { note: Note; group: SeriesGroup; open
 }
 
 export function Atlas({ countries }: { countries: CountryGroup[] }) {
+  const viewer = useAlbumViewer();
   const areas = useMemo(() => atlasAreas(countries), [countries]);
   const [params, setParams] = useSearchParams();
   const id = params.get('gebiet');
@@ -197,13 +199,13 @@ export function Atlas({ countries }: { countries: CountryGroup[] }) {
         <div><h2 aria-live="polite" className="country-inline"><CountryFlag country={selected.label} />{selected.label}</h2><p className="intro">{copies(selected.metrics.copies)} · {number(selected.series.length)} {selected.series.length === 1 ? 'Serie' : 'Serien'}
           {!selected.location && (selected.known ? ' · Ohne eigene Fläche auf der heutigen Karte' : ' · Land nicht eindeutig für die Karte zugeordnet')}
         </p></div>
-        {selected.metrics.copies > 0 && <Link className="btn secondary" to={albumAreaPath(selected.id)}>Im Album öffnen <Icon name="arrow" size={16}/></Link>}
+        {selected.metrics.copies > 0 && <Link className="btn secondary" to={viewer ? `${viewer.path}/${albumAreaPath(selected.id).slice(1)}` : albumAreaPath(selected.id)}>Im Album öffnen <Icon name="arrow" size={16}/></Link>}
       </div>
       <AtlasFact area={selected} />
       {preview.length > 0 && <div className="atlas-previews" aria-label="Banknotenvorschau">{preview.map(({ group, note }) => <AtlasNote key={note.id} group={group} note={note} open={() => setVitrine({ group, note })} />)}</div>}
-      {selected.series.length > 0 && <ul className="atlas-series" aria-label="Serien im ausgewählten Gebiet">{(expand ? selected.series : selected.series.slice(0, 5)).map(({ series }) => <li key={series.id}><Link to={`/?${new URLSearchParams({ gebiet: selected.id, serie: series.id })}`}>{series.name} <Icon name="arrow" size={14}/></Link></li>)}</ul>}
+      {selected.series.length > 0 && <ul className="atlas-series" aria-label="Serien im ausgewählten Gebiet">{(expand ? selected.series : selected.series.slice(0, 5)).map(({ series }) => <li key={series.id}><Link to={`${viewer ? `${viewer.path}/` : "/"}?${new URLSearchParams({ gebiet: selected.id, serie: series.id })}`}>{series.name} <Icon name="arrow" size={14}/></Link></li>)}</ul>}
       {selected.series.length > 5 && <button type="button" className="btn quiet compact" onClick={() => setExpand(current => !current)}>{expand ? 'Weniger Serien' : 'Alle Serien zeigen'}</button>}
-    </section> : <section className="panel empty-state atlas-empty"><GlobeMark size={34}/><h2>Deine Karte wartet auf den ersten Schein</h2><Link className="btn primary" to="/neu">Schein hinzufügen</Link></section>}
+    </section> : <section className="panel empty-state atlas-empty"><GlobeMark size={34}/><h2>Deine Karte wartet auf den ersten Schein</h2>{!viewer && <Link className="btn primary" to="/neu">Schein hinzufügen</Link>}</section>}
       <aside className="panel atlas-sidebar" aria-labelledby="atlas-land-title">
         <div className="atlas-sidebar-head"><div><h2 id="atlas-land-title">Ausgabegebiete</h2></div><span className="atlas-count">{number(areas.length)}</span></div>
         <label className="atlas-country-jump"><span>Land auf der Karte wählen</span><select value={mapOptions.some(area => area.id === selected?.id) ? selected?.id ?? '' : ''}

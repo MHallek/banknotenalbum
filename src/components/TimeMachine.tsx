@@ -1,3 +1,4 @@
+import { useAlbumViewer } from '../lib/usePhotos';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { collectYears, decadeOf, edgePair, printYear, toggleComparison } from '../lib/chronology';
@@ -43,6 +44,7 @@ function CompareCard({ item, other, position, groups, side, change, enlarge }: {
   item?: Entry; other: string; position: 0 | 1; groups: [number | undefined, Option[]][]; side: Side;
   change: (id: string) => void; enlarge: (photo: LargePhoto) => void;
 }) {
+  const viewer = useAlbumViewer();
   const { photos, error, retry } = usePhotos(item?.id);
   const [broken, setBroken] = useState<Blob>();
   const blob = photos?.[side];
@@ -71,12 +73,13 @@ function CompareCard({ item, other, position, groups, side, change, enlarge }: {
     {item && <div className="tm-specimen-meta"><div className="tm-specimen-title"><strong>{title(item)}</strong><span>{dateLabel(item.year)}</span></div>
       <p>{item.series.country} · {item.series.name}{item.serial && ` · ${item.serial}`}</p>
       {item[`${side}Motif`] && <p className="tm-motif">{item[`${side}Motif`]}</p>}
-      <Link className="tm-text-link" to={`/schein/${encodeURIComponent(item.id)}`}>Schein bearbeiten <span aria-hidden="true">↗</span></Link>
+      {!viewer && <Link className="tm-text-link" to={`/schein/${encodeURIComponent(item.id)}`}>Schein bearbeiten <span aria-hidden="true">↗</span></Link>}
     </div>}
   </article>;
 }
 
 export function TimeMachine({ series, notes }: { series: Series[]; notes: Note[] }) {
+  const viewer = useAlbumViewer();
   const [params] = useSearchParams();
   const entries = useMemo(() => {
     const index = new Map(series.map(item => [item.id, item]));
@@ -142,11 +145,11 @@ export function TimeMachine({ series, notes }: { series: Series[]; notes: Note[]
   // Album nicht mehr existiert. Die Auswahl bleibt sichtbar und löschbar.
   const periodListed = !period || (period === 'unknown' ? hasUnknown : decades.some(value => String(value) === period));
   return <div className="tm-page">
-    <div><Link className="btn secondary compact" to="/ausgaben">Ausgabe-Zeitleiste ↗</Link></div>
+    {!viewer && <div><Link className="btn secondary compact" to="/ausgaben">Ausgabe-Zeitleiste ↗</Link></div>}
     <div className="tm-hero compact-tools">
       {!!entries.length && <div className="tm-timespan"><strong>{dated.length ? dated[0] === dated[dated.length - 1] ? dated[0] : `${dated[0]}–${dated[dated.length - 1]}` : 'Ohne Druckjahr'}</strong><span>{dated.length ? 'Druckjahre deiner Sammlung' : 'Trag ein Druckjahr ein, um die Chronik zu füllen'}</span></div>}
     </div>
-    {!entries.length ? <section className="panel empty-state"><h2>Hier beginnt deine Sammlung</h2><p>Füge einen Schein hinzu. Sobald du zwei Banknoten hast, kannst du sie nebeneinander ansehen.</p><Link className="btn primary" to="/neu">Schein hinzufügen</Link></section> : <>
+    {!entries.length ? <section className="panel empty-state"><h2>Hier beginnt deine Sammlung</h2><p>{viewer ? 'Für diese Sammlung sind noch keine vergleichbaren Scheine eingetragen.' : 'Füge einen Schein hinzu. Sobald du zwei Banknoten hast, kannst du sie nebeneinander ansehen.'}</p>{!viewer && <Link className="btn primary" to="/neu">Schein hinzufügen</Link>}</section> : <>
       <section className="tm-compare" ref={compare} tabIndex={-1} aria-labelledby="tm-compare-title">
         <header className="tm-section-head"><div><h2 id="tm-compare-title">Zwei Scheine nebeneinander</h2></div>
           {left && right && <p className="tm-time-gap" role="status">{delta === undefined ? 'Nicht beide Druckjahre bekannt' : delta === 0 ? 'Gleiches Druckjahr' : `${compareNumber(delta)} ${delta === 1 ? 'Jahr' : 'Jahre'} Abstand`}</p>}
@@ -165,7 +168,7 @@ export function TimeMachine({ series, notes }: { series: Series[]; notes: Note[]
           <CompareCard position={0} item={left} other={actual[1]} groups={compareOptions} side={side} change={id => change(0, id)} enlarge={setPhoto}/>
           <CompareCard position={1} item={right} other={actual[0]} groups={compareOptions} side={side} change={id => change(1, id)} enlarge={setPhoto}/>
         </div>
-        {entries.length === 1 && <p className="tm-after-compare">Du hast bisher einen Schein. <Link className="tm-text-link" to="/neu">Zweiten Schein hinzufügen</Link></p>}
+        {entries.length === 1 && <p className="tm-after-compare">Du hast bisher einen Schein. {!viewer && <Link className="tm-text-link" to="/neu">Zweiten Schein hinzufügen</Link>}</p>}
       </section>
       <section className="panel tm-archive" aria-labelledby="tm-archive-title">
         <header className="tm-section-head"><div><h2 id="tm-archive-title">Druckjahre entdecken</h2></div></header>

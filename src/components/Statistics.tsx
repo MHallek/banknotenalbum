@@ -1,3 +1,4 @@
+import { useAlbumViewer } from '../lib/usePhotos';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { analytics, bucketLabel, distribution, emptyScope, nextGoals, nextScope, newNotePath, number, percent, selectedNotes, UNC_BUCKET, UNKNOWN } from '../lib/analytics';
@@ -44,6 +45,7 @@ function ChartPill({ bin, active, pick }: { bin: Bin; active?: Bucket; pick: (ke
   </button>;
 }
 function PrintChart({ bins, current, change, country }: { bins: Bin[]; current?: Bucket; change: (key: Bucket) => void; country: string }) {
+  const viewer = useAlbumViewer();
   const dated = bins.filter(bin => bin.key !== UNKNOWN);
   const pages = Math.ceil(dated.length / 8);
   const [savedPage, setPage] = useState<number>();
@@ -56,7 +58,7 @@ function PrintChart({ bins, current, change, country }: { bins: Bin[]; current?:
   if (country) timeParams.set('land', country);
   if (current !== undefined) timeParams.set('dekade', String(current));
   return <section className="panel ins-card ins-years" aria-labelledby="ins-year-title">
-    <header className="ins-card-head"><div><p className="ins-kicker">ZEITLICHE VERTEILUNG</p><h2 id="ins-year-title">Druckjahre</h2></div><Link className="ins-text-link" to={`/zeitmaschine${timeParams.size ? `?${timeParams}` : ''}`}>Zeitmaschine <span aria-hidden="true">↗</span></Link></header>
+    <header className="ins-card-head"><div><p className="ins-kicker">ZEITLICHE VERTEILUNG</p><h2 id="ins-year-title">Druckjahre</h2></div><Link className="ins-text-link" to={`${viewer?.path ?? ""}/zeitmaschine${timeParams.size ? `?${timeParams}` : ''}`}>Zeitmaschine <span aria-hidden="true">↗</span></Link></header>
     {showing.length ? <><p className="ins-axis-caption">Exemplare</p><div className="ins-plot" aria-label="Anzahl der Exemplare nach Druckjahrzehnt" role="group">
       <div className="ins-y-scale" aria-hidden="true"><span>{fmt(ceiling)}</span><span>0</span></div>
       <div className="ins-bars" style={{ gridTemplateColumns: `repeat(${showing.length}, minmax(0, 1fr))` }}>
@@ -119,6 +121,7 @@ function ProgressRing({ owned, total }: { owned: number; total: number }) {
   </div>;
 }
 function RowsTable({ rows, level, drill, filtered }: { rows: DataRow[]; level: number; drill: (key: string) => void; filtered: boolean }) {
+  const viewer = useAlbumViewer();
   const [order, setOrder] = useState<Order>(defaultOrder);
   const [savedPage, setPage] = useState(0);
   const available = sortedRows(rows, order);
@@ -136,7 +139,7 @@ function RowsTable({ rows, level, drill, filtered }: { rows: DataRow[]; level: n
           <tbody>{available.slice(page * tablePageSize, page * tablePageSize + tablePageSize).map(row => <tr key={row.key}>
             <th scope="row">{level < 3 ? <button type="button" className="ins-text-link" onClick={() => drill(row.key)}>{row.label} <span aria-hidden="true">›</span></button> : row.label}
               {row.detail && <small>{row.detail}</small>}
-              {row.seriesId && (level === 2 || (row.metrics.total > 0 && row.metrics.owned === 0)) && <small><Link className="ins-text-link" to={row.denomination ? newNotePath(row.seriesId, row.denomination) : albumPath(row.seriesId)}>{row.denomination ? 'Schein hinzufügen' : 'Im Album öffnen'}</Link></small>}
+              {!viewer && row.seriesId && (level === 2 || (row.metrics.total > 0 && row.metrics.owned === 0)) && <small><Link className="ins-text-link" to={row.denomination ? newNotePath(row.seriesId, row.denomination) : albumPath(row.seriesId)}>{row.denomination ? 'Schein hinzufügen' : 'Im Album öffnen'}</Link></small>}
             </th><td>{fmt(row.matched.copies)}</td>{level < 3 && <td>{fmt(row.distinct)}</td>}
             <td>{row.metrics.total ? <><span className="ins-table-count">{fmt(row.metrics.owned)} / {fmt(row.metrics.total)}</span><progress aria-label={`Sammelziel für ${row.label}`} value={row.metrics.owned} max={row.metrics.total}/></> : 'Kein Soll'}</td>
             <td>{row.matched.valued ? <>{formatEur(row.matched.cents)}<small>{fmt(row.matched.valued)} / {fmt(row.matched.copies)} bewertet</small></> : <span className="ins-secondary">Keine Angabe</span>}</td>
@@ -149,6 +152,7 @@ function RowsTable({ rows, level, drill, filtered }: { rows: DataRow[]; level: n
 }
 
 export function Statistics({ countries, loadedAt }: { countries: CountryGroup[]; loadedAt: number }) {
+  const viewer = useAlbumViewer();
   const [rawScope, setScope] = useState<Scope>(emptyScope);
   const [facets, setFacets] = useState<Facets>({});
   const country = countries.find(item => item.key === rawScope.country);
@@ -169,7 +173,7 @@ export function Statistics({ countries, loadedAt }: { countries: CountryGroup[];
   return <div className="ins-page">
     <div className="ins-hero compact-tools">
       <div className="ins-stamp"><span>Datenstand · Supabase</span><time dateTime={new Date(loadedAt).toISOString()}>{timestamp.format(loadedAt)} Uhr</time></div></div>
-    {!countries.length ? <section className="panel empty-state"><h2>Dein Album ist noch leer</h2><p>Sobald du Scheine sammelst oder Soll-Nennwerte festlegst, siehst du hier die Auswertung.</p><Link className="btn primary" to="/neu">Schein hinzufügen</Link><Link className="btn secondary" to="/serie/neu">Sammelziel anlegen</Link></section> : <>
+    {!countries.length ? <section className="panel empty-state"><h2>Dein Album ist noch leer</h2><p>{viewer ? 'Für diese Sammlung gibt es noch keine Auswertung.' : 'Sobald du Scheine sammelst oder Soll-Nennwerte festlegst, siehst du hier die Auswertung.'}</p>{!viewer && <><Link className="btn primary" to="/neu">Schein hinzufügen</Link><Link className="btn secondary" to="/serie/neu">Sammelziel anlegen</Link></>}</section> : <>
       <section className="panel ins-filter" aria-label="Statistik filtern">
         <div className="ins-selects">
           <label><span>Ausgabegebiet</span><select value={scope.country} onChange={event => setScope({ ...emptyScope, country: event.target.value })}><option value="">Alle Gebiete</option>{countries.map(item => <option key={item.key} value={item.key}>{item.label}</option>)}</select></label>
@@ -200,8 +204,8 @@ export function Statistics({ countries, loadedAt }: { countries: CountryGroup[];
         </div>
         <div className="ins-goals-next"><h3>Fast komplett</h3><p>Begonnene Serien mit den wenigsten fehlenden Nennwerten.</p>
           {goals.length ? <ol>{goals.map(({ group, missing }) => <li key={group.series.id}>
-            <div><Link className="ins-text-link" to={albumPath(group.series.id)}>{group.series.name}</Link><small>{group.series.country} · {group.series.currency}</small></div>
-            <div className="ins-goal-links">{missing.slice(0, 3).map(value => <Link key={value} to={newNotePath(group.series.id, value)} aria-label={`${formatDenomination(value)} zu ${group.series.name} hinzufügen`}>+ {formatDenomination(value)}</Link>)}{missing.length > 3 && <Link to={albumPath(group.series.id)}>Weitere ({fmt(missing.length - 3)})</Link>}</div>
+            <div><Link className="ins-text-link" to={viewer ? `${viewer.path}/${albumPath(group.series.id).slice(1)}` : albumPath(group.series.id)}>{group.series.name}</Link><small>{group.series.country} · {group.series.currency}</small></div>
+            <div className="ins-goal-links">{missing.slice(0, 3).map(value => viewer ? <span key={value}>{formatDenomination(value)}</span> : <Link key={value} to={newNotePath(group.series.id, value)} aria-label={`${formatDenomination(value)} zu ${group.series.name} hinzufügen`}>+ {formatDenomination(value)}</Link>)}{missing.length > 3 && <Link to={viewer ? `${viewer.path}/${albumPath(group.series.id).slice(1)}` : albumPath(group.series.id)}>Weitere ({fmt(missing.length - 3)})</Link>}</div>
           </li>)}</ol> : <p className="ins-no-data">Keine begonnenen, offenen Sammelziele in diesem Bereich.</p>}
         </div>
       </section>

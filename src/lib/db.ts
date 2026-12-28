@@ -49,23 +49,33 @@ async function readPages<T>(query: (start: number, end: number) => PromiseLike<A
   }
   return rows;
 }
-function allSeries() {
-  return readPages<LiveSeries>((from, to) => client().from('banknote_series').select('id,key,country,currency,name,expected,archive,edit_token').order('id').range(from, to));
+async function currentOwner() {
+  const id = (await client().auth.getSession()).data.session?.user.id;
+  if (!id) throw new Error('Sitzung nicht verfügbar.');
+  return id;
 }
-async function allNotes(): Promise<Note[]> {
-  const rows = await readPages<NoteRow>((from, to) => client().from('banknote_notes').select('id,series_id,data').order('id').range(from, to));
+function allSeries(owner: string) {
+  return readPages<LiveSeries>((from, to) => client().from('banknote_series').select('id,key,country,currency,name,expected,archive,edit_token').eq('owner_id',owner).order('id').range(from, to));
+}
+async function allNotes(owner: string): Promise<Note[]> {
+  const rows = await readPages<NoteRow>((from, to) => client().from('banknote_notes').select('id,series_id,data').eq('owner_id',owner).order('id').range(from, to));
   return rows.map(row => ({ ...row.data, id: row.id, seriesId: row.series_id }));
 }
 export async function readAlbum() {
+  const owner = await currentOwner();
   // Verhindert inkonsistente Kombinationen, falls ein anderes Gerät gerade schreibt.
   for (let attempt = 0; attempt < 3; attempt++) {
     const before = await membership();
-    const [series, all, photoRefs] = await Promise.all([allSeries(), allNotes(), allPhotoRefs()]);
+    const [series, all, photoRefs] = await Promise.all([allSeries(owner), allNotes(owner), allPhotoRefs(owner)]);
     if ((await membership()).revision === before.revision) return { ...before, series, notes: all.filter(note => !note.deletedAt), trash: all.filter(note => note.deletedAt), photoRefs };
   }
   throw new Error('Das Album wurde beim Laden geändert. Versuche es bitte erneut.');
 }
 export type AlbumData = Awaited<ReturnType<typeof readAlbum>>;
+export async function readOnlyAlbum(owner: string): Promise<AlbumData> {
+  const [series, notes, photoRefs] = await Promise.all([allSeries(owner), allNotes(owner), allPhotoRefs(owner)]);
+  return { series, notes: notes.filter(note => !note.deletedAt), photoRefs, trash: [], revision: 0, onboarded: true };
+}
 
 export async function startEmpty() {
   unwrap(await client().rpc('banknote_start', { p_rows: [] }));
@@ -79,7 +89,7 @@ export async function addCatalogTarget(input: SeriesIdentity, expected: string[]
 }
 async function canonicalIdentity(value: SeriesIdentity, omitId?: string) {
   const identity = checkedIdentity(value);
-  const rows = (await allSeries()).filter(row => row.id !== omitId);
+  const rows = (await allSeries(await currentOwner())).filter(row => row.id !== omitId);
   const country = rows.find(row => labelKey(row.country) === labelKey(identity.country));
   const currency = rows.find(row => labelKey(row.country) === labelKey(identity.country) && labelKey(row.currency) === labelKey(identity.currency));
   return { ...identity, country: country?.country ?? identity.country, currency: currency?.currency ?? identity.currency };
@@ -146,8 +156,10 @@ export async function deleteNote(id: string) {
   unwrap(await client().rpc('banknote_delete_note', { p_id: id }));
   changed();
 }
-async function readPhotoBatch(noteIds: string[], signal?: AbortSignal) {
-  const request = client().rpc('banknote_read_photos', { p_note_ids: noteIds });
+async function readPhotoBatch(noteIds: string[], signal?: AbortSignal, viewerTarget?: string) {
+  const request = viewerTarget
+    ? client().rpc('banknote_view_photos', { p_uid: viewerTarget, p_note_ids: noteIds })
+    : client().rpc('banknote_read_photos', { p_note_ids: noteIds });
   const rows = unwrap(await (signal ? request.abortSignal(signal) : request)) as PhotoRow[] | null;
   const result = new Map<string, Photos>();
   for (const row of rows ?? []) {
@@ -157,11 +169,11 @@ async function readPhotoBatch(noteIds: string[], signal?: AbortSignal) {
   }
   return [...result.values()];
 }
-export async function readPhotos(noteId: string, signal?: AbortSignal) {
-  return (await readPhotoBatch([noteId], signal))[0] ?? null;
+export async function readPhotos(noteId: string, signal?: AbortSignal, viewerTarget?: string) {
+  return (await readPhotoBatch([noteId], signal, viewerTarget))[0] ?? null;
 }
-function allPhotoRefs() {
-  return readPages<PhotoRef>((from, to) => client().from('banknote_photos').select('note_id,side')
+function allPhotoRefs(owner: string) {
+  return readPages<PhotoRef>((from, to) => client().from('banknote_photos').select('note_id,side').eq('owner_id',owner)
     .order('note_id').order('side').range(from, to));
 }
 export async function readSnapshot(): Promise<Snapshot> {

@@ -1,14 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useAlbumViewer } from '../lib/usePhotos';
+import { useEffect, useMemo, useState } from 'react';
 import { usePhotos, useThumbnail } from '../lib/usePhotos';
 import { Link, useSearchParams } from 'react-router-dom';
 import { errorText, startEmpty } from '../lib/db';
 import { albumSlots, countryLetter, formatDenomination, sumMetrics } from '../lib/model';
-import type { CountryGroup, Note, Series } from '../lib/model';
+import type { CountryGroup, Note, Series, Side } from '../lib/model';
 import { issueArea } from '../lib/atlas';
 import { referenceForSeries } from '../lib/catalog';
 import { MotifMark } from './Motivwelten';
 import { CountryFlag } from './CountryFlag';
 import { CountryIndex } from './CountryIndex';
+import { CollectionPoster } from './CollectionPoster';
+import { buildPoster } from '../lib/poster';
+import type { PhotoRef } from '../lib/collection-tools';
 import { isUnassigned } from '../lib/series-assignment';
 import { SeriesReference } from './SeriesReference';
 import { Vitrine } from './Vitrine';
@@ -33,7 +37,9 @@ function NoteCard({ note, currency, open }: { note: Note; currency: string; open
   </button>;
 }
 function MissingCard({ series, value }: { series: Series; value: string }) {
+  const viewer = useAlbumViewer();
   const query = new URLSearchParams({ serie: series.id, nennwert: value });
+  if (viewer) return <div className="note-card missing-card"><div className="note-body"><strong>{formatDenomination(value)} · {series.currency}</strong><span className="chip is-missing">Fehlt</span></div></div>;
   return <Link className="note-card missing-card" to={`/neu?${query}`} aria-label={`${formatDenomination(value)} · ${series.currency} fehlt – Schein hinzufügen`}>
     <div className="note-art"><span className="ghost-note"><Icon name="plus" size={22} /></span></div>
     <div className="note-body">
@@ -43,8 +49,10 @@ function MissingCard({ series, value }: { series: Series; value: string }) {
   </Link>;
 }
 
-export function Album({ countries, onboarded }: { countries: CountryGroup[]; onboarded: boolean }) {
-  const [vitrine, setVitrine] = useState<{ seriesId: string; startId: string } | null>(null);
+export function Album({ countries, onboarded, photoRefs }: { countries: CountryGroup[]; onboarded: boolean; photoRefs?: readonly PhotoRef[] }) {
+  const viewer = useAlbumViewer();
+  const [vitrine, setVitrine] = useState<{ seriesId: string; startId: string; wall?: true; startSide?: Side } | null>(null);
+  const poster = useMemo(() => !viewer && photoRefs ? buildPoster(countries, photoRefs) : [], [viewer, countries, photoRefs]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [params, setParams] = useSearchParams();
@@ -78,30 +86,34 @@ export function Album({ countries, onboarded }: { countries: CountryGroup[]; onb
     ...currency, series: currency.series.map(group => ({ ...group, lots: albumSlots(group, search).filter(([, entries]) => !ownedOnly || entries.length) }))
       .filter(group => (!searching && !ownedOnly) || group.lots.length),
   })).filter(currency => currency.series.length) })).filter(row => row.currencies.length);
-  const vitrineGroup = vitrine ? filtered.flatMap(row => row.currencies.flatMap(currency => currency.series))
+  const wallSeries = vitrine?.wall ? countries.flatMap(row => row.currencies.flatMap(currency => currency.series))
     .find(group => group.series.id === vitrine.seriesId) : undefined;
-  const vitrineNotes = vitrineGroup?.lots.flatMap(([, copies]) => copies) ?? [];
+  const vitrineGroup = vitrine && !vitrine.wall ? filtered.flatMap(row => row.currencies.flatMap(currency => currency.series))
+    .find(group => group.series.id === vitrine.seriesId) : undefined;
+  const vitrineSeries = wallSeries?.series ?? vitrineGroup?.series;
+  const vitrineNotes = wallSeries?.notes ?? vitrineGroup?.lots.flatMap(([, copies]) => copies) ?? [];
   const resultCount = searching ? filtered.reduce((count, row) => count + row.currencies.reduce((sum, currency) =>
     sum + currency.series.reduce((total, group) => total + group.lots.reduce((n, [, copies]) => n + copies.length, 0), 0), 0), 0) : 0;
 
   const totals = sumMetrics(countries);
   return <>
+    <CollectionPoster entries={poster} open={(entry, startSide) => setVitrine({ seriesId: entry.series.id, startId: entry.note.id, startSide, wall: true })} />
     <div className="collection-toolbar">
-      <div className="collection-heading"><h2>Meine Sammlung</h2><p>{totals.copies} {totals.copies === 1 ? 'Schein' : 'Scheine'}{totals.total ? ` · ${totals.owned} / ${totals.total} im Sammelziel` : ''}</p></div>
-      <div className="collection-actions">
+      <div className="collection-heading"><h2>{viewer ? 'Sammlung' : 'Meine Sammlung'}</h2><p>{totals.copies} {totals.copies === 1 ? 'Schein' : 'Scheine'}{totals.total ? ` · ${totals.owned} / ${totals.total} im Sammelziel` : ''}</p></div>
+      {!viewer && <div className="collection-actions">
         <Link className="btn secondary compact" to="/sammlung/ansichten">Suchen &amp; verwalten</Link>
         <Link className="btn secondary compact mw-entry" to="/motive"><MotifMark name="symbole" size={17} /> Motive entdecken</Link>
-      </div>
+      </div>}
     </div>
     {!countries.length ? <section className="panel empty-state">
       <span className="empty-icon"><Icon name="album" size={30} /></span>
       <h2>{onboarded ? 'Noch keine Banknoten' : 'Dein Album ist noch leer'}</h2>
-      <p>{onboarded ? 'Lege einen Schein an oder definiere zuerst die Nominale einer Serie.' : 'Schlag deine Scheine im Weltkatalog nach oder starte mit einem eigenen Eintrag. Der Katalog zählt nicht als Besitz.'}</p>
-      <div className="flex flex-wrap justify-center gap-2">
+      <p>{viewer ? 'In dieser Sammlung sind noch keine Banknoten.' : onboarded ? 'Lege einen Schein an oder definiere zuerst die Nominale einer Serie.' : 'Schlag deine Scheine im Weltkatalog nach oder starte mit einem eigenen Eintrag. Der Katalog zählt nicht als Besitz.'}</p>
+      {!viewer && <div className="flex flex-wrap justify-center gap-2">
         <Link className="btn secondary" to="/katalog">Im Weltkatalog stöbern</Link>
         {!onboarded && <button className="btn quiet" disabled={busy} onClick={() => void setup(startEmpty)}>Leer starten</button>}
         {onboarded && <Link className="btn quiet" to="/backup">Backup importieren</Link>}
-      </div>
+      </div>}
       <ErrorMessage text={error} />
     </section> : <div className="album-layout">
       <div className="album-filters">
@@ -139,8 +151,8 @@ export function Album({ countries, onboarded }: { countries: CountryGroup[]; onb
                 <div className="series-header">
                   <div><h4>{group.series.name}</h4>{unassigned ? <p className="muted text-sm">Noch nicht einsortiert</p> : <Progress metrics={group.metrics} title={group.series.name} />}</div>
                   <div className="flex flex-wrap items-center gap-2">
-                    {!unassigned && <Link className="btn quiet compact" to={`/serie/${group.series.id}`}>Serie bearbeiten</Link>}
-                    <Link className="btn secondary compact" to={`/neu?serie=${group.series.id}`}><Icon name="plus" size={17} /> Schein</Link>
+                    {!viewer && !unassigned && <Link className="btn quiet compact" to={`/serie/${group.series.id}`}>Serie bearbeiten</Link>}
+                    {!viewer && <Link className="btn secondary compact" to={`/neu?serie=${group.series.id}`}><Icon name="plus" size={17} /> Schein</Link>}
                   </div>
                 </div>
                 {!unassigned && <SeriesReference reference={reference} baseline={group.series.archive?.baseline} />}
@@ -148,14 +160,14 @@ export function Album({ countries, onboarded }: { countries: CountryGroup[]; onb
                   ? copies.map(note => <NoteCard key={note.id} note={note} currency={group.series.currency}
                     open={() => setVitrine({ seriesId: group.series.id, startId: note.id })} />)
                   : [<MissingCard key={`missing-${value}`} series={group.series} value={value} />])}</div>
-                  : <p className="series-empty">Noch keine Scheine. Unter „Serie bearbeiten“ kannst du ein Sammelziel festlegen.</p>}
+                  : <p className="series-empty">Noch keine Scheine.{!viewer && ' Unter „Serie bearbeiten“ kannst du ein Sammelziel festlegen.'}</p>}
               </section>;
             })}
           </section>)}
         </section>)}
       </div>
     </div>}
-    {vitrine && vitrineGroup && vitrineNotes.length > 0 && <Vitrine series={vitrineGroup.series}
-      notes={vitrineNotes} startId={vitrine.startId} close={() => setVitrine(null)} />}
+    {vitrine && vitrineSeries && vitrineNotes.some(note => note.id === vitrine.startId) && <Vitrine series={vitrineSeries}
+      notes={vitrineNotes} startId={vitrine.startId} startSide={vitrine.startSide} close={() => setVitrine(null)} />}
   </>;
 }

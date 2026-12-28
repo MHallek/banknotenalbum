@@ -1,3 +1,4 @@
+import { useAlbumViewer } from '../lib/usePhotos';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react';
 import { Link } from 'react-router-dom';
@@ -102,6 +103,7 @@ function LightTable({ note, tableId, initialSide, front, back, waiting, error, r
 }
 
 export function Vitrine({ notes, startId, startSide, series, close }: { notes: readonly Note[]; startId: string; startSide?: Side; series: Series; close: () => void }) {
+  const viewer = useAlbumViewer();
   const dialog = useRef<HTMLDialogElement>(null);
   const headingId = useId();
   const tableId = useId();
@@ -174,7 +176,7 @@ export function Vitrine({ notes, startId, startSide, series, close }: { notes: r
           <Icon name="arrow" size={19} />
         </button>
       </div>
-      <Link to={`/schein/${note.id}`} onClick={dismiss} className="vitrine-edit">Schein bearbeiten <Icon name="arrow" size={15} /></Link>
+      {!viewer && <Link to={`/schein/${note.id}`} onClick={dismiss} className="vitrine-edit">Schein bearbeiten <Icon name="arrow" size={15} /></Link>}
     </footer>
   </dialog>;
 }

@@ -82,3 +82,7 @@ Vor dem ersten Deployment dieses Updates einmal `supabase/sammlungswerkstatt.sql
 - **Mehrfachauswahl → CSV** exportiert die ausgewählten Tabellenfelder ohne Fotos, Seriennummern, Herkunft, Verleih- oder Versicherungsnotizen. Es ist kein Backup.
 - **JSON-Backup V3** enthält alle Scheine einschließlich Papierkorb und Fotos sowie die neuen Felder. V1 und V2 können weiter importiert werden. Gespeicherte Filter und der letzte Rückgängig-Schritt sind keine Bestandteile der Sicherung. Der Import ersetzt weiterhin das Album.
 - **Zeitmaschine → Ausgabe-Zeitleiste:** belegte Erstausgaben und Gültigkeit, zunächst DM BBK3 und Euro. Nicht mit dem Druckjahr deines Exemplars verwechseln.
+
+## Mehrbenutzerbetrieb
+
+Für öffentliche Registrierung, Brevo-SMTP und Administration siehe [Usermanagement-Setup.md](Usermanagement-Setup.md). Die Registrierung erst nach den dortigen Tests öffnen.
