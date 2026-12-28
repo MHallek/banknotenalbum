@@ -16,20 +16,20 @@ import type { PhotoRef } from '../lib/collection-tools';
 import { isUnassigned } from '../lib/series-assignment';
 import { SeriesReference } from './SeriesReference';
 import { Vitrine } from './Vitrine';
-import { ErrorMessage, Icon, PhotoImage, Progress } from './ui';
+import { ErrorMessage, Icon, PhotoImage } from './ui';
 
 function NoteCard({ note, currency, open }: { note: Note; currency: string; open: () => void }) {
   const { ref, visible } = useThumbnail();
   const { photos } = usePhotos(visible ? note.id : undefined);
   return <button ref={ref} type="button" className="note-card owned-card" aria-haspopup="dialog" onClick={open}
-    aria-label={`${formatDenomination(note.denomination)} · ${currency}${note.serial ? ` · ${note.serial}` : ''} in der Vitrine ansehen`}>
+    aria-label={`${formatDenomination(note.denomination)} · ${currency}${note.serial ? ` · ${note.serial}` : ''} · vorhanden – in der Vitrine ansehen`}>
     <span className={`note-art${photos?.front && photos?.back ? ' pair' : ''}`}>
       <PhotoImage blob={photos?.front ?? photos?.back} alt={photos?.front ? 'Vorderseite' : 'Rückseite'} lazy />
       {photos?.front && photos.back && <PhotoImage blob={photos.back} alt="Rückseite" lazy />}
     </span>
     <span className="note-body">
       <span className="note-value"><strong>{formatDenomination(note.denomination)}</strong><small>{currency}</small></span>
-      <span className="chip is-owned"><Icon name="check" size={13} /> Vorhanden</span>
+      <span className="chip is-owned album-owned-check" aria-hidden="true"><Icon name="check" size={15} /></span>
       {(note.year || note.serial || note.frontMotif || note.backMotif) && <span className="note-detail">
         {[note.year, note.serial, note.frontMotif || note.backMotif].filter(Boolean).join(' · ')}
       </span>}
@@ -148,7 +148,12 @@ export function Album({ countries, onboarded, photoRefs }: { countries: CountryG
               const reference = unassigned ? undefined : referenceForSeries(group.series);
               return <section className="panel series-panel" key={group.series.id} id={`serie-${group.series.id}`}>
                 <div className="series-header">
-                  <div><h4>{group.series.name}</h4>{unassigned ? <p className="muted text-sm">Noch nicht einsortiert</p> : <Progress metrics={group.metrics} title={group.series.name} />}</div>
+                  <div className="album-series-label">
+                    <h4>{group.series.name}</h4>
+                    {unassigned ? <span className="muted text-sm">Noch nicht einsortiert</span> : group.metrics.total > 0 &&
+                      <span className="album-series-count"><span aria-hidden="true">{group.metrics.owned}/{group.metrics.total}</span>
+                        <span className="sr-only">{group.metrics.owned} von {group.metrics.total} Nennwerten vorhanden</span></span>}
+                  </div>
                   <div className="flex flex-wrap items-center gap-2">
                     {!viewer && !unassigned && <Link className="btn quiet compact" to={`/serie/${group.series.id}`}>Serie bearbeiten</Link>}
                     {!viewer && <Link className="btn secondary compact" to={`/neu?serie=${group.series.id}`}><Icon name="plus" size={17} /> Schein</Link>}

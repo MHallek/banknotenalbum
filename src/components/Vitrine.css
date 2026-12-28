@@ -6,6 +6,7 @@ html:has(.vitrine[open]) { overflow: hidden; }
   --v-hue: 219;
   --v-saturation: 34%;
   --v-surface: hsl(var(--v-hue) var(--v-saturation) 11%);
+  --v-shell-tint: hsl(var(--v-hue) max(34%, var(--v-saturation)) 16%);
   --v-stage-light: .25;
   --v-stage-mid: .12;
   --v-underlay: hsl(var(--v-hue) 22% 7%);
@@ -29,7 +30,9 @@ html:has(.vitrine[open]) { overflow: hidden; }
   border: 1px solid var(--v-edge);
   border-radius: 19px;
   color: var(--v-ink);
-  background: linear-gradient(160deg, var(--v-surface), var(--v-underlay));
+  /* The heading sits on this surface; the 3D lighting retains its own colors. */
+  background-color: var(--v-shell-tint);
+  background-image: linear-gradient(160deg, var(--v-shell-tint) 0 12%, var(--v-underlay) 94%);
   box-shadow: 0 22px 70px #070c0b88;
 }
 .vitrine::backdrop { background: #070a11db; }
