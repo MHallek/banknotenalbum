@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react';
+import { useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
+import type { CSSProperties, KeyboardEvent, PointerEvent, Ref } from 'react';
 import type { Side } from '../lib/model';
 import { constrainPose, facing, MAX_ZOOM, MIN_ZOOM, nextTurn, perspective, pinchPose } from '../lib/vitrine-geometry';
 import type { Point, Pose, Scene } from '../lib/vitrine-geometry';
@@ -51,8 +51,11 @@ const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 type Gesture = { kind: 'drag'; previous: Point; active: boolean } |
   { kind: 'pinch'; start: Pose; center: Point; from: Point; distance: number };
 
-export function VitrineOrbit({ id, front, back, initialSide, onSide }: {
+export type OrbitControls = { turn: () => void };
+
+export function VitrineOrbit({ id, front, back, initialSide, onSide, controls }: {
   id: string; front: VitrinePhoto; back: VitrinePhoto; initialSide: Side; onSide: (side: Side) => void;
+  controls: Ref<OrbitControls>;
 }) {
   const [pose, setPose] = useState<Pose>(() => ({ yaw: initialSide === 'back' ? 180 : 0, pitch: 0, zoom: 1, x: 0, y: 0 }));
   const [scene, setScene] = useState(emptyScene);
@@ -143,6 +146,7 @@ export function VitrineOrbit({ id, front, back, initialSide, onSide }: {
   function turn() {
     if (!pointers.current.size) rotateTo(nextTurn(position.current.yaw), 0, 470);
   }
+  useImperativeHandle(controls, () => ({ turn }));
   function zoom(delta: -1 | 1 | 'reset') {
     if (pointers.current.size) return;
     const current = position.current;
@@ -244,9 +248,6 @@ export function VitrineOrbit({ id, front, back, initialSide, onSide }: {
       </div>
     </div>
     <p id={helpId} className="vitrine-orbit-help">Ziehen oder Pfeiltasten: drehen. Mausrad, zwei Finger oder Plus und Minus: zoomen. Beim Zoomen mit zwei Fingern oder mit Umschalt und Ziehen beziehungsweise den Pfeiltasten verschieben. Null: Zoom zurücksetzen. Eingabetaste: wenden.</p>
-    <button type="button" className="vitrine-turn" aria-label="Wenden" onClick={turn}>
-      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round"><path d="M4 11a8 8 0 1 1 2.3 6.6M4 5v6h6" /></svg><span>Wenden</span>
-    </button>
     {zoomPercent !== 100 && <span className="vitrine-orbit-percent" aria-hidden="true">{zoomPercent} %</span>}
   </div>;
 }

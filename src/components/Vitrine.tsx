@@ -7,7 +7,7 @@ import { formatDenomination } from '../lib/model';
 import type { Note, Series, Side } from '../lib/model';
 import { Icon } from './ui';
 import { useVitrinePhoto, VitrineOrbit } from './VitrineOrbit';
-import type { VitrinePhoto } from './VitrineOrbit';
+import type { OrbitControls, VitrinePhoto } from './VitrineOrbit';
 import './Vitrine.css';
 
 const sides = { front: 'Vorderseite', back: 'Rückseite' } as const;
@@ -21,6 +21,7 @@ function LightTable({ note, tableId, initialSide, front, back }: {
   const [orbitSide, setOrbitSide] = useState<Side | undefined>(initialSide);
   const [magnified, setMagnified] = useState(false);
   const viewer = useRef<HTMLDivElement>(null);
+  const orbitControls = useRef<OrbitControls>(null);
   const drag = useRef<{ id: number; x: number; y: number; left: number; top: number } | null>(null);
   const canOrbit = Boolean(front && back && typeof CSS !== 'undefined' && CSS.supports('transform-style', 'preserve-3d'));
   const preferBack = initialSide === 'back' && (Boolean(back) || !front);
@@ -65,7 +66,7 @@ function LightTable({ note, tableId, initialSide, front, back }: {
   return <>
     <div className={`vitrine-stage${view === 'orbit' ? ' is-orbit' : ''}`}>
       {view === 'orbit' && front && back ?
-        <VitrineOrbit id={tableId} front={front} back={back} initialSide={side} onSide={setOrbitSide} /> :
+        <VitrineOrbit id={tableId} front={front} back={back} initialSide={side} onSide={setOrbitSide} controls={orbitControls} /> :
         <div id={tableId} ref={viewer} role="region" aria-label={`Leuchttisch: ${sides[side]}`}
           tabIndex={zoomed ? 0 : undefined} className={`vitrine-viewport${zoomed ? ' is-zoomed' : ''}`}
           onPointerDown={startDrag} onPointerMove={moveDrag} onLostPointerCapture={() => { drag.current = null; }}>
@@ -83,7 +84,9 @@ function LightTable({ note, tableId, initialSide, front, back }: {
         <button type="button" aria-pressed={view === 'front'} aria-controls={tableId} onClick={() => selectView('front')}>Vorderseite</button>
         <button type="button" aria-pressed={view === 'back'} aria-controls={tableId} onClick={() => selectView('back')}>Rückseite</button>
       </div>
-      {view !== 'orbit' && <button type="button" className="vitrine-zoom" disabled={!photo} aria-pressed={zoomed} aria-controls={tableId}
+      {view === 'orbit' ? <button type="button" className="vitrine-turn" aria-controls={tableId}
+        onClick={() => orbitControls.current?.turn()}><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round"><path d="M4 11a8 8 0 1 1 2.3 6.6M4 5v6h6" /></svg><span>Wenden</span></button> :
+        <button type="button" className="vitrine-zoom" disabled={!photo} aria-pressed={zoomed} aria-controls={tableId}
         onClick={() => { setSelectedView(view); setMagnified(value => !value); }}><Icon name="search" size={17} /> Zoom 2×</button>}
     </div>
     {(motif || comment || note.originNote || note.year || note.serial) && <div className="vitrine-caption">

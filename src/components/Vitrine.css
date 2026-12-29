@@ -211,13 +211,16 @@ html:has(.vitrine[open]) { overflow: hidden; }
 .vitrine-orbit-edge.is-top { top: calc(-1 * var(--half-edge)); transform: rotateX(90deg); }
 .vitrine-orbit-edge.is-bottom { bottom: calc(-1 * var(--half-edge)); transform: rotateX(90deg); }
 /* Overlay controls leave the full stage available for the artwork. */
-.vitrine .vitrine-turn {
-  position: absolute;
-  z-index: 1;
-  inset-inline-end: 8px;
-  inset-block-end: 8px;
-  color: var(--v-highlight);
-  touch-action: manipulation;
+.vitrine .vitrine-tools .vitrine-turn {
+  position:static; display:inline-flex; align-items:center; gap:.3rem; margin-inline-start:auto;
+  color:var(--v-highlight); touch-action:manipulation; white-space:nowrap;
+}
+@media (max-width:470px) {
+  .vitrine .vitrine-tools { gap:5px; }
+  .vitrine .vitrine-tools .vitrine-switch { min-width:0; flex-wrap:wrap; gap:3px; }
+  .vitrine .vitrine-tools :is(.vitrine-switch button,.vitrine-turn) { padding-inline:clamp(4px,1.4vw,7px); font-size:clamp(.67rem, 2.65vw, .82rem); min-height:44px; }
+  .vitrine .vitrine-tools .vitrine-turn { gap:.22rem; }
+  .vitrine .vitrine-tools .vitrine-turn svg { width:13px; height:13px; }
 }
 .vitrine-orbit-percent {
   position: absolute;

@@ -6,7 +6,7 @@
   position: relative;
   isolation: isolate;
 }
-.note-poster-bar { display:flex; align-items:center; justify-content:flex-start; gap:5px clamp(8px, 1.5vw, 16px); flex-wrap:wrap; margin-bottom:8px; }
+.note-poster-bar { display:flex; align-items:center; justify-content:flex-start; gap:5px clamp(8px, 1.5vw, 16px); flex-wrap:wrap; margin-bottom:clamp(14px, 2vw, 22px); }
 .note-poster-bar h2 { margin:0; color:var(--ink); font-size:clamp(.95rem, 1.35vw, 1.15rem); letter-spacing:-.023em; font-weight:730; }
 .note-poster-actions { display:flex; align-items:center; gap:5px; min-width:0; }
 .note-poster-order { position:relative; display:inline-flex; align-items:center; }

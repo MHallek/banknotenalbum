@@ -39,3 +39,10 @@ Länderinfos schließen sich beim Klick außerhalb. Auf der Bilderwand leuchten 
 Druckjahr direkt im Album filtern. Die Weltkarte zeigt wieder den gesamten Bestand.
 Kompakter Header: Initialen für das Konto, ein rundes Plus zum Hinzufügen und Karte ohne Icon.
 Die Bestandsüberschrift entfällt im Album; die Bilderwand hebt Scheine wieder ohne Lichteffekt an.
+
+## 7 | Kompakte Serienkarten und Vitrine
+
+Meine Sammlung zeigt wieder die Scheinzahl. Suche und Filter scrollen normal mit.
+Serien stehen am Rechner nebeneinander. Kartenköpfe bündeln Ausgabegebiet, Währung und Sammelziel mit einer dezenten Flagge.
+Auf Scheinkarten bleiben Nennwert, Druckjahr und Motiv. Leere Plätze zeigen nur den Nennwert.
+Wenden steht in der Vitrine rechts neben der Ansichtsleiste. Die Bilderwand hat etwas mehr Abstand zur Überschrift.

@@ -1,9 +1,9 @@
 /* Quiet portrait album. Other album, print and dialog styles remain scoped. */
 .album-page { min-width:0; font-variant-numeric:tabular-nums; }
 .album-calm .collection-toolbar { gap:.6rem 1rem; }
-.album-calm :is(.album-content,.album-filters,.album-search-line,.album-sticky) { min-width:0; }
-.album-calm :is(.series-panel,.note-card,.album-missing-slot) { scroll-margin-block-start:calc(var(--album-sticky-height, 0px) + 12px); }
-.album-calm .album-sticky { position:sticky; top:0; z-index:4; padding:.48rem; margin-block-end:.65rem; display:grid; gap:.4rem; background:var(--panel); border:1px solid var(--line); border-radius:.75rem; }
+.album-calm :is(.album-content,.album-filters,.album-search-line,.album-toolbar-filters) { min-width:0; }
+.album-calm :is(.series-panel,.note-card,.album-missing-slot) { scroll-margin-block-start:12px; }
+.album-calm .album-toolbar-filters { padding:.48rem; margin-block-end:clamp(.95rem, 2vw, 1.35rem); display:grid; gap:.4rem; background:var(--panel); border:1px solid var(--line); border-radius:.75rem; }
 .album-search-line { display:flex; gap:.38rem; }
 .album-search-line .search-field { flex:1 1 0; min-width:0; }
 .album-search-line input { min-width:0; width:100%; }
@@ -13,7 +13,6 @@
 .album-calm .album-filter-chip { max-width:100%; overflow-wrap:anywhere; text-align:start; }
 .album-calm .album-filter-toggle { display:none; }
 .album-calm .collection-actions .btn { min-height:2.4rem; }
-.album-calm .series-reference { margin-block:.15rem .5rem; }
 .album-calm .album-offline { margin-block:0 .65rem; }
 .album-state .album-control { padding:.55rem .8rem; border:1px solid var(--control-line,var(--line)); border-radius:8px; }
 .album-state .album-skeleton { background:var(--input,#233246); border-radius:8px; }
@@ -53,7 +52,41 @@
   .album-year-bar .btn,.album-year-scale input { min-height:44px; }
   .album-calm .album-year-bar { gap:.15rem .45rem; padding-inline:.12rem; }
 }
+/* Compact series cards, based on the usable album width (not the screen width). */
+.album-series-region { container:album-series / inline-size; min-width:0; }
+.album-series-grid { display:grid; grid-template-columns:minmax(0,1fr); align-items:start; gap:.7rem; }
+@container album-series (min-width:36rem) {
+  .album-series-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .album-series-tile:only-child { grid-column:1/-1; }
+}
+.album-calm .album-series-tile {
+  min-width:0; margin:0; padding:clamp(.65rem, 1.35vw, .9rem);
+}
+.album-series-head { position:relative; padding-inline-end:2.12rem; margin-block-end:.58rem; }
+.album-series-flag {
+  position:absolute; inset-block-start:-.1rem; inset-inline-end:-.12rem;
+  pointer-events:none; --flag-size:2.2rem; line-height:0;
+}
+.album-series-flag .country-flag {
+  opacity:.75; box-shadow:none;
+  -webkit-mask-image:linear-gradient(to bottom left,#000 9%,rgb(0 0 0 / .8) 33%,transparent 88%);
+  mask-image:linear-gradient(to bottom left,#000 9%,rgb(0 0 0 / .8) 33%,transparent 88%);
+}
+.album-series-flag .is-neutral { visibility:hidden; }
+.album-series-line { display:flex; flex-wrap:wrap; align-items:baseline; gap:.13rem .26rem; min-width:0; line-height:1.25; }
+.album-series-line > :is(button,span,h3) { min-width:0; max-width:100%; overflow-wrap:anywhere; }
+.album-series-line .album-series-country { color:var(--ink); font:inherit; font-size:.78rem; font-weight:740; }
+.album-series-line .album-series-currency { color:var(--muted); font-size:.72rem; }
+.album-series-line h3 { margin:0; color:var(--ink); font-size:.80rem; font-weight:690; letter-spacing:-.02em; }
+.album-series-line .album-series-count { font-size:.74rem; color:var(--muted); white-space:normal; }
+.album-series-line .album-series-count > span:first-child { white-space:nowrap; }
+.album-series-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.25rem; margin-block-start:.35rem; }
+.album-series-actions .btn { min-height:32px; padding:.25rem .48rem; font-size:.75rem; }
+@media (pointer:coarse) { .album-series-actions .btn { min-height:44px; } }
 @media print {
-  .album-calm :is(.album-sticky,.album-filters,.collection-actions) { display:none !important; }
-  .album-calm .album-layout { display:block; }
+  .album-calm :is(.album-toolbar-filters,.album-filters,.collection-actions,.album-series-actions) { display:none !important; }
+  .album-calm .album-layout, .album-series-grid { display:block; }
+  .album-calm .album-series-tile { margin-block-end:.7rem; }
+  .album-series-flag { display:none; }
+  .album-series-head { padding-inline-end:0; }
 }
