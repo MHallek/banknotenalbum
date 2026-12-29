@@ -25,24 +25,24 @@ Drucke die gefilterte Sammlung samt Fotos und fehlenden Nennwerten oder speicher
 Auf dem Handy bleiben deine Filter erreichbar; die Warteschlange ist direkt im Album verlinkt.
 
 ## 5 | Schlichte Sammlung und Weltkarte nach Druckjahr
-
 Das übersichtliche Album ist zurück. Suche, Serienfilter und Sortierung bleiben oben erreichbar.
-
 Auf der Weltkarte nach Druckjahr filtern und vom Land direkt ins passende Album wechseln.
-
 Zeitmaschine und Statistik stehen neben „Motive entdecken“. Die Zeitspanne steht direkt beim Vergleich.
-
 Länderinfos schließen sich beim Klick außerhalb. Auf der Bilderwand leuchten die Scheine beim Darüberfahren dezent.
 
 ## 6 | Kompakter Header und Druckjahr im Album
-
 Druckjahr direkt im Album filtern. Die Weltkarte zeigt wieder den gesamten Bestand.
 Kompakter Header: Initialen für das Konto, ein rundes Plus zum Hinzufügen und Karte ohne Icon.
 Die Bestandsüberschrift entfällt im Album; die Bilderwand hebt Scheine wieder ohne Lichteffekt an.
 
 ## 7 | Kompakte Serienkarten und Vitrine
-
 Meine Sammlung zeigt wieder die Scheinzahl. Suche und Filter scrollen normal mit.
 Serien stehen am Rechner nebeneinander. Kartenköpfe bündeln Ausgabegebiet, Währung und Sammelziel mit einer dezenten Flagge.
 Auf Scheinkarten bleiben Nennwert, Druckjahr und Motiv. Leere Plätze zeigen nur den Nennwert.
 Wenden steht in der Vitrine rechts neben der Ansichtsleiste. Die Bilderwand hat etwas mehr Abstand zur Überschrift.
+
+## 8 | Serien in einer Spalte und Avatar gestalten
+
+Serien stehen wieder untereinander: Runde Flagge neben dem Land, Währung in derselben Zeile und Sammelziel neben dem Seriennamen darunter.
+Mehr Luft zwischen Serienkopf und Scheinen. Plus und Avatar im Header sind gleich groß.
+Unter Konto kannst du deinen Avatar aus einem Motiv und einer Farbe gestalten und für dein Konto speichern.

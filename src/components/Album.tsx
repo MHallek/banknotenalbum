@@ -243,11 +243,15 @@ export function Album({ countries, onboarded, photoRefs, device }: { countries: 
               const { owned, missing } = group;
               return <section className="panel series-panel album-series-tile" key={group.series.id} id={`serie-${group.series.id}`}>
                 <div className="album-series-head">
-                  <div className="album-series-flag"><CountryFlag country={row.label} /></div>
-                  <div className="album-series-line">
+                  <div className="album-series-origin">
                     <button className="country-facts-trigger album-series-country" type="button" aria-haspopup="dialog"
-                      aria-label={`Länderinfo: ${row.label}`} onClick={() => setInfoCountry(row.label)}>{row.label}</button>
+                      aria-label={`Länderinfo: ${row.label}`} onClick={() => setInfoCountry(row.label)}>
+                      <CountryFlag country={row.label} /><span>{row.label}</span>
+                    </button>
+                    <span className="album-series-dash" aria-hidden="true">–</span>
                     <span className="album-series-currency">{currency.label}</span>
+                  </div>
+                  <div className="album-series-line">
                     <h3>{group.series.name}</h3>
                     {unassigned ? <span className="album-series-count">Noch nicht einsortiert</span> : group.metrics.total > 0 &&
                       <span className="album-series-count"><span aria-hidden="true">{group.metrics.owned}/{group.metrics.total}</span>

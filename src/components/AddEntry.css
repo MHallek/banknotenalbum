@@ -83,7 +83,14 @@
   .entry-popover-body { padding: .8rem; }
 }
 
-.redesigned-topbar .btn.site-add.site-add-compact {
-  box-sizing: border-box; display: inline-grid; place-items: center;
-  width: 42px; height: 42px; min-height: 42px; padding: 0; border-radius: 50%;
+.redesigned-topbar .btn.site-add.site-add-compact,
+.redesigned-topbar .btn.site-add.site-add-compact:hover:not(:disabled) {
+  box-sizing:border-box; display:inline-grid; place-items:center; flex:none;
+  width:var(--header-control-hit,42px); height:var(--header-control-hit,42px); min-height:var(--header-control-hit,42px);
+  padding:0; border:0; border-radius:50%; background:transparent; box-shadow:none;
 }
+.redesigned-topbar .site-add-disc {
+  display:grid; place-items:center; width:var(--header-circle-size,2.1rem); height:var(--header-circle-size,2.1rem);
+  border-radius:50%; background:var(--gold); color:var(--on-gold);
+}
+.redesigned-topbar .site-add:hover .site-add-disc { filter:brightness(1.10); }

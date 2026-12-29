@@ -8,12 +8,12 @@ import { mailFlowClient, supabase } from '../lib/supabase';
 import { OfflinePanel } from './OfflinePanel';
 import { NewPassword } from './AuthGate';
 import { ErrorMessage, Field } from './ui';
+import { AccountAvatar, AvatarEditor, avatarMetadataKey } from './AccountAvatar';
 
-export function AccountMenu({ profile, leaving, logout }: { profile: ProfileData; leaving: boolean; logout: () => void }) {
+export function AccountMenu({ profile, avatarValue, leaving, logout }: { profile: ProfileData; avatarValue?: unknown; leaving: boolean; logout: () => void }) {
   const ref = useRef<HTMLDetailsElement>(null);
   const close = () => { if (ref.current) ref.current.open = false; };
   const name = profile.displayName.trim() || 'Mein Konto';
-  const initials = Array.from(name.toLocaleUpperCase('de')).slice(0, 2).join('');
   useEffect(() => {
     function dismiss(event: PointerEvent) {
       const menu = ref.current;
@@ -26,7 +26,7 @@ export function AccountMenu({ profile, leaving, logout }: { profile: ProfileData
     if (event.key === 'Escape' && event.currentTarget.open) {
       event.stopPropagation(); close(); event.currentTarget.querySelector('summary')?.focus();
     }
-  }}><summary aria-label="Kontomenü" title="Kontomenü"><span className="account-avatar" aria-hidden="true">{initials}</span></summary>
+  }}><summary aria-label="Kontomenü" title="Kontomenü"><AccountAvatar name={name} value={avatarValue} /></summary>
     <div className="site-menu account-popover"><p className="account-display-name">{name}</p>
       <Link to="/profil" onClick={close}>Konto</Link>
       {profile.workspace && <Link to="/verwaltung" onClick={close}>Administration</Link>}
@@ -146,6 +146,7 @@ export function Profile({ session, profile, refresh, offline }: { session: Sessi
   return <section className="account-settings" aria-labelledby="profile-title">
     <header className="account-section-title"><h1 id="profile-title">Konto</h1></header>
     <div className="account-settings-grid">
+      <AvatarEditor name={profile.displayName} value={session.user.user_metadata?.[avatarMetadataKey]} offline={offline} />
       <OfflinePanel owner={session.user.id} offline={offline} />
       <form className="panel content-panel account-form" onSubmit={e => void submit(e,'profile')}>
         <h2>Persönlich</h2><fieldset disabled={Boolean(busy)||offline}>

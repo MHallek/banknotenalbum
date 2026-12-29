@@ -33,7 +33,7 @@ export function AddEntry() {
   const close = () => dialog.current?.close();
   return <>
     <button type="button" className="btn primary site-add site-add-compact" aria-label="Hinzufügen" title="Hinzufügen" aria-haspopup="dialog"
-      onClick={() => { if (dialog.current && !dialog.current.open) dialog.current.showModal(); }}><Icon name="plus" size={19} /></button>
+      onClick={() => { if (dialog.current && !dialog.current.open) dialog.current.showModal(); }}><span className="site-add-disc"><Icon name="plus" size={19} /></span></button>
     {createPortal(<PickerDialog dialog={dialog} title="Hinzufügen">
       <div className="entry-options">
         <Link className="entry-option" to="/neu" onClick={close}>

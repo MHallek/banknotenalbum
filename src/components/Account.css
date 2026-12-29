@@ -17,7 +17,10 @@
 .account-menu summary { display: grid; place-items: center; width: 42px; height: 42px; cursor: pointer; list-style: none; border-radius: 50%; }
 .account-menu summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .account-menu summary::-webkit-details-marker { display: none; }
-.account-avatar { width: 2.1rem; height: 2.1rem; border-radius: 50%; font-size: .78rem; }
+/* Identical visible discs and click targets for the two circular header controls. */
+.redesigned-topbar { --header-control-hit:42px; --header-circle-size:2.1rem; }
+.redesigned-topbar .account-menu summary { width:var(--header-control-hit); height:var(--header-control-hit); }
+.account-avatar { width:var(--header-circle-size,2.1rem); height:var(--header-circle-size,2.1rem); border-radius:50%; font-size:.78rem; }
 .account-menu .account-popover { left: auto; right: 0; z-index: 12; min-width: min(16rem, 82vw); max-width: min(19rem, 82vw); }
 .account-popover .account-display-name { overflow-wrap: anywhere; margin: 0; padding: .55rem .75rem; font-size: .85rem; font-weight: 720; }
 .account-section-title { margin: .5rem 0 1.15rem; }
@@ -54,4 +57,4 @@
 :root[data-banknote-theme="contrast"] :where(.panel, .btn.secondary, input, select, textarea) { border-color: #9baac0; }
 :root[data-banknote-theme="contrast"] .muted { color: #d4deef; }
 @media (max-width: 810px) { .admin-row { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } .admin-person { grid-column: 1 / -1; } }
-@media (max-width: 580px) { .account-settings-grid { grid-template-columns: minmax(0,1fr); } .admin-filter-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } .account-avatar { width: 1.9rem; height: 1.9rem; } }
+@media (max-width: 580px) { .account-settings-grid { grid-template-columns: minmax(0,1fr); } .admin-filter-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } .redesigned-topbar { --header-circle-size:1.9rem; } }

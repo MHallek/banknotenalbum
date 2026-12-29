@@ -10,6 +10,7 @@ import { Album, AlbumStatus } from './components/Album';
 import { Atlas } from './components/Atlas';
 import { AuthGate } from './components/AuthGate';
 import { AccountMenu, Profile } from './components/Profile';
+import { avatarMetadataKey } from './components/AccountAvatar';
 import { signOutAndClearDevice } from './lib/account';
 import type { Profile as AccountProfile } from './lib/account';
 import { TimeMachine } from './components/TimeMachine';
@@ -204,7 +205,7 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
       <div className="topbar-tools">
         {data && help && <PageHelp pathname={pathname} info={help} />}
         {data && !(profile.workspace && pathname.startsWith('/verwaltung')) && <AddEntry />}
-        <AccountMenu key={pathname} profile={profile} leaving={leaving} logout={() => void logout()} />
+        <AccountMenu key={pathname} profile={profile} avatarValue={session.user.user_metadata?.[avatarMetadataKey]} leaving={leaving} logout={() => void logout()} />
       </div>
     </div></header>
     <main className={`shell-width app-main${pathname === '/karte' ? ' app-main-atlas' : pathname === '/motive' ? ' mw-container' : ''}`} id="inhalt" ref={main} tabIndex={-1}>
