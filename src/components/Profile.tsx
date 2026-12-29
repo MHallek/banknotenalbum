@@ -29,6 +29,8 @@ export function AccountMenu({ profile, avatarValue, leaving, logout }: { profile
   }}><summary aria-label="Kontomenü" title="Kontomenü"><AccountAvatar name={name} value={avatarValue} /></summary>
     <div className="site-menu account-popover"><p className="account-display-name">{name}</p>
       <Link to="/profil" onClick={close}>Konto</Link>
+      <Link to="/backup" onClick={close}>Backup</Link>
+      <Link to="/papierkorb" onClick={close}>Papierkorb</Link>
       {profile.workspace && <Link to="/verwaltung" onClick={close}>Administration</Link>}
       <div className="site-menu-account"><button type="button" disabled={leaving} onClick={() => { close(); logout(); }}>{leaving ? 'Wird abgemeldet …' : 'Abmelden'}</button></div>
     </div></details>;
