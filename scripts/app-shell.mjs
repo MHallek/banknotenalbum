@@ -5,6 +5,27 @@ import { join } from 'node:path';
 const publicFiles = ['manifest.webmanifest', 'icons/album-192.png', 'icons/album-512.png', 'icons/album-maskable.png'];
 const hash = (content, encoding = 'hex') => createHash('sha256').update(content).digest(encoding);
 
+// Keep this file in release order. Append new entries; do not renumber older entries.
+export function parseReleaseHistory(text) {
+  const history = [];
+  for (const raw of text.replace(/^\uFEFF/, '').split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) continue;
+    const header = /^## ([1-9]\d*) \| (.{1,100})$/.exec(line);
+    if (header) {
+      const id = Number(header[1]);
+      if (!Number.isSafeInteger(id) || id <= (history.at(-1)?.id ?? 0) || history.length >= 1000) throw new Error('Release-Nummern müssen eindeutig und aufsteigend sein.');
+      history.push({ id, title: header[2], notes: [] });
+    } else {
+      const entry = history.at(-1);
+      if (!entry || line.startsWith('##') || line.length > 180 || entry.notes.length >= 5) throw new Error('Erwartet: „## NUMMER | Titel“ und maximal fünf Hinweise à 180 Zeichen pro Version.');
+      entry.notes.push(line);
+    }
+  }
+  if (history.some(entry => !entry.notes.length)) throw new Error('Jede Version braucht mindestens einen Änderungshinweis.');
+  return history;
+}
+
 export function offlineShell() {
   let publicDir;
   let notesFile;
@@ -25,27 +46,29 @@ export function offlineShell() {
           return [name, hash(file.type === 'chunk' ? file.code : file.source, 'base64')];
         });
         for (const name of publicFiles) entries.push([name, hash(readFileSync(join(publicDir, name)), 'base64')]);
-        const notes = readFileSync(notesFile, 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/)
-          .map(line => line.trim()).filter(Boolean);
-        if (notes.length > 5 || notes.some(line => line.length > 180)) {
-          this.error('UPDATE-HINWEISE.txt: höchstens 5 Zeilen mit jeweils maximal 180 Zeichen.');
-        }
-        const release = hash(JSON.stringify([source, entries, notes])).slice(0, 24);
-        html.source = source.replace('</head>', `  <meta name="banknote-release" content="${release}">\n  </head>`);
+        let history;
+        try { history = parseReleaseHistory(readFileSync(notesFile, 'utf8')); }
+        catch (error) { this.error(`UPDATE-HINWEISE.txt: ${error.message}`); }
+        const notes = history.at(-1)?.notes ?? [];
+        const release = hash(JSON.stringify([source, entries, history])).slice(0, 24);
+        const notesMeta = notes.length ? `  <meta name="banknote-release-notes" content="${encodeURIComponent(JSON.stringify(notes))}">\n` : '';
+        const historyMeta = history.length ? `  <meta name="banknote-release-history" content="${encodeURIComponent(JSON.stringify(history))}">\n` : '';
+        html.source = source.replace('</head>', `  <meta name="banknote-release" content="${release}">\n${notesMeta}${historyMeta}  </head>`);
         entries.unshift(['index.html', hash(html.source, 'base64')]);
         const cacheRevision = `${release}-${hash(appShellWorker.toString()).slice(0, 12)}`;
-        this.emitFile({ type: 'asset', fileName: 'album-sw.js', source: appShellWorker(entries, release, cacheRevision, notes) });
+        this.emitFile({ type: 'asset', fileName: 'album-sw.js', source: appShellWorker(entries, release, cacheRevision, notes, history) });
       },
     },
   };
 }
 
 // Only release assets are cached here. The private offline copy and queue live separately in IndexedDB.
-function appShellWorker(entries, release, cacheRevision, notes) {
+function appShellWorker(entries, release, cacheRevision, notes, history) {
   return `
 const scope = self.registration.scope;
 const release = ${JSON.stringify(release)};
 const notes = ${JSON.stringify(notes)};
+const history = ${JSON.stringify(history)};
 const urls = ${JSON.stringify(entries)}.map(([path,digest]) => [new URL(path,scope).href,'sha256-'+digest]);
 const index = new URL('index.html',scope).href;
 const assetPath = new URL('assets/',scope).pathname;
@@ -78,7 +101,7 @@ self.addEventListener('message',event=>{
   const {type,entry,version} = event.data ?? {};
   const port = event.ports[0];
   if (type === 'banknote:release') {
-    port?.postMessage(event.data.includeNotes === true ? { version: release, notes } : release);
+    port?.postMessage(event.data.includeNotes === true ? (event.data.includeHistory === true ? { version: release, notes, history } : { version: release, notes }) : release);
     return;
   }
   if (type === 'banknote:activate' && version === release) {

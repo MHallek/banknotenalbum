@@ -4,6 +4,8 @@ import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { albumAreaPath, atlasAreas, atlasMapArea, mapCamera, matchesArea, overview, worldGrid, worldPolys, WORLD_HEIGHT, WORLD_WIDTH } from '../lib/atlas';
 import { atlasPreview } from '../lib/atlas-preview';
+import { catalogCoverage, countryFacts } from '../lib/country-facts';
+import { InlineCountryCatalog } from './CountryFacts';
 import type { AtlasArea, Camera } from '../lib/atlas';
 import { formatDenomination } from '../lib/model';
 import type { CountryGroup, Note, SeriesGroup } from '../lib/model';
@@ -22,10 +24,15 @@ export function GlobeMark({ size = 22 }: { size?: number }) {
 
 function AtlasFact({ area, compact = false }: { area: AtlasArea; compact?: boolean }) {
   const { detail, example, source } = atlasPreview(area.id);
+  const facts = compact ? undefined : countryFacts(area.id);
   return <div className={compact ? 'atlas-fact is-compact' : 'atlas-fact'}>
     {example && <small>{example}</small>}
     <p>{detail}</p>
     {!compact && source && <a href={source.url} target="_blank" rel="noreferrer">{source.name} ↗</a>}
+    {facts && <>
+      <small>Im Weltkatalog: {catalogCoverage(facts)}</small>
+      <InlineCountryCatalog facts={facts} />
+    </>}
   </div>;
 }
 const shapePaths = new Map(worldPolys.map(([code, path]) => [code, path] as const));
@@ -195,7 +202,7 @@ export function Atlas({ countries }: { countries: CountryGroup[] }) {
         </p></div>
         {selected.metrics.copies > 0 && <Link className="btn secondary" to={viewer ? `${viewer.path}/${albumAreaPath(selected.id).slice(1)}` : albumAreaPath(selected.id)}>Im Album öffnen <Icon name="arrow" size={16}/></Link>}
       </div>
-      <AtlasFact area={selected} />
+      <AtlasFact key={selected.id} area={selected} />
       {preview.length > 0 && <div className="atlas-previews" aria-label="Banknotenvorschau">{preview.map(({ group, note }) => <AtlasNote key={note.id} group={group} note={note} open={() => setVitrine({ group, note })} />)}</div>}
       {selected.series.length > 0 && <ul className="atlas-series" aria-label="Serien im ausgewählten Gebiet">{(expand ? selected.series : selected.series.slice(0, 5)).map(({ series }) => <li key={series.id}><Link to={`${viewer ? `${viewer.path}/` : "/"}?${new URLSearchParams({ gebiet: selected.id, serie: series.id })}`}>{series.name} <Icon name="arrow" size={14}/></Link></li>)}</ul>}
       {selected.series.length > 5 && <button type="button" className="btn quiet compact" onClick={() => setExpand(current => !current)}>{expand ? 'Weniger Serien' : 'Alle Serien zeigen'}</button>}

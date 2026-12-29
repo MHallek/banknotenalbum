@@ -1,0 +1,23 @@
+/* A country name keeps its original typography, including in catalog card labels. */
+.country-facts-trigger { color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: inherit; background: none; border: 0; padding: 0; min-width: 0; }
+.country-facts-trigger:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+.country-facts-dialog { position: fixed; inset: 0; margin: auto; width: min(620px, calc(100% - 28px)); max-height: calc(100dvh - 30px); overflow: auto; overscroll-behavior: contain; border: 1px solid var(--line); border-radius: 15px; padding: clamp(14px, 3vw, 23px); color: var(--ink); background: var(--panel); box-shadow: 0 18px 65px #0007; }
+.country-facts-dialog::backdrop { background: #070a11cb; }
+.country-facts-dialog header { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; margin-bottom: 14px; }
+.country-facts-dialog header p, .country-facts-scope, .edition-facts small { color: var(--muted); font-size: .82rem; }
+.country-facts-dialog header p { margin-top: .25rem; }
+.country-facts-inline { margin-block: 8px 0; }
+.country-facts-inline > summary, .edition-facts > summary { cursor: pointer; padding-block: 9px; }
+.country-facts-inline > summary { font-weight: 680; color: var(--accent); }
+.country-editions { display: grid; gap: 12px; margin-block: 6px; }
+.country-editions h3 { margin-block: 3px; font-size: .92rem; }
+.edition-facts { border-top: 1px solid var(--line); }
+.edition-facts > summary { overflow-wrap: anywhere; }
+.edition-facts > summary small { display: block; margin: 1px 0 0 1em; }
+.edition-facts-body { display: grid; gap: 8px; margin: 0 0 8px; }
+.edition-values { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.edition-values li { min-width: 0; padding: 7px 9px; border-radius: 8px; border: 1px solid var(--line); overflow-wrap: anywhere; font-size: .83rem; }
+.edition-values li > small { display: block; }
+.edition-values p { margin: 4px 0; }
+.edition-facts a { color: var(--accent); text-decoration: underline; text-underline-offset: .17em; font-size: .8rem; }
+.edition-sources { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; }

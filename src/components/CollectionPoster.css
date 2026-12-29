@@ -54,8 +54,8 @@
 }
 @media (max-width:560px) {
   .note-poster :is(.note-poster-order select, .note-poster-control, .note-poster-more) { min-height:38px; }
-  /* Center unused row width instead of leaving a wide gap at the right. */
-  .note-poster-grid { --poster-height:clamp(52px, 17vw, 86px); justify-content:center; }
+  /* Align every row to the same starting edge, including the last row. */
+  .note-poster-grid { --poster-height:clamp(52px, 17vw, 86px); justify-content:flex-start; }
 }
 @media (max-width:360px) {
   .note-poster-order select { width:112px; padding-inline:6px 18px; }

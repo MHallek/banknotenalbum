@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Link, NavLink, Route, Routes, useParams } from 'react-router-dom';
+import { Link, NavLink, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { AccountError, accountCall } from '../lib/account';
 import { readOnlyAlbum } from '../lib/db';
 import type { AlbumData } from '../lib/db';
@@ -11,7 +11,7 @@ import { supabase } from '../lib/supabase';
 import { Album } from './Album';
 import { Atlas } from './Atlas';
 import { TimeMachine } from './TimeMachine';
-import { Statistics } from './Statistics';
+import { Statistics, StatisticsStatus } from './Statistics';
 import { ErrorMessage, Field } from './ui';
 import './AdminTable.css';
 
@@ -280,7 +280,10 @@ function CollectionReader({ target }: { target: string }) {
   const [data, setData] = useState<{ album: AlbumData; name: string; loadedAt: number }>();
   const [error, setError] = useState('');
   const [missing, setMissing] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const { pathname } = useLocation();
   const path = `${root}/sammlung/${target}`;
+  const stats = pathname === `${path}/statistik` || pathname === `${path}/statistik/`;
   const viewer = useMemo(() => ({ owner:target,path }), [target,path]);
   const countries = useMemo(() => data ? groupCollection(collectionSeries(data.album.series,data.album.notes),data.album.notes) : [], [data]);
   useEffect(() => {
@@ -293,10 +296,10 @@ function CollectionReader({ target }: { target: string }) {
       } catch (err) { if (!controller.signal.aborted) { if (err instanceof AccountError && err.status === 404) setMissing(true); else setError(friendly(err)); } }
     })();
     return () => controller.abort();
-  }, [target]);
+  }, [target, attempt]);
   if (missing) return <NotFound/>;
-  if (error) return <ErrorMessage text={error}/>;
-  if (!data) return <p role="status">Sammlung wird geladen …</p>;
+  if (error) return stats ? <StatisticsStatus error retry={() => { setError(''); setAttempt(n => n + 1); }}/> : <ErrorMessage text={error}/>;
+  if (!data) return stats ? <StatisticsStatus/> : <p role="status">Sammlung wird geladen …</p>;
   return <section className="admin-layout">
     <Link to={root}>← Zur Nutzerverwaltung</Link>
     <div className="admin-readonly" role="status"><strong>Nur-Lese-Ansicht als Admin</strong><span>{data.name}</span></div>
@@ -308,7 +311,7 @@ function CollectionReader({ target }: { target: string }) {
     <AlbumViewer.Provider value={viewer}><Routes>
       <Route index element={<Album countries={countries} onboarded photoRefs={data.album.photoRefs} />}/>
       <Route path="karte" element={<Atlas countries={countries}/>}/>
-      <Route path="statistik" element={<Statistics countries={countries} loadedAt={data.loadedAt}/>}/>
+      <Route path="statistik" element={<Statistics countries={countries} loadedAt={data.loadedAt} photoRefs={data.album.photoRefs}/>}/>
       <Route path="zeitmaschine" element={<TimeMachine series={data.album.series} notes={data.album.notes}/>}/>
       <Route path="backup" element={<section className="panel content-panel"><h2>Backup-Übersicht</h2><p>{data.album.series.length} Serien · {data.album.notes.length} aktive Scheine · {data.album.photoRefs.length} Fotoseiten (einschließlich Papierkorb)</p>
         <p className="muted">JSON-Backups sind private Downloads der jeweiligen Person. Hier kannst du nichts importieren oder überschreiben.</p></section>}/>

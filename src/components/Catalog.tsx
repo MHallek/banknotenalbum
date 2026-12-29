@@ -11,6 +11,7 @@ import type { CatalogEntry } from '../lib/catalog';
 import { albumPath, ErrorMessage, Field, Icon } from './ui';
 import { banknoteProfile } from '../lib/catalogProfiles';
 import { CountryFlag } from './CountryFlag';
+import { CountryFactsDialog } from './CountryFacts';
 import './Catalog.css';
 
 const PAGE_SIZE = 15;
@@ -72,7 +73,7 @@ function ProfileDialog({ entry, value, existing, copies, close }: { entry: Catal
   </dialog>;
 }
 
-function CatalogCard({ entry, existing, copies }: { entry: CatalogEntry; existing?: Series; copies?: ReadonlyMap<string, number> }) {
+function CatalogCard({ entry, existing, copies, openCountry }: { entry: CatalogEntry; existing?: Series; copies?: ReadonlyMap<string, number>; openCountry: (country: string) => void }) {
   const [selectedValue, setSelectedValue] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState('');
@@ -88,7 +89,7 @@ function CatalogCard({ entry, existing, copies }: { entry: CatalogEntry; existin
     finally { setSaving(false); }
   }
   return <article className="panel catalog-card">
-    <div className="catalog-card-meta"><span className="country-inline"><CountryFlag country={entry.country} />{entry.country}</span>{entry.code && <span className="catalog-code">{entry.code}</span>}</div>
+    <div className="catalog-card-meta"><button className="country-inline country-facts-trigger" type="button" aria-haspopup="dialog" aria-label={`Länderinfo: ${entry.country}`} onClick={() => openCountry(entry.country)}><CountryFlag country={entry.country} />{entry.country}</button>{entry.code && <span className="catalog-code">{entry.code}</span>}</div>
     <h2>{entry.name}</h2>
     <p className="catalog-card-sub">{entry.currency} · {catalogKinds[entry.kind]}</p>
     <ul className="catalog-values" aria-label={`Nennwerte: ${entry.name}`}>
@@ -119,6 +120,7 @@ function CatalogCard({ entry, existing, copies }: { entry: CatalogEntry; existin
 }
 
 export function Catalog({ series, notes }: { series: Series[]; notes: Note[] }) {
+  const [infoCountry, setInfoCountry] = useState<string>();
   const [params, setParams] = useSearchParams();
   const query = params.get('q') ?? '';
   const region = params.get('region') ?? '';
@@ -184,7 +186,7 @@ export function Catalog({ series, notes }: { series: Series[]; notes: Note[] }) 
       <div className="catalog-grid">
         {visible.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map(entry => {
           const existing = matchingCatalogSeries(entry, index);
-          return <CatalogCard key={entry.id} entry={entry} existing={existing} copies={existing ? own.get(existing.id) : undefined} />;
+          return <CatalogCard key={entry.id} entry={entry} existing={existing} copies={existing ? own.get(existing.id) : undefined} openCountry={setInfoCountry} />;
         })}
       </div>
       {lastPage > 1 && <nav className="catalog-pager" aria-label="Katalogseiten">
@@ -193,5 +195,6 @@ export function Catalog({ series, notes }: { series: Series[]; notes: Note[] }) 
         <button className="btn secondary compact" type="button" disabled={page === lastPage} onClick={() => paginate(page + 1)}>Weiter ›</button>
       </nav>}
     </section>
+    {infoCountry && <CountryFactsDialog country={infoCountry} close={() => setInfoCountry(undefined)} />}
   </>;
 }

@@ -1,1 +1,12 @@
-Neueste Bugfixes
+## 1 | Länderinfos, Sammlung und Vitrine
+Fehlende Nennwerte stehen als kleine Felder nebeneinander, statt Platz für ganze Fotokarten zu belegen.
+Die Bilderwand ist am Handy wieder links ausgerichtet. Der Vitrinenrahmen übernimmt die Farbe des Scheins.
+Länderinfos mit Ausgaben, Nennwerten und Quellen: in Sammlung und Weltkatalog per Klick, auf der Karte direkt im Länderfeld.
+Nach einem automatischen Wechsel auf eine neue Version erscheinen die Änderungen einmalig beim Öffnen.
+
+## 2 | Neue Statistik
+Statistik neu gestaltet: kompakte Kennzahlen, klickbare Sammelziele und ein übersichtliches Mobil-Layout.
+Fehlende Angaben mit einem Tipp finden und die Entwicklung seit dem letzten Besuch sehen.
+Größte Lücken, Katalogabdeckung und Medianwerte auf einen Blick.
+Aus Diagrammen direkt in Album, Karte, Zeitmaschine oder Vitrine springen.
+Gefilterte Statistik als PDF speichern oder einen Zufallsfund öffnen.

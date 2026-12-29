@@ -109,7 +109,14 @@ export function Vitrine({ notes, startId, startSide, series, close }: { notes: r
   const front = useVitrinePhoto(photos?.front);
   const back = useVitrinePhoto(photos?.back);
   const tone = front?.tone ?? back?.tone;
-  const palette = tone ? { '--v-hue': tone.hue, '--v-saturation': `${tone.saturation}%` } as CSSProperties : undefined;
+  const palette = tone ? {
+    '--v-hue': tone.hue, '--v-saturation': `${tone.saturation}%`,
+    // Explicit colors keep the outer dialog tinted even if a browser cannot resolve
+    // the shell's nested CSS math. The stage still uses its original variables.
+    backgroundColor: `hsl(${tone.hue}, ${Math.max(34, tone.saturation)}%, 16%)`,
+    backgroundImage: `linear-gradient(160deg, hsl(${tone.hue}, ${Math.max(34, tone.saturation)}%, 16%) 12%, hsl(${tone.hue}, 22%, 7%) 94%)`,
+    borderColor: `hsl(${tone.hue}, 23%, 32%)`,
+  } as CSSProperties : undefined;
   const waiting = !error && (photos === undefined || front === undefined || back === undefined);
   const pending = waiting || Boolean(error);
   const focusAfterLoad = useRef<'prev' | 'next' | 'close'>('close');

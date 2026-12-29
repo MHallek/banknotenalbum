@@ -19,7 +19,7 @@ import { NoteForm } from './components/NoteForm';
 import { SeriesForm } from './components/SeriesForm';
 import { Motivwelten } from './components/Motivwelten';
 import { Feedback } from './components/Feedback';
-import { Statistics } from './components/Statistics';
+import { Statistics, StatisticsStatus } from './components/Statistics';
 import { BackLink, ErrorMessage, Icon, PageTitle } from './components/ui';
 import { PageHelp, helpFor } from './components/PageHelp';
 import { errorText, flushDrafts, onAlbumChange, readAlbum } from './lib/db';
@@ -213,11 +213,12 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
       <AppUpdateNotice leaving={leaving} />
       <ErrorMessage text={logoutError} />
       {(offline||draftCount>0) && <div className="offline-status" role="status"><span>{offline?'Offline · Supabase nicht erreichbar':syncIssue?'Synchronisierung offen':'Wird synchronisiert'}</span>{draftCount>0 && <Link to="/profil">{draftCount} {draftCount===1?'Schein':'Scheine'} in der Warteschlange</Link>}</div>}
-      {!standalone && failure && <div className="panel content-panel connection-error"><ErrorMessage text={failure} />
+      {!standalone && pathname !== '/statistik' && failure && <div className="panel content-panel connection-error"><ErrorMessage text={failure} />
         <button className="btn secondary" type="button" onClick={() => setReload(value => value + 1)}>Erneut versuchen</button>
       </div>}
-      {!standalone && !data && busy && <p role="status" className="panel content-panel">Dein Album wird geladen …</p>}
-      {data && help && pathname !== '/motive' && <h1 className="sr-only">{help.title}</h1>}
+      {!standalone && pathname !== '/statistik' && !data && busy && <p role="status" className="panel content-panel">Dein Album wird geladen …</p>}
+      {!data && pathname === '/statistik' && <StatisticsStatus error={!!failure} retry={() => setReload(value => value + 1)} />}
+      {data && help && pathname !== '/motive' && pathname !== '/statistik' && <h1 className="sr-only">{help.title}</h1>}
       <PhotoRevision.Provider value={data ? (offline ? -(data.revision + 1) : data.revision) : 0}><Routes>
         {data && <>
         <Route path="/" element={<Album countries={groups} onboarded={data.onboarded} photoRefs={data.photoRefs} />} />
@@ -232,7 +233,7 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
         <Route path="/serie/:id" element={offline ? <NeedsInternet /> : <EditSeries series={data.series} notes={data.notes} />} />
         <Route path="/motive" element={<Motivwelten series={data.series} notes={data.notes} />} />
         <Route path="/feedback" element={offline ? <NeedsInternet /> : <Feedback />} />
-        <Route path="/statistik" element={<Statistics countries={groups} loadedAt={data.loadedAt} />} />
+        <Route path="/statistik" element={<Statistics countries={groups} loadedAt={data.loadedAt} photoRefs={data.photoRefs} owner={owner} offline={offline} />} />
         <Route path="/zeitmaschine" element={<TimeMachine series={data.series} notes={data.notes} />} />
         <Route path="/backup" element={<Backup owner={owner} offline={offline} />} />
         </>}

@@ -9,6 +9,8 @@ import { issueArea } from '../lib/atlas';
 import { referenceForSeries } from '../lib/catalog';
 import { MotifMark } from './Motivwelten';
 import { CountryFlag } from './CountryFlag';
+import { CountryFactsDialog } from './CountryFacts';
+import './AlbumSlots.css';
 import { CountryIndex } from './CountryIndex';
 import { CollectionPoster } from './CollectionPoster';
 import { buildPoster } from '../lib/poster';
@@ -39,13 +41,11 @@ function NoteCard({ note, currency, open }: { note: Note; currency: string; open
 function MissingCard({ series, value }: { series: Series; value: string }) {
   const viewer = useAlbumViewer();
   const query = new URLSearchParams({ serie: series.id, nennwert: value });
-  if (viewer) return <div className="note-card missing-card"><div className="note-body"><strong>{formatDenomination(value)} · {series.currency}</strong><span className="chip is-missing">Fehlt</span></div></div>;
-  return <Link className="note-card missing-card" to={`/neu?${query}`} aria-label={`${formatDenomination(value)} · ${series.currency} fehlt – Schein hinzufügen`}>
-    <div className="note-art"><span className="ghost-note"><Icon name="plus" size={22} /></span></div>
-    <div className="note-body">
-      <div className="note-value"><strong>{formatDenomination(value)}</strong><small>{series.currency}</small></div>
-      <span className="chip is-missing">Fehlt</span>
-    </div>
+  const label = `${formatDenomination(value)} · ${series.currency}`;
+  const content = <><strong>{formatDenomination(value)}</strong><span className="album-missing-label">Fehlt</span></>;
+  if (viewer) return <div className="album-missing-slot" aria-label={`${label} fehlt`}>{content}</div>;
+  return <Link className="album-missing-slot" to={`/neu?${query}`} aria-label={`${label} fehlt – Schein hinzufügen`}>
+    {content}
   </Link>;
 }
 
@@ -53,6 +53,7 @@ export function Album({ countries, onboarded, photoRefs }: { countries: CountryG
   const viewer = useAlbumViewer();
   const [vitrine, setVitrine] = useState<{ seriesId: string; startId: string; wall?: true; startSide?: Side } | null>(null);
   const poster = useMemo(() => photoRefs ? buildPoster(countries, photoRefs) : [], [countries, photoRefs]);
+  const [infoCountry, setInfoCountry] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [params, setParams] = useSearchParams();
@@ -140,12 +141,14 @@ export function Album({ countries, onboarded, photoRefs }: { countries: CountryG
         {!filtered.length && <section className="panel empty-state"><h2>Keine passenden Scheine</h2><p>Versuche es mit einem anderen Suchbegriff oder setze die Filter zurück.</p>
           <button className="btn secondary" type="button" onClick={() => updateFilters({ az: '', land: '', gebiet: '', suche: '', ansicht: '' })}>Filter zurücksetzen</button></section>}
         {filtered.map(row => <section className="country-section" key={row.key}>
-          <h2 className="country-title"><CountryFlag country={row.label} />{row.label}</h2>
+          <h2 className="country-title"><CountryFlag country={row.label} /><button className="country-facts-trigger" type="button" aria-haspopup="dialog" aria-label={`Länderinfo: ${row.label}`} onClick={() => setInfoCountry(row.label)}>{row.label}</button></h2>
           {row.currencies.map(currency => <section className="currency-section" key={currency.key}>
             <h3>{currency.label}</h3>
             {currency.series.map(group => {
               const unassigned = isUnassigned(group.series);
               const reference = unassigned ? undefined : referenceForSeries(group.series);
+              const owned = group.lots.flatMap(([, copies]) => copies);
+              const missing = group.lots.filter(([, copies]) => !copies.length);
               return <section className="panel series-panel" key={group.series.id} id={`serie-${group.series.id}`}>
                 <div className="series-header">
                   <div className="album-series-label">
@@ -160,10 +163,12 @@ export function Album({ countries, onboarded, photoRefs }: { countries: CountryG
                   </div>
                 </div>
                 {!unassigned && <SeriesReference reference={reference} baseline={group.series.archive?.baseline} />}
-                {group.lots.length ? <div className="note-grid">{group.lots.flatMap(([value, copies]) => copies.length
-                  ? copies.map(note => <NoteCard key={note.id} note={note} currency={group.series.currency}
-                    open={() => setVitrine({ seriesId: group.series.id, startId: note.id })} />)
-                  : [<MissingCard key={`missing-${value}`} series={group.series} value={value} />])}</div>
+                {group.lots.length ? <div className="album-series-slots"><div className="note-grid">
+                  {owned.map(note => <NoteCard key={note.id} note={note} currency={group.series.currency}
+                    open={() => setVitrine({ seriesId: group.series.id, startId: note.id })} />)}
+                  {missing.length > 0 && <div className="album-missing-grid">{missing.map(([value]) =>
+                    <MissingCard key={value} series={group.series} value={value} />)}</div>}
+                </div></div>
                   : <p className="series-empty">Noch keine Scheine.{!viewer && ' Unter „Serie bearbeiten“ kannst du ein Sammelziel festlegen.'}</p>}
               </section>;
             })}
@@ -171,6 +176,7 @@ export function Album({ countries, onboarded, photoRefs }: { countries: CountryG
         </section>)}
       </div>
     </div>}
+    {infoCountry && <CountryFactsDialog country={infoCountry} close={() => setInfoCountry(undefined)} />}
     <CollectionPoster entries={poster} open={(entry, startSide) => setVitrine({ seriesId: entry.series.id, startId: entry.note.id, startSide, wall: true })} />
     {vitrine && vitrineSeries && vitrineNotes.some(note => note.id === vitrine.startId) && <Vitrine series={vitrineSeries}
       notes={vitrineNotes} startId={vitrine.startId} startSide={vitrine.startSide} close={() => setVitrine(null)} />}

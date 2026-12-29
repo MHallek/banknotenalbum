@@ -1,9 +1,11 @@
+import { noteLines, releaseHistory } from './release-notes';
+import type { Release } from './release-notes';
+
 function shellLocation() {
   const scope = new URL('./', document.baseURI);
   return { scope, script: new URL('album-sw.js', scope).href };
 }
 
-type Release = { version: string; notes: readonly string[] };
 type Candidate = Release & { worker: ServiceWorker; waiting: boolean };
 let registration: ServiceWorkerRegistration | undefined;
 let candidate: Candidate | undefined;
@@ -30,12 +32,9 @@ function workerRelease(worker: ServiceWorker) {
     channel.port1.onmessage = ({ data }) => {
       const version = typeof data === 'string' ? data : data?.version;
       if (typeof version !== 'string' || !/^[a-f0-9]{24}$/.test(version)) { finish(); return; }
-      const notes: string[] = Array.isArray(data?.notes)
-        ? data.notes.filter((line: unknown): line is string => typeof line === 'string' && line.length <= 180).slice(0, 5)
-        : [];
-      finish({ version, notes });
+      finish({ version, notes: noteLines(data?.notes), history: releaseHistory(data?.history) });
     };
-    try { worker.postMessage({ type: 'banknote:release', includeNotes: true }, [channel.port2]); }
+    try { worker.postMessage({ type: 'banknote:release', includeNotes: true, includeHistory: true }, [channel.port2]); }
     catch { channel.port2.close(); finish(); }
   });
 }
