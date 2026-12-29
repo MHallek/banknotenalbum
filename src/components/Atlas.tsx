@@ -118,17 +118,15 @@ function MapStage({ areas, selected, pick }: { areas: AtlasArea[]; selected?: At
         <AtlasFact area={hover.area} compact />
         <p className="atlas-hover-stats">Deine Sammlung: {copies(hover.area.metrics.copies)} · {number(hover.area.series.length)} {hover.area.series.length === 1 ? 'Serie' : 'Serien'}</p>
       </aside>}
+    </div>
+    <div className="atlas-map-footer">
+      <span className="atlas-legend"><i /><i /><i /> <span>Mehr Scheine</span></span>
+      {location && <button type="button" className="atlas-focus" onClick={() => { dismissHover(); setCamera(mapCamera(location[0], location[1], 4.2)); }}><span aria-hidden="true">⌖</span> Auswahl zentrieren</button>}
       <div className="atlas-controls" aria-label="Kartensteuerung" role="group">
         <button type="button" aria-label="Vergrößern" title="Vergrößern" disabled={camera.zoom >= 7} onClick={() => zoom(1.4)}>+</button>
         <button type="button" aria-label="Verkleinern" title="Verkleinern" disabled={camera.zoom <= 1} onClick={() => zoom(1 / 1.4)}>−</button>
         <button type="button" aria-label="Weltansicht zurücksetzen" title="Weltansicht" onClick={() => { dismissHover(); setCamera(overview); }}><GlobeMark size={19} /></button>
       </div>
-    </div>
-    <div className="atlas-map-footer">
-      <span className="atlas-legend"><i /><i /><i /> <span>Mehr Scheine</span></span>
-      {location && <button type="button" className="atlas-focus" onClick={() => { dismissHover(); setCamera(mapCamera(location[0], location[1], 4.2)); }}><span aria-hidden="true">⌖</span> Auswahl zentrieren</button>}
-      <a href="https://www.naturalearthdata.com/" target="_blank" rel="noreferrer">Natural Earth</a>
-      <span className="atlas-gesture-tip">Mit einem Finger verschieben · mit zwei Fingern zoomen</span>
     </div>
   </div>;
 }
