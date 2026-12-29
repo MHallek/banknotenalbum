@@ -36,6 +36,23 @@
   .album-state .album-skeleton-cards { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .album-state .album-skeleton-cards > :nth-child(n+3) { display:none; }
 }
+.album-calm .album-year-bar {
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center;
+  gap:.15rem .7rem; flex:1 0 100%; min-width:0; margin-top:.2rem;
+  padding:.25rem .4rem 0; border-top:1px solid var(--line);
+}
+.album-year-copy { display:flex; flex-wrap:wrap; align-items:baseline; gap:.25rem .35rem; font-size:.8rem; color:var(--muted); }
+.album-year-copy strong { color:var(--ink); }
+.album-year-scale { display:grid; min-width:0; }
+.album-year-scale input { width:100%; min-width:0; height:1.8rem; min-height:0; margin:0; padding:0; accent-color:var(--accent); cursor:pointer; }
+.album-year-scale > div { display:flex; justify-content:space-between; color:var(--muted); font-size:.69rem; line-height:1.1; }
+.album-year-bar .btn { min-height:2.4rem; padding:.2rem .5rem; font-size:.78rem; white-space:nowrap; }
+.album-year-bar .btn[aria-pressed="true"] { color:var(--accent); background:var(--mint); }
+.album-year-only { justify-self:start; }
+@media (max-width:735px) {
+  .album-year-bar .btn,.album-year-scale input { min-height:44px; }
+  .album-calm .album-year-bar { gap:.15rem .45rem; padding-inline:.12rem; }
+}
 @media print {
   .album-calm :is(.album-sticky,.album-filters,.collection-actions) { display:none !important; }
   .album-calm .album-layout { display:block; }

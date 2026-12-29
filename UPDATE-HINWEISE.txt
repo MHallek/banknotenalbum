@@ -33,3 +33,9 @@ Auf der Weltkarte nach Druckjahr filtern und vom Land direkt ins passende Album 
 Zeitmaschine und Statistik stehen neben „Motive entdecken“. Die Zeitspanne steht direkt beim Vergleich.
 
 Länderinfos schließen sich beim Klick außerhalb. Auf der Bilderwand leuchten die Scheine beim Darüberfahren dezent.
+
+## 6 | Kompakter Header und Druckjahr im Album
+
+Druckjahr direkt im Album filtern. Die Weltkarte zeigt wieder den gesamten Bestand.
+Kompakter Header: Initialen für das Konto, ein rundes Plus zum Hinzufügen und Karte ohne Icon.
+Die Bestandsüberschrift entfällt im Album; die Bilderwand hebt Scheine wieder ohne Lichteffekt an.

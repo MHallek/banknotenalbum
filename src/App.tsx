@@ -7,7 +7,7 @@ import { IssueTimeline } from './components/IssueTimeline';
 import { AddEntry } from './components/AddEntry';
 import { AppUpdateNotice } from './components/AppUpdateNotice';
 import { Album, AlbumStatus } from './components/Album';
-import { Atlas, GlobeMark } from './components/Atlas';
+import { Atlas } from './components/Atlas';
 import { AuthGate } from './components/AuthGate';
 import { AccountMenu, Profile } from './components/Profile';
 import { signOutAndClearDevice } from './lib/account';
@@ -190,7 +190,7 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
       <Link to="/" className="brand"><span className="brand-icon"><Icon name="album" size={22} /></span><span>Banknotenalbum</span></Link>
       <nav aria-label="Hauptnavigation" className="site-nav">
         <NavLink to="/" end>Album</NavLink>
-        <NavLink to="/karte"><GlobeMark size={17}/> Karte</NavLink>
+        <NavLink to="/karte">Karte</NavLink>
         <NavLink to="/katalog">Weltkatalog</NavLink>
         <details ref={more} className={moreActive ? 'site-more is-current' : 'site-more'} onKeyDown={event => {
           if (event.key === 'Escape' && event.currentTarget.open) { event.currentTarget.open = false; event.currentTarget.querySelector('summary')?.focus(); }
@@ -204,7 +204,7 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
       <div className="topbar-tools">
         {data && help && <PageHelp pathname={pathname} info={help} />}
         {data && !(profile.workspace && pathname.startsWith('/verwaltung')) && <AddEntry />}
-        <AccountMenu key={pathname} session={session} profile={profile} leaving={leaving} logout={() => void logout()} />
+        <AccountMenu key={pathname} profile={profile} leaving={leaving} logout={() => void logout()} />
       </div>
     </div></header>
     <main className={`shell-width app-main${pathname === '/karte' ? ' app-main-atlas' : pathname === '/motive' ? ' mw-container' : ''}`} id="inhalt" ref={main} tabIndex={-1}>
@@ -257,4 +257,3 @@ export class AppBoundary extends Component<{ children: ReactNode }, { error: str
     return this.props.children;
   }
 }
-

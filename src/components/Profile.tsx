@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { Link, useNavigate } from 'react-router-dom';
@@ -9,14 +9,25 @@ import { OfflinePanel } from './OfflinePanel';
 import { NewPassword } from './AuthGate';
 import { ErrorMessage, Field } from './ui';
 
-export function AccountMenu({ session, profile, leaving, logout }: { session: Session; profile: ProfileData; leaving: boolean; logout: () => void }) {
+export function AccountMenu({ profile, leaving, logout }: { profile: ProfileData; leaving: boolean; logout: () => void }) {
   const ref = useRef<HTMLDetailsElement>(null);
   const close = () => { if (ref.current) ref.current.open = false; };
-  const initials = Array.from(profile.displayName.trim()).slice(0, 2).join('').toLocaleUpperCase('de');
+  const name = profile.displayName.trim() || 'Mein Konto';
+  const initials = Array.from(name.toLocaleUpperCase('de')).slice(0, 2).join('');
+  useEffect(() => {
+    function dismiss(event: PointerEvent) {
+      const menu = ref.current;
+      if (menu?.open && event.target instanceof Node && !menu.contains(event.target)) menu.open = false;
+    }
+    document.addEventListener('pointerdown', dismiss, true);
+    return () => document.removeEventListener('pointerdown', dismiss, true);
+  }, []);
   return <details className="account-menu" ref={ref} onKeyDown={event => {
-    if (event.key === 'Escape') { close(); ref.current?.querySelector('summary')?.focus(); }
-  }}><summary aria-label="Kontomenü"><span className="account-avatar" aria-hidden="true">{initials}</span><span className="account-menu-name">{profile.displayName}</span></summary>
-    <div className="site-menu account-popover"><p className="account-mail" title={session.user.email}>{session.user.email}</p>
+    if (event.key === 'Escape' && event.currentTarget.open) {
+      event.stopPropagation(); close(); event.currentTarget.querySelector('summary')?.focus();
+    }
+  }}><summary aria-label="Kontomenü" title="Kontomenü"><span className="account-avatar" aria-hidden="true">{initials}</span></summary>
+    <div className="site-menu account-popover"><p className="account-display-name">{name}</p>
       <Link to="/profil" onClick={close}>Konto</Link>
       {profile.workspace && <Link to="/verwaltung" onClick={close}>Administration</Link>}
       <div className="site-menu-account"><button type="button" disabled={leaving} onClick={() => { close(); logout(); }}>{leaving ? 'Wird abgemeldet …' : 'Abmelden'}</button></div>

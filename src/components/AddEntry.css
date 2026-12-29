@@ -83,5 +83,7 @@
   .entry-popover-body { padding: .8rem; }
 }
 
-.redesigned-topbar .btn.site-add.site-add-compact { min-height: 36px; padding-block: .25rem; padding-inline: .65rem; font-size: .81rem; gap: .3rem; }
-@media (max-width: 620px) { .redesigned-topbar .btn.site-add.site-add-compact { min-height: 36px; padding-inline: .4rem; font-size: .76rem; gap: .2rem; } }
+.redesigned-topbar .btn.site-add.site-add-compact {
+  box-sizing: border-box; display: inline-grid; place-items: center;
+  width: 42px; height: 42px; min-height: 42px; padding: 0; border-radius: 50%;
+}

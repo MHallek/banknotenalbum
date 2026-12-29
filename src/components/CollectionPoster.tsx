@@ -81,28 +81,6 @@ export function CollectionPoster({ entries, open }: { entries: readonly PosterEn
   const ordered = useMemo(() => sortPoster(entries, sort), [entries, sort]);
   const canTurn = entries.some(entry => entry.paired);
   useEffect(() => () => window.clearTimeout(timer.current), []);
-  useEffect(() => {
-    const wall = grid.current;
-    if (!wall) return;
-    const tiles = Array.from(wall.querySelectorAll<HTMLElement>('.note-poster-tile'));
-    function markEdgeRows() {
-      const positions = tiles.map(tile => tile.offsetTop);
-      const top = Math.min(...positions), bottom = Math.max(...positions);
-      tiles.forEach((tile, index) => {
-        tile.toggleAttribute('data-poster-top', positions[index] === top);
-        tile.toggleAttribute('data-poster-bottom', positions[index] === bottom);
-      });
-    }
-    markEdgeRows();
-    if (typeof ResizeObserver === 'undefined') {
-      window.addEventListener('resize', markEdgeRows);
-      return () => window.removeEventListener('resize', markEdgeRows);
-    }
-    const observer = new ResizeObserver(markEdgeRows);
-    observer.observe(wall);
-    tiles.forEach(tile => observer.observe(tile));
-    return () => observer.disconnect();
-  }, [ordered, limit]);
 
   function turn() {
     if (!canTurn || timer.current !== undefined) return;

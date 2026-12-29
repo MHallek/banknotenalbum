@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useAlbumViewer, usePhotos, useThumbnail } from '../lib/usePhotos';
 import { Link, useSearchParams } from 'react-router-dom';
 import { errorText, startEmpty } from '../lib/db';
-import { formatDenomination, sumMetrics } from '../lib/model';
+import { formatDenomination } from '../lib/model';
 import type { CountryGroup, Note, Series, Side } from '../lib/model';
 import { issueArea } from '../lib/atlas';
 import { printYear } from '../lib/chronology';
@@ -28,7 +28,6 @@ type AlbumOffline = { offline: boolean; draftCount: number; syncIssue: boolean }
 
 export function AlbumStatus({ error, offline = false, retry }: { error: boolean; offline?: boolean; retry: () => void }) {
   return <div className="album-page album-state" aria-busy={!error}>
-    <div className="collection-toolbar"><div className="collection-heading"><h2>Meine Sammlung</h2></div></div>
     {error ? <section className="panel empty-state" role="alert">
       <h3>Sammlung konnte nicht geladen werden</h3>
       <p>{offline ? 'Es ist keine Offline-Kopie verfügbar. Öffne die Sammlung wieder mit Internet.' : 'Bitte versuche es erneut.'}</p>
@@ -94,6 +93,15 @@ export function Album({ countries, onboarded, photoRefs, device }: { countries: 
   const incomplete = params.get('luecken') === 'ja';
   const order = seriesOrder(params.get('sort'));
   const year = printYear(Number(params.get('jahr')));
+  const yearInput = useId();
+  // Only offer years from the album; all other filters can still be combined with them.
+  const years = useMemo(() => [...new Set(countries.flatMap(row => row.currencies.flatMap(currency =>
+    currency.series.flatMap(group => group.notes.flatMap(note => {
+      const value = printYear(note.year);
+      return value === undefined ? [] : [value];
+    })),
+  )))].sort((a, b) => a - b), [countries]);
+  const yearIndex = year === undefined ? years.length - 1 : years.indexOf(year);
   const target = params.get('serie');
   const sticky = useRef<HTMLDivElement>(null);
   const album = useRef<HTMLDivElement>(null);
@@ -155,18 +163,16 @@ export function Album({ countries, onboarded, photoRefs, device }: { countries: 
   const resultCount = filtered.reduce((count, row) => count + row.currencies.reduce((sum, currency) =>
     sum + currency.series.reduce((total, group) => total + group.owned.length, 0), 0), 0);
 
-  const totals = sumMetrics(countries);
   return <>
     <div className="album-page album-calm" ref={album}>
-    <div className="collection-toolbar">
-      <div className="collection-heading"><h2>{viewer ? 'Sammlung' : 'Meine Sammlung'}</h2><p>{totals.copies} {totals.copies === 1 ? 'Schein' : 'Scheine'}{totals.total ? ` · ${totals.owned} / ${totals.total} im Sammelziel` : ''}</p></div>
-      {!viewer && <div className="collection-actions">
+    {!viewer && <div className="collection-toolbar">
+      <div className="collection-actions">
         <Link className="btn secondary compact" to="/sammlung/ansichten">Suchen &amp; verwalten</Link>
         <Link className="btn secondary compact mw-entry" to="/motive"><MotifMark name="symbole" size={17} /> Motive entdecken</Link>
         <Link className="btn secondary compact" to="/zeitmaschine">Zeitmaschine</Link>
         <Link className="btn secondary compact" to="/statistik">Statistik</Link>
-      </div>}
-    </div>
+      </div>
+    </div>}
     {!viewer && device && (device.offline || device.draftCount > 0) && <div className="offline-status album-offline" role="status">
         <span>{device.offline ? 'Offline – vorgemerkte Scheine werden später synchronisiert.' : device.syncIssue ? 'Synchronisierung offen' : 'Wird synchronisiert'}</span>
         <Link to="/profil?bereich=warteschlange">{device.draftCount ? `${device.draftCount} in der ` : ''}Warteschlange</Link>
@@ -212,6 +218,24 @@ export function Album({ countries, onboarded, photoRefs, device }: { countries: 
               <option value="standard">Sortierung: Standard</option><option value="fortschritt">Fortschritt</option>
               <option value="luecken">Größte Lücken</option><option value="name">Name</option>
             </select></label>
+            {years.length > 0 && <div className="album-year-bar">
+              <div className="album-year-copy">
+                {years.length > 1 ? <label htmlFor={yearInput}>Druckjahr</label> : <span>Druckjahr</span>}
+                {year !== undefined && <strong>{year}</strong>}
+              </div>
+              {years.length > 1 ? <div className="album-year-scale">
+                <input id={yearInput} type="range" min={-1} max={years.length - 1} step={1} value={year === undefined ? -1 : Math.max(0, yearIndex)}
+                  aria-valuetext={year === undefined ? 'Alle Jahre' : String(year)}
+                  onChange={event => {
+                    const selectedYear = years[Number(event.currentTarget.value)];
+                    updateFilters({ jahr: selectedYear === undefined ? '' : String(selectedYear) }, true);
+                  }} />
+                <div aria-hidden="true"><span>{years[0]}</span><span>{years[years.length - 1]}</span></div>
+              </div> : <button type="button" className="btn quiet compact album-year-only"
+                aria-pressed={year === years[0]} onClick={() => updateFilters({ jahr: String(years[0]) })}>{years[0]}</button>}
+              <button type="button" className="btn quiet compact album-all-years" aria-pressed={year === undefined}
+                onClick={() => updateFilters({ jahr: '' })}>Alle Jahre</button>
+            </div>}
           </div>
           {filters.length > 0 && <div className="album-tool-row" aria-label="Aktive Filter">
             {filters.map(filter => <button key={filter.label} className="album-filter-chip" type="button" onClick={() => updateFilters(filter.clear)}
