@@ -1,5 +1,6 @@
 import { de } from './model.ts';
 import type { Note, Series, Side } from './model.ts';
+import { indexMotifs, searchMotifs, searchTopics } from './motif-search.ts';
 
 export const themes = [
   { id: 'tiere', label: 'Tiere', color: '#f0ba80' },
@@ -40,7 +41,8 @@ const words = {
 export function motifTags(text: string): ThemeId[] {
   const tokens = motifKey(text).split(' ');
   const tags = (Object.keys(words) as (keyof typeof words)[]).filter(key => tokens.some(token => words[key].test(token)));
-  return tags.length ? tags : ['weitere'];
+  const combined = [...new Set([...tags, ...searchTopics(text)])];
+  return combined.length ? combined : ['weitere'];
 }
 
 export function makeExhibits(series: readonly Series[], notes: readonly Note[], lookup: MotifLookup): Exhibit[] {
@@ -69,15 +71,5 @@ export function themeCounts(rows: readonly Exhibit[]) {
 }
 
 export function filterExhibits(rows: readonly Exhibit[], theme: ThemeId | '', query = ''): Match[] {
-  const terms = motifKey(query).split(' ').filter(Boolean);
-  return rows.flatMap(item => {
-    if (theme === 'offen' && item.sides.length) return [];
-    const matches = item.sides.filter(side => !theme || side.tags.includes(theme));
-    if (theme !== 'offen' && !matches.length) return [];
-    const { note, series } = item;
-    const identity = motifKey(`${series.country} ${series.currency} ${series.name} ${note.denomination} ${note.year ?? ''}`);
-    const relevant = terms.filter(term => !identity.includes(term));
-    const selected = relevant.length ? matches.filter(side => relevant.every(term => motifKey(side.text).includes(term))) : matches;
-    return selected.length || (!matches.length && !relevant.length) ? [{ ...item, matches: selected }] : [];
-  });
+  return searchMotifs(indexMotifs(rows), theme, query).matches;
 }

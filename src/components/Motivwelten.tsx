@@ -2,7 +2,9 @@ import { useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { catalogMotif } from '../lib/catalogMotifs';
-import { filterExhibits, makeExhibits, sideLabel, themeCounts, themes } from '../lib/motifs';
+import { makeExhibits, sideLabel, themeCounts, themes } from '../lib/motifs';
+import { indexMotifs, searchMotifs } from '../lib/motif-search';
+import './Motivsuche.css';
 import type { Match, MotifSide } from '../lib/motifs';
 import { formatDenomination, labelKey } from '../lib/model';
 import type { Note, Series, Side } from '../lib/model';
@@ -65,7 +67,7 @@ function MotifSource({ motif }: { motif?: MotifSide }) {
     aria-label={`Katalogquelle: ${motif.source.name} (neuer Tab)`}>Katalogquelle <span aria-hidden="true">↗</span></a>;
 }
 type Open = (item: Match, side: Side | undefined, trigger: HTMLElement) => void;
-function Spotlight({ item, label, total, pick, open }: { item: Match; label: string; total: number; pick: () => void; open: Open }) {
+function Spotlight({ item, label, open }: { item: Match; label: string; open: Open }) {
   const { photos, error, retry } = usePhotos(item.note.id);
   const motif = motifShown(item, photos);
   const side = motif?.side ?? (photos?.front || !photos?.back ? 'front' : 'back');
@@ -80,10 +82,6 @@ function Spotlight({ item, label, total, pick, open }: { item: Match; label: str
         <button type="button" className="mw-open" aria-haspopup="dialog" onClick={event => open(item, motif?.side, event.currentTarget)}>
           In die Vitrine <Icon name="arrow" size={17} />
         </button>
-        {total > 1 && <button type="button" className="mw-shuffle" onClick={pick}>
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 4l4 4-4 4m0 0 4 4-4 4M2 8h4l8 8h8M2 16h4l8-8h8"/></svg>
-          Fund wechseln
-        </button>}
       </div>
       <MotifSource motif={motif} />
       {error && <button type="button" className="mw-shuffle" onClick={retry}>Foto erneut laden</button>}
@@ -120,17 +118,18 @@ export function Motivwelten({ series, notes }: { series: Series[]; notes: Note[]
   const viewer = useAlbumViewer();
   const [params, setParams] = useSearchParams();
   const theme = themes.find(item => item.id === params.get('thema'));
-  const query = (params.get('suche') ?? '').slice(0, 100);
+  const query = (params.get('suche') ?? '').slice(0, 120);
   const selection = theme?.id ?? '';
   const tag = (params.get('tag') ?? '').slice(0,40);
   const tags = useMemo(() => [...new Map(notes.flatMap(n => (n.tags ?? []).map(t => [labelKey(t), t] as const))).values()].sort((a,b) => a.localeCompare(b,'de')), [notes]);
   const exhibits = useMemo(() => makeExhibits(series, tag ? notes.filter(n => n.tags?.some(t => labelKey(t) === labelKey(tag))) : notes, catalogMotif), [series, notes, tag]);
   const counts = useMemo(() => themeCounts(exhibits), [exhibits]);
-  const results = useMemo(() => filterExhibits(exhibits, selection, query), [exhibits, selection, query]);
+
   const annotated = exhibits.length - (counts.get('offen') ?? 0);
   const displayTheme = theme ?? (annotated ? undefined : themes.find(item => item.id === 'offen'));
-  const show = displayTheme?.id === 'offen' && !selection ? filterExhibits(exhibits, 'offen', query) : results;
-  const [spot, setSpot] = useState<{ key: string; id: string }>();
+  const searchIndex = useMemo(() => indexMotifs(exhibits), [exhibits]);
+  const effectiveTheme = displayTheme?.id ?? '';
+  const { matches: show, similar, hint } = useMemo(() => searchMotifs(searchIndex, effectiveTheme, query), [searchIndex, effectiveTheme, query]);
   const [page, setPage] = useState<{ key: string; limit: number }>();
   const [expanded, setExpanded] = useState(false);
   const [active, setActive] = useState<{ id: string; side?: Side }>();
@@ -138,7 +137,7 @@ export function Motivwelten({ series, notes }: { series: Series[]; notes: Note[]
   const galleryRef = useRef<HTMLDivElement>(null);
   const key = `${selection}\u0000${query}\u0000${tag}`;
   const limit = page?.key === key ? page.limit : PER_PAGE;
-  const feature = (spot?.key === key ? show.find(n => n.note.id === spot.id) : undefined) ?? show[0];
+  const feature = show[0];
   const gallery = show.filter(n => n.note.id !== feature?.note.id);
   const activeItem = active && show.find(n => n.note.id === active.id);
   const color = displayTheme?.color ?? '#efc997';
@@ -157,18 +156,22 @@ export function Motivwelten({ series, notes }: { series: Series[]; notes: Note[]
     setActive(undefined);
     requestAnimationFrame(() => { if (lastTrigger.current?.isConnected) lastTrigger.current.focus({ preventScroll: true }); });
   }
-  function pick() {
-    const other = gallery[Math.floor(Math.random() * gallery.length)];
-    if (other) setSpot({ key, id: other.note.id });
-  }
   return <div className="mw" style={{ '--mw-accent': color } as CSSProperties}>
     <div className="mw-heading">
       <div><Link to={viewer?.path ?? '/'} className="mw-back"><Icon name="back" size={16} /> Meine Sammlung</Link>
         <h1>Motiv<span>welten</span><span className="mw-title-spark"><MotifMark name="symbole" size={31} /></span></h1>
         <p>Entdecke, was deine Scheine verbindet.</p>
       </div>
-      {Boolean(exhibits.length) && <div className="mw-search"><Icon name="search" size={19} />
-        <input type="search" value={query} maxLength={100} aria-label="Motive und Scheine suchen" placeholder="Motiv, Land oder Serie suchen" onChange={event => update('suche', event.target.value, true)} />
+      {Boolean(exhibits.length) && <div className="mw-search-box">
+        <div className="mw-search"><Icon name="search" size={19} />
+          <input type="search" value={query} maxLength={120} aria-label="Motive und Scheine suchen" placeholder="Motiv, Land oder Druckjahr …"
+            onChange={event => update('suche', event.target.value, true)} />
+        </div>
+        <details className="mw-search-help">
+          <summary>Suchbeispiele</summary>
+          <div>{['Vögel aus Brasilien', 'Brücken auf der Rückseite', '20 Euro', '1980–1989'].map(example =>
+            <button key={example} type="button" onClick={() => update('suche', example)}>{example}</button>)}</div>
+        </details>
       </div>}
     </div>
     {tags.length > 0 && <label className="mw-personal-tag">Meine Tags <select value={tags.find(t => labelKey(t) === labelKey(tag)) ?? ''} onChange={e => update('tag',e.target.value)}><option value="">Alle Tags</option>{tags.map(t => <option key={t}>{t}</option>)}</select>{tag && <button type="button" className="btn quiet compact" onClick={() => update('tag','')}>Tag zurücksetzen</button>}</label>}
@@ -191,8 +194,9 @@ export function Motivwelten({ series, notes }: { series: Series[]; notes: Note[]
       </aside>
       <div className="mw-main">
         <div className="mw-results-head"><h2>{displayTheme?.label ?? 'Alle Motive'}</h2><span role="status">{countLabel(show.length)}</span></div>
+        {similar && <p className="mw-search-feedback" role="status">Ähnliche Treffer · Schreibweise prüfen</p>}
         {feature ? <>
-          <Spotlight item={feature} label={displayTheme?.label ?? 'Alle Motive'} total={show.length} pick={pick} open={open} />
+          <Spotlight item={feature} label={displayTheme?.label ?? 'Alle Motive'} open={open} />
           <span className="sr-only" aria-live="polite">Im Rampenlicht: {exhibitLabel(feature)} · {info(feature)}</span>
           {!viewer && displayTheme?.id === 'offen' && <p className="mw-add-motif">Ergänze ein Motiv im <Link to={`/schein/${encodeURIComponent(feature.note.id)}`}>Scheinformular</Link>, damit es hier einem Thema zugeordnet werden kann.</p>}
           {gallery.length > 0 && <section className="mw-gallery" aria-label="Weitere Scheine">
@@ -204,7 +208,7 @@ export function Motivwelten({ series, notes }: { series: Series[]; notes: Note[]
               requestAnimationFrame(() => galleryRef.current?.querySelectorAll<HTMLButtonElement>('.mw-card-open')[nextIndex]?.focus());
             }}>Mehr Scheine anzeigen <span>({gallery.length - limit})</span></button>}
           </section>}
-        </> : <div className="mw-empty"><MotifMark size={35} /><h3>Keine passenden Scheine</h3><p>Probiere ein anderes Thema oder kürze deine Suche.</p>
+        </> : <div className="mw-empty"><MotifMark size={35} /><h3>Keine passenden Scheine</h3><p>{hint ?? 'Probiere ein anderes Thema oder kürze deine Suche.'}</p>
           <button type="button" className="mw-shuffle" onClick={() => setParams(new URLSearchParams())}>Filter zurücksetzen</button>
         </div>}
       </div>

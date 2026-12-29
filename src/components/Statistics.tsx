@@ -198,9 +198,6 @@ export function Statistics({ countries, loadedAt, photoRefs, owner, offline = fa
     const pool = selectedNotes(groups.flatMap(group => group.notes), facets).filter(note => !row.denomination || note.denomination === row.denomination);
     openContext(row.label, target, facets, pool, groups, row.metrics.total && !row.metrics.owned ? row.denomination : undefined);
   }
-  function discover() {
-    if (notes.length) openNote(notes[Math.floor(Math.random() * notes.length)], notes);
-  }
   function closeQuality() {
     const trigger = qualityView ? qualityTriggers.current[qualityView] : undefined;
     setQualityView(undefined);
@@ -215,10 +212,7 @@ export function Statistics({ countries, loadedAt, photoRefs, owner, offline = fa
         {readOnly ? <h2 className="ins-title">Statistik</h2> : <h1 className="ins-title">Statistik</h1>}
         <p className="ins-stamp">{offline ? 'Offline-Stand' : 'Datenstand'} · <time dateTime={new Date(loadedAt).toISOString()}>{stamp.format(loadedAt)}</time></p>
       </div>
-      {!noAlbum && <div className="ins-actions ins-screen">
-        <button className="ins-button" type="button" disabled={!notes.length} title={notes.length ? 'Zufälliges Exemplar aus dieser Auswahl' : 'Keine Exemplare in dieser Auswahl'} onClick={discover} aria-haspopup="dialog">Zufallsfund</button>
-        {!readOnly && <button type="button" className="ins-button" onClick={printView} title="Den aktuellen Statistikbereich als PDF speichern">Ansicht exportieren</button>}
-      </div>}
+      {!readOnly && !noAlbum && <div className="ins-actions ins-screen"><button type="button" className="ins-button" onClick={printView} title="Den aktuellen Statistikbereich als PDF speichern">Ansicht exportieren</button></div>}
     </div>
     {noAlbum ? <section className="ins-surface ins-empty"><h2>Das Album ist noch leer</h2><p>Mit dem ersten Schein oder Sammelziel entsteht hier deine Auswertung.</p>
       {!readOnly && <div className="ins-actions"><Link className="ins-button" to="/neu">Ersten Schein hinzufügen</Link>{!offline && <Link className="ins-button" to="/serie/neu">Sammelziel anlegen</Link>}</div>}</section> : <>

@@ -159,18 +159,11 @@ export function Atlas({ countries }: { countries: CountryGroup[] }) {
     }, { replace: true });
     setExpand(false);
   }
-  function surprise() {
-    const rest = areas.filter(area => area.id !== selected?.id);
-    if (rest.length) { pick(rest[Math.floor(Math.random() * rest.length)]); setSearch(''); }
-  }
   function listRows(items: AtlasArea[]) {
     return items.map(area => <li key={area.id}><button type="button" aria-pressed={area.id === selected?.id}
       onClick={() => pick(area)}><CountryFlag country={area.label} /><span>{area.label}</span><strong>{number(area.metrics.copies)}</strong></button></li>);
   }
   return <div className="atlas-page" role="region" aria-label="Weltkarte">
-    {areas.length > 1 && <div className="atlas-overview">
-      <button type="button" className="btn quiet compact" onClick={surprise}><span aria-hidden="true">✦</span> Zufallsfund</button>
-    </div>}
     <div className="atlas-layout">
       <MapStage areas={areas} selected={selected} pick={pick} />
     </div>
