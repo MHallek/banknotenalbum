@@ -1,6 +1,10 @@
 import { de } from './model.ts';
 import type { Note, Series, Side } from './model.ts';
 import { indexMotifs, searchMotifs, searchTopics } from './motif-search.ts';
+import { depictions } from './motif-depiction-data.ts';
+import type { MotifPerson } from './motif-depiction-data.ts';
+import { indexMeanings, normalizedMotif, semanticThemes } from './motif-vocabulary.ts';
+import type { SemanticIndex } from './motif-vocabulary.ts';
 
 export const themes = [
   { id: 'tiere', label: 'Tiere', color: '#f0ba80' },
@@ -16,8 +20,8 @@ export const themes = [
 ] as const;
 export type ThemeId = typeof themes[number]['id'];
 export const sideLabel = { front: 'Vorderseite', back: 'Rückseite' } as const;
-export type MotifText = { text: string; source?: { name: string; url: string } };
-export type MotifSide = MotifText & { side: Side; tags: ThemeId[] };
+export type MotifText = { text: string; source?: { name: string; url: string }; evidence?: readonly MotifPerson[] };
+export type MotifSide = MotifText & { side: Side; tags: ThemeId[]; meanings?: SemanticIndex };
 export type Exhibit = { note: Note; series: Series; sides: MotifSide[] };
 export type MotifLookup = (series: Series, value: string, side: Side) => MotifText | undefined;
 export type Match = Exhibit & { matches: MotifSide[] };
@@ -38,11 +42,53 @@ const words = {
   symbole: /^(?:flags?|symbols?|wappen|staatswappen|wappenschild|flagge|nationalflagge|siegel|emblem|symbol|ornament(?:e)?|rosette|rosetten|girlande|stern(?:e)?|sternbild|krone|fahne|adlerwappen|landkarte|weltkarte|europakarte|karte|geometrie|guilloche(?:n)?)$/u,
 } satisfies Partial<Record<ThemeId, RegExp>>;
 
-export function motifTags(text: string): ThemeId[] {
+export function motifTags(text: string, meanings = indexMeanings(text)): ThemeId[] {
   const tokens = motifKey(text).split(' ');
   const tags = (Object.keys(words) as (keyof typeof words)[]).filter(key => tokens.some(token => words[key].test(token)));
-  const combined = [...new Set([...tags, ...searchTopics(text)])];
+  const recognized = semanticThemes(meanings);
+  const combined = [...new Set([...[...tags, ...searchTopics(text)].filter(tag => tag !== 'menschen'), ...recognized])];
   return combined.length ? combined : ['weitere'];
+}
+
+const personNames = new Map<string, MotifPerson[]>();
+for (const series of depictions.values()) for (const sides of series.values()) for (const side of Object.values(sides)) {
+  for (const person of side.people) for (const name of person.names) {
+    if ((person.weight ?? 0) < 7) continue;
+    const key = normalizedMotif(name);
+    const list = personNames.get(key) ?? [];
+    list.push(person);
+    personNames.set(key, list);
+  }
+}
+const contextName = /\b(?:hologramm?|wasserzeichen|watermark|signatur|signature|unterschrift|zitat|quote|gewidmet|gestaltet von|designed by|von ihm|von ihr|benannt nach|mikroschrift)\b/u;
+function describesName(phrase: string, name: string) {
+  if (phrase === name) return true;
+  if (!phrase.startsWith(`${name} `)) return false;
+  const rest = phrase.slice(name.length + 1);
+  return /^(?:\d{4}(?: \d{4})?\b|vor\b|in uniform\b|mit (?:hut|brille|bart)\b|und\b)/u.test(rest);
+}
+function personalEvidence(text: string, onIssue: readonly MotifPerson[] = []): readonly MotifPerson[] {
+  const normalized = normalizedMotif(text);
+  if (contextName.test(normalized) || /\b(?:ohne|nicht|kein(?:e|er|en)?|without|not)\b/u.test(normalized)) return [];
+  // Prefixes must indicate a depiction, not merely an association to the person.
+  const forms = /\b(?:skulptur|statue|standbild|buste|bueste|kopf|bildnis|portrat|portraet|portrait)\b/u;
+  const possible = normalized.replace(/^(?:(?:das |ein |eine )?(?:portrat|portraet|portrait|bildnis|kopf|figur|statue|skulptur|buste|bueste)(?: (?:von|der|des|of))? )/u, '');
+  const catalogMatch = onIssue.filter(person => person.names.some(name => describesName(possible, normalizedMotif(name))));
+  if (catalogMatch.length) return catalogMatch;
+  // For a hand-entered photograph only recognize a verified full name if it is itself the motif.
+  // Don't carry a portrait/statue classification from an unrelated banknote to the user's photo.
+  const title = possible.replace(/(?: geboren)? \d{4}(?: \d{4})?$/u, '');
+  const entries = personNames.get(title);
+  if (!entries?.length) return [];
+  const gender = ['frau','mann'].find(g => entries.every(person => person.words.includes(g)));
+  if (!gender) return [];
+  const words = [gender, 'person'];
+  if (forms.test(normalized)) {
+    if (/\b(?:skulptur|statue|standbild)\b/u.test(normalized)) words.push('skulptur');
+    else if (/\b(?:buste|bueste)\b/u.test(normalized)) words.push('buste');
+    else if (!/\bkopf\b/u.test(normalized)) words.push('portrat');
+  }
+  return [{ names: [title], words, weight: words.includes('portrat') ? 10 : 8 }];
 }
 
 export function makeExhibits(series: readonly Series[], notes: readonly Note[], lookup: MotifLookup): Exhibit[] {
@@ -53,8 +99,13 @@ export function makeExhibits(series: readonly Series[], notes: readonly Note[], 
     const sides: MotifSide[] = [];
     for (const side of ['front', 'back'] as const) {
       const personal = (side === 'front' ? note.frontMotif : note.backMotif)?.trim();
-      const fact = personal ? { text: personal } : lookup(row, note.denomination, side);
-      if (fact?.text.trim()) sides.push({ ...fact, side, tags: motifTags(fact.text) });
+      const catalog = lookup(row, note.denomination, side);
+      const evidence = personal ? personalEvidence(personal, catalog?.evidence) : catalog?.evidence;
+      const fact: MotifText | undefined = personal ? { text: personal, evidence } : catalog;
+      if (fact?.text.trim()) {
+        const meanings = indexMeanings(fact.text, evidence);
+        sides.push({ ...fact, side, meanings, tags: motifTags(fact.text, meanings) });
+      }
     }
     return [{ note, series: row, sides }];
   }).sort((a, b) => (b.note.year ?? 0) - (a.note.year ?? 0)

@@ -128,7 +128,7 @@ export function Motivwelten({ series, notes }: { series: Series[]; notes: Note[]
   const annotated = exhibits.length - (counts.get('offen') ?? 0);
   const displayTheme = theme ?? (annotated ? undefined : themes.find(item => item.id === 'offen'));
   const searchIndex = useMemo(() => indexMotifs(exhibits), [exhibits]);
-  const effectiveTheme = displayTheme?.id ?? '';
+  const effectiveTheme = query.trim() && !theme ? '' : displayTheme?.id ?? '';
   const { matches: show, similar, hint, suggestions = [] } = useMemo(() => searchMotifs(searchIndex, effectiveTheme, query), [searchIndex, effectiveTheme, query]);
   const [page, setPage] = useState<{ key: string; limit: number }>();
   const [expanded, setExpanded] = useState(false);
@@ -204,7 +204,7 @@ export function Motivwelten({ series, notes }: { series: Series[]; notes: Note[]
               requestAnimationFrame(() => galleryRef.current?.querySelectorAll<HTMLButtonElement>('.mw-card-open')[nextIndex]?.focus());
             }}>Mehr Scheine anzeigen <span>({gallery.length - limit})</span></button>}
           </section>}
-        </> : <><div className="mw-empty"><MotifMark size={35} /><h3>Keine passenden Scheine</h3><p>{hint ?? (suggestions.length ? 'Zu deiner Suche gibt es keine Treffer. Darunter findest du verwandte Motive.' : 'Probiere ein anderes Thema oder kürze deine Suche.')}</p>
+        </> : <><div className="mw-empty"><MotifMark size={35} /><h3>Keine passenden Scheine</h3><p>{hint ?? (suggestions.length ? 'Zu deiner Suche gibt es keine Treffer. Darunter findest du verwandte Motive.' : (query.trim() ? "Die Suche nutzt Motivtexte und Katalogangaben. Reine Fotos ohne Motivangabe können nicht als Motivtreffer erscheinen." : 'Probiere ein anderes Thema oder kürze deine Suche.'))}</p>
           <button type="button" className="mw-shuffle" onClick={() => setParams(new URLSearchParams())}>Filter zurücksetzen</button>
         </div>
           {suggestions.length > 0 && <section className="mw-gallery" aria-label="Verwandte Motive">

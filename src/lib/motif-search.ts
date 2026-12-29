@@ -1,4 +1,7 @@
 import type { Side } from './model.ts';
+import { issueArea } from './atlas.ts';
+import { expandQueryName, indexMeanings, isPersonMeaning, motifConcept, nearbyMeaning, semanticAliases, themeForConcept } from './motif-vocabulary.ts';
+import type { SemanticIndex } from './motif-vocabulary.ts';
 import type { Exhibit, Match, MotifSide, ThemeId } from './motifs.ts';
 
 const normalize = (text: string) => text.toLowerCase().replace(/ß/g, 'ss').normalize('NFD').replace(/\p{M}/gu, '');
@@ -75,21 +78,35 @@ const keywordThemes: readonly [ThemeId, RegExp][] = [
 const topicOf = (word: string): ThemeId | undefined => Object.hasOwn(topicAliases, word) ? topicAliases[word] : undefined;
 const subtype = (family: string, word: string) => Object.hasOwn(narrow, family) && narrow[family].test(word);
 export function searchTopics(text: string) {
-  const words = tokenize(text);
-  return keywordThemes.filter(([, pattern]) => words.some(word => {
+  const words = tokenize(expandQueryName(normalize(text)));
+  const concepts = words.flatMap(word => { const concept = motifConcept(word); return concept ? themeForConcept(concept) : []; });
+  const legacy = keywordThemes.filter(([, pattern]) => words.some(word => {
     const key = aliases.get(german(word)) ?? word;
     if (pattern.test(key)) return true;
     return Object.keys(narrow).some(family => pattern.test(family) && subtype(family, word));
   })).map(([theme]) => theme);
+  return [...new Set([...concepts, ...legacy])];
 }
 const areaFamilies = [
   'deutschland|deutsch|deutsche|deutschen|deutscher|germany',
-  'vereinigtes konigreich|grossbritannien|united kingdom|uk|britisch|britische|britischen',
+  'vereinigtes konigreich|grossbritannien|united kingdom|uk|britisch|britische|britischen|britischer',
   'usa|vereinigte staaten|vereinigte staaten von amerika|united states|united states of america|us|amerikanisch|amerikanische|amerikanischen',
   'osterreich|oesterreich|austria|osterreichisch|osterreichische|osterreichischen',
   'schweiz|switzerland|schweizerisch|schweizerische|schweizer',
   'brasilien|brasil|brazil|brasilianisch|brasilianische|brasilianischen',
-  'chile|chilenisch|chilenische|chilenischen', 'argentinien|argentina|argentinisch|argentinische',
+  'chile|chilenisch|chilenische|chilenischen|chilenischer',
+  'agypten|aegypten|egypt|egipto|agyptisch|agyptische|agyptischen|agyptischer',
+  'danemark|daenemark|denmark|danisch|danische|danischen', 'norwegen|norway|norwegische|norwegisch',
+  'polen|poland|polnisch|polnische|polnischer', 'ungarn|hungary|ungarisch|ungarische',
+  'griechenland|greece|griechisch|griechische', 'portugal|portugiesisch|portugiesische',
+  'niederlande|netherlands|holland|niederlandisch|niederlandische', 'belgien|belgium|belgisch|belgische',
+  'rumanien|rumaenien|romania|rumanisch|rumanische', 'indien|india|indisch|indische',
+  'vietnam|viet nam|vietnamesisch|vietnamesische', 'singapur|singapore|singapurisch',
+  'hongkong|hong kong', 'taiwan|taiwanisch|taiwanische', 'philippinen|philippines|philippinisch',
+  'indonesien|indonesia|indonesisch|indonesische', 'sudkorea|suedkorea|south korea|sudkoreanisch',
+  'peru|peruanisch|peruanische', 'kolumbien|colombia|kolumbianisch|kolumbianische',
+  'marokko|morocco|marokkanisch|marokkanische', 'tunesien|tunisia|tunesisch|tunesische',
+  'israel|israelisch|israelische', 'irland|ireland|irisch|irische', 'argentinien|argentina|argentinisch|argentinische',
   'mexiko|mexico|mexikanisch|mexikanische', 'kanada|canada|kanadisch|kanadische',
   'australien|australia|australisch|australische', 'neuseeland|new zealand|neuseelandisch|neuseelandische',
   'japan|japanisch|japanische|japanischen', 'china|chinesisch|chinesische', 'thailand|thai|thailandisch|thailandische',
@@ -110,7 +127,7 @@ const currencies: readonly { keys: RegExp; name: RegExp; area?: RegExp }[] = [
   { keys: /^(?:brl|real|reais)$/u, name: /\b(?:real|reais|brl)\b/u },
   { keys: /^(?:jpy|yen)$/u, name: /\b(?:yen|jpy)\b/u },
   { keys: /^(?:thb|baht)$/u, name: /\b(?:baht|thb)\b/u },
-  { keys: /^(?:clp|chilenische pesos?)$/u, name: /\b(?:pesos?|clp)\b/u, area: /^chile$/u },
+  { keys: /^(?:clp|chilenisch(?:e[snr]?)? pesos?|peso chileno)$/u, name: /\b(?:pesos?|clp)\b/u, area: /^chile$/u },
   { keys: /^(?:mxn|mexikanische pesos?)$/u, name: /\b(?:pesos?|mxn)\b/u, area: /^(?:mexiko|mexico)$/u },
   { keys: /^(?:egp|agyptische[sn]? pfund)$/u, name: /\b(?:pfund|pounds?|egp)\b/u, area: /^(?:agypten|egypt)$/u },
   { keys: /^(?:cad|kanadische dollar)$/u, name: /\b(?:dollars?|cad)\b/u, area: /^(?:kanada|canada)$/u },
@@ -126,15 +143,20 @@ function lex(text: string): WordSet {
   return { line: ` ${words.join(' ')} `, words, set: new Set(words) };
 }
 function phrase(set: WordSet, value: string) { return set.line.includes(` ${value} `); }
+const englishAreas = new Intl.DisplayNames(['en'], { type: 'region', fallback: 'none' });
+const germanAreas = new Intl.DisplayNames(['de'], { type: 'region', fallback: 'none' });
 function areaLabels(country: string) {
   const label = wordKey(country);
-  return new Set([label, ...(areaFamilies.find(group => group.includes(label)) ?? [])]);
+  const code = issueArea(country).code;
+  const labels = [label, ...(code ? [wordKey(germanAreas.of(code) ?? ''), wordKey(englishAreas.of(code) ?? '')] : [])].filter(Boolean);
+  return new Set([...labels, ...(areaFamilies.find(group => group.some(key => labels.includes(key))) ?? [])]);
 }
 
-type Indexed = { item: Exhibit; area: ReadonlySet<string>; currency: WordSet; series: WordSet; tags: WordSet[]; sides: { side: MotifSide; text: WordSet }[] };
+type Indexed = { item: Exhibit; area: ReadonlySet<string>; currency: WordSet; series: WordSet; tags: WordSet[]; sides: { side: MotifSide; text: WordSet; names: WordSet[]; meanings: SemanticIndex }[] };
 export function indexMotifs(items: readonly Exhibit[]) {
   const entries: Indexed[] = items.map(item => ({ item, area: areaLabels(item.series.country), currency: lex(item.series.currency),
-    series: lex(item.series.name), tags: (item.note.tags ?? []).map(lex), sides: item.sides.map(side => ({ side, text: lex(side.text) })) }));
+    series: lex(item.series.name), tags: (item.note.tags ?? []).map(lex), sides: item.sides.map(side => ({ side, text: lex(side.text), meanings: side.meanings ?? indexMeanings(side.text, side.evidence),
+      names: (side.evidence ?? []).flatMap(row => row.names.map(lex)) })) }));
   const areas = new Set([...areaFamilies.flat(), ...entries.flatMap(entry => [...entry.area])]);
   const countryStarts = new Map<string, string[]>();
   const currencyStarts = new Map<string, string[]>();
@@ -153,7 +175,7 @@ export function indexMotifs(items: readonly Exhibit[]) {
   return { entries, countryStarts, currencyStarts };
 }
 type Index = ReturnType<typeof indexMotifs>;
-const stop = new Set('ich du mir mich bitte zeig zeige zeigen such suche suchen finde finden wo welche welcher welches was wer alle denen dessen deren darauf sich ist sind hat haben ein eine einen einem einer der die das den dem des im in mit auf und an aus von vom zum zur von jahre jahr jahren druckjahr banknote banknoten schein scheine scheinen geldschein geldscheine geldscheinen abgebildet zu sehen please show me where with from of on the a an note notes banknotes banknote motif motiv motive vorne hinten front back ruckseite rueckseite vorderseite'.split(' '));
+const stop = new Set('ich du mir mich bitte zeig zeige zeigen such suche suchen finde finden wo welche welcher welches was wer alle denen dessen deren darauf sich ist sind hat haben ein eine einen einem einer der die das den dem des im in mit auf und an aus von vom zum zur von jahre jahr jahren druckjahr gedruckt banknote banknoten schein scheine scheinen geldschein geldscheine geldscheinen abgebildet zu sehen please show me where with from of on the a an note notes banknotes banknote featuring depicting showing depicts with motif motifs motiv motive abbildung abbildungen zeigt zeigen drauf vorne hinten front back ruckseite rueckseite vorderseite'.split(' '));
 function decimalWord(text: string) {
   // A dot followed by three digits is the German grouping convention.
   const raw = /^\d{1,3}(?:\.\d{3})+(?:,\d+)?$/u.test(text) ? text.replace(/\./g, '') : text;
@@ -161,9 +183,9 @@ function decimalWord(text: string) {
   const decimals = fraction.replace(/0+$/u, '');
   return `${whole.replace(/^0+(?=\d)/u, '')}${decimals ? `.${decimals}` : ''}`;
 }
-type Term = { literal: string; quoted?: true };
+type Term = { literal: string; quoted?: true; concept?: string; typo?: string };
 type Plan = { input: boolean; side?: Side; unannotated?: true; from: number; to: number; values: string[]; areas: string[]; currencies: string[]; terms: Term[][]; hint?: string };
-const sidePattern = /\b(?:(?:(?:auf|an|von) (?:der|die) )?(vorderseite|ruckseite|rueckseite)|vorne|vorn|hinten|frontseite|backside)\b/gu;
+const sidePattern = /\b(?:(?:(?:auf|an|von) (?:der|die) )?(vorderseite|ruckseite|rueckseite)|vorne|vorn|hinten|frontseite|backside|obverse|reverse|front|back|anverso|reverso|recto|verso)\b/gu;
 const compareLang = new Intl.Collator('de', { sensitivity: 'base', numeric: true });
 function fromQuery(index: Index, input: string): Plan {
   const plan: Plan = { input: Boolean(input.trim()), from: 1, to: 9999, values: [], areas: [], currencies: [], terms: [[]] };
@@ -175,7 +197,8 @@ function fromQuery(index: Index, input: string): Plan {
     return ` ${key} `;
   }
   raw = raw.replace(/"([^"\n]+)"/gu, (_, value: string) => hold(wordKey(value)));
-  const sides = Array.from(raw.matchAll(sidePattern), (match): Side => /vorder|vorn|front/u.test(match[0]) ? 'front' : 'back');
+  raw = expandQueryName(raw);
+  const sides = Array.from(raw.matchAll(sidePattern), (match): Side => /(?:vorder|vorn|front|obverse|anverso|\brecto\b)/u.test(match[0]) ? 'front' : 'back');
   if (new Set(sides).size > 1 || /\b(?:beidseitig|beide[n]? seiten)\b/u.test(raw)) plan.hint = 'Suche jeweils auf der Vorder- oder Rückseite. Du kannst „vorn“ oder „hinten“ dazuschreiben.';
   plan.side = sides[0];
   raw = raw.replace(sidePattern, ' ');
@@ -234,7 +257,11 @@ function fromQuery(index: Index, input: string): Plan {
     }
     previous = token;
   }
-  plan.terms = plan.terms.filter(group => group.length);
+  plan.terms = plan.terms.filter(group => group.length).map(group => group.map(term => {
+    if (term.quoted) return term;
+    const concept = motifConcept(term.literal);
+    return { ...term, concept, typo: concept ? undefined : nearestConcept(term.literal) };
+  }));
   const hasTerms = plan.terms.length || plan.areas.length || plan.currencies.length || plan.values.length || plan.side || plan.unannotated || plan.from !== 1 || plan.to !== 9999;
   if (plan.input && !hasTerms && !plan.hint) plan.hint = 'Gib ein Motiv, ein Land, einen Nennwert oder ein Druckjahr ein.';
   if (plan.from > plan.to || new Set(plan.values).size > 1) plan.hint = 'Diese Angaben widersprechen sich. Prüfe Nennwert und Druckjahr.';
@@ -249,6 +276,23 @@ function oneEdit(a: string, b: string) {
   while (i < a.length && a[i] === b[i]) i++;
   if (a.length !== b.length) return a.slice(i) === b.slice(i + 1);
   return a.slice(i + 1) === b.slice(i + 1) || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+}
+function nearestConcept(word: string) {
+  if (word.length < 4 || !/^[a-z]+$/u.test(word)) return undefined;
+  const swapped = new Set<string>();
+  for (let n = 0; n < word.length - 1; n++) {
+    if (word[n] === word[n + 1]) continue;
+    const alternative = motifConcept(word.slice(0, n) + word[n + 1] + word[n] + word.slice(n + 2));
+    if (alternative) swapped.add(alternative);
+  }
+  if (swapped.size) return swapped.size === 1 ? [...swapped][0] : undefined;
+  let found: string | undefined;
+  for (const [alias, concept] of semanticAliases) {
+    if (alias.length < 5 || !oneEdit(word, alias)) continue;
+    if (found && found !== concept) return undefined;
+    found = concept;
+  }
+  return found;
 }
 function wordScore(term: Term, set: WordSet, allowPrefix: boolean, fuzzy: boolean) {
   if (term.quoted || term.literal.includes(' ')) return phrase(set, term.literal) ? 4 : 0;
@@ -270,31 +314,46 @@ function currencyMatches(row: Indexed, value: string) {
   const rule = currencies.find(item => item.keys.test(value));
   return !!rule && rule.name.test(row.currency.words.join(' ')) && (!rule.area || [...row.area].some(area => rule.area!.test(area)));
 }
-function score(row: Indexed, side: Indexed['sides'][number] | undefined, terms: Term[], fuzzy: boolean) {
-  let quality = 4;
-  let total = 0;
-  const exactSequence = !!side && terms.length > 1 && phrase(side.text, terms.map(term => term.literal).join(' '));
-  for (const [i, term] of terms.entries()) {
-    let points = side ? wordScore(term, side.text, i === terms.length - 1, fuzzy) : 0;
-    const mood = topicOf(term.literal);
-    if (!term.quoted && mood && side?.side.tags.includes(mood)) points = Math.max(3, points);
-    // A word known as a motif on a different side must not slip in via the series title or tags.
-    const differentSide = !points && row.sides.some(other => other !== side && (
-      wordScore(term, other.text, false, false) >= 3 || (!term.quoted && mood && other.side.tags.includes(mood))
-    ));
-    const meta = differentSide ? 0 : Math.max(wordScore(term, row.series, false, false), ...row.tags.map(tag => wordScore(term, tag, false, false)));
-    if (!points && !meta) return 0;
-    quality = Math.min(quality, points || meta);
-    total += points ? points * 3 : meta;
+function sideWordScore(side: Indexed['sides'][number], term: Term, prefix: boolean, fuzzy: boolean) {
+  if (term.concept) {
+    const meaning = side.meanings.get(term.concept);
+    if (meaning) return meaning * 3 + (side.text.set.has(term.literal) ? 2 : 0);
+    if (isPersonMeaning(term.concept) || !topicOf(term.literal)) return 0;
+    return side.side.tags.includes(topicOf(term.literal)!) ? 12 : 0;
   }
-  return quality * 10000 + (exactSequence ? 1000 : 0) + total;
+  if (fuzzy && term.typo && side.meanings.has(term.typo)) return 3;
+  const text = wordScore(term, side.text, prefix, fuzzy);
+  const names = Math.max(0, ...side.names.map(name => wordScore(term, name, prefix, fuzzy)));
+  const literal = Math.max(text, names);
+  const theme = !term.quoted && topicOf(term.literal);
+  return theme && side.side.tags.includes(theme) ? Math.max(14, literal * 7) : literal * 7;
 }
+function score(row: Indexed, side: Indexed['sides'][number] | undefined, terms: Term[], fuzzy: boolean, lockedSide = false) {
+  let minimum = 100;
+  let total = 0;
+  const exactSequence = !!side && terms.length > 1 && (phrase(side.text, terms.map(term => term.literal).join(' '))
+    || side.names.some(name => phrase(name, terms.map(term => term.literal).join(' '))));
+  for (const [i, term] of terms.entries()) {
+    const points = side ? sideWordScore(side, term, !term.concept && i === terms.length - 1, fuzzy) : 0;
+    // A tag or series name is not an image annotation (especially for an explicit side or a depicted person).
+    const differentSide = !points && row.sides.some(other => other !== side && sideWordScore(other, term, false, false) >= 14);
+    const personQuery = !!term.concept && isPersonMeaning(term.concept);
+    const meta = differentSide || personQuery || (lockedSide && !!term.concept) || (fuzzy && !!term.typo)
+      ? 0 : Math.max(wordScore(term, row.series, false, false), ...row.tags.map(tag => wordScore(term, tag, false, false)));
+    if (!points && !meta) return 0;
+    // Keep each requested term meaningful; prioritize the weakest part of a compound query.
+    minimum = Math.min(minimum, points || meta);
+    total += points || meta;
+  }
+  return minimum * 10000 + (exactSequence ? 500 : 0) + total;
+}
+
 function sideHits(row: Indexed, plan: Plan, theme: ThemeId | '', fuzzy: boolean): { matches: MotifSide[]; value: number } | undefined {
   const allowed = row.sides.filter(({ side }) => (!plan.side || side.side === plan.side) && (!theme || side.tags.includes(theme)));
   if ((theme === 'offen' || plan.unannotated) && row.sides.length) return undefined;
   if ((plan.side || (theme && theme !== 'offen')) && !allowed.length) return undefined;
   if (!plan.terms.length) return { matches: allowed.map(x => x.side), value: 1 };
-  const candidate = (side?: Indexed['sides'][number]) => Math.max(...plan.terms.map(terms => score(row, side, terms, fuzzy)));
+  const candidate = (side?: Indexed['sides'][number]) => Math.max(...plan.terms.map(terms => score(row, side, terms, fuzzy, !!plan.side)));
   const scored = allowed.map(x => ({ side: x.side, value: candidate(x) })).filter(x => x.value > 0).sort((a, b) => b.value - a.value);
   if (scored.length) return { matches: scored.filter(x => x.value === scored[0].value).map(x => x.side), value: scored[0].value };
   if (allowed.length || plan.side) return undefined;
@@ -302,16 +361,7 @@ function sideHits(row: Indexed, plan: Plan, theme: ThemeId | '', fuzzy: boolean)
   return value ? { matches: [], value } : undefined;
 }
 
-// Vorschläge sind bewusst getrennt von Treffern. Es werden keine Bildinhalte abgeleitet.
-const relatedFamilies = [
-  /^(?:lowe|jaguar|tiger|leopard|puma|gepard|panther)(?:n|e|en|s)?$/u,
-  /^(?:auto|automobil|kraftwagen|wagen|oldtimer|bus|lastwagen|lkw|taxi|kutsche|strassenbahn|car|truck)(?:s|e|en)?$/u,
-  /^(?:zug|lokomotive|eisenbahn|dampflok|bahn|train|railway)(?:e|en|s)?$/u,
-] as const;
-function relatedWord(word: string) {
-  const key = german(word);
-  return aliases.get(key) ?? key;
-}
+// Vorschläge sind bewusst getrennt von Treffern. Harte Filter werden nie gelockert.
 function thematicSuggestions(eligible: Indexed[], plan: Plan, theme: ThemeId | ''): Match[] {
   if (plan.unannotated || theme === 'offen') return [];
   const branches = plan.terms.map(terms => {
@@ -328,12 +378,12 @@ function thematicSuggestions(eligible: Indexed[], plan: Plan, theme: ThemeId | '
         let value = 0;
         let relaxed = false;
         for (const { term, topics } of branch) {
-          const exact = score(row, side, [term], false);
+          const exact = score(row, side, [term], false, !!plan.side);
           if (exact) { value += 40; continue; }
-          const family = relatedFamilies.find(pattern => pattern.test(relatedWord(term.literal)));
-          const close = topics.length > 0 && family && side.text.words.some(word => family.test(relatedWord(word)));
-          if (!close && !topics.some(topic => side.side.tags.includes(topic))) { value = 0; break; }
-          value += close ? 12 : 1;
+          const close = term.concept ? nearbyMeaning(term.concept, side.meanings) : 0;
+          const keepSeparate = !!term.concept && isPersonMeaning(term.concept);
+          if (!close && (keepSeparate || !topics.some(topic => side.side.tags.includes(topic)))) { value = 0; break; }
+          value += close || 1;
           relaxed = true;
         }
         if (relaxed && value > best) { best = value; match = side.side; }
@@ -358,7 +408,7 @@ export function searchMotifs(index: Index, theme: ThemeId | '', query = ''): { m
     || compareLang.compare(a.entry.series.country, b.entry.series.country) || compareLang.compare(a.entry.note.id, b.entry.note.id) : 0));
   const strict = run(false);
   if (strict.length) return { matches: strict.map(x => x.entry), similar: false };
-  const corrected = plan.terms.some(terms => terms.some(word => !word.quoted && word.literal.length >= 5)) ? run(true) : [];
+  const corrected = plan.terms.some(terms => terms.some(word => !word.quoted && (word.typo || word.literal.length >= 5))) ? run(true) : [];
   if (corrected.length) return { matches: corrected.map(x => x.entry), similar: true };
   return { matches: [], similar: false, suggestions: thematicSuggestions(eligible, plan, theme) };
 }
