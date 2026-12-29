@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { usePhotos } from '../lib/usePhotos';
 import { formatDenomination } from '../lib/model';
 import type { Note, Series, Side } from '../lib/model';
+import type { PosterEntry } from '../lib/poster';
 import { Icon } from './ui';
 import { useVitrinePhoto, VitrineOrbit } from './VitrineOrbit';
 import type { OrbitControls, VitrinePhoto } from './VitrineOrbit';
@@ -99,15 +100,24 @@ function LightTable({ note, tableId, initialSide, front, back }: {
   </>;
 }
 
-export function Vitrine({ notes, startId, startSide, series, close }: { notes: readonly Note[]; startId: string; startSide?: Side; series: Series; close: () => void }) {
+type VitrineProps = { startId: string; startSide?: Side; close: () => void } & (
+  { notes: readonly Note[]; series: Series; tour?: never } |
+  { notes?: never; series?: never; tour: readonly PosterEntry[] }
+);
+
+export function Vitrine({ notes, startId, startSide, series, tour, close }: VitrineProps) {
   const viewer = useAlbumViewer();
   const dialog = useRef<HTMLDialogElement>(null);
   const backdropPress = useRef<{ id: number; x: number; y: number; released?: boolean } | null>(null);
   const headingId = useId();
   const tableId = useId();
   const [activeId, setActiveId] = useState(startId);
-  const index = Math.max(0, notes.findIndex(note => note.id === activeId));
-  const note = notes[index];
+  const count = tour?.length ?? notes?.length ?? 0;
+  const index = Math.max(0, tour
+    ? tour.findIndex(entry => entry.note.id === activeId)
+    : (notes?.findIndex(note => note.id === activeId) ?? -1));
+  const note = tour ? tour[index]?.note : notes?.[index];
+  const activeSeries = tour ? tour[index]?.series : series;
   const { photos, error, retry } = usePhotos(note?.id);
   const front = useVitrinePhoto(photos?.front);
   const back = useVitrinePhoto(photos?.back);
@@ -123,6 +133,7 @@ export function Vitrine({ notes, startId, startSide, series, close }: { notes: r
   const waiting = !error && (photos === undefined || front === undefined || back === undefined);
   const pending = waiting || Boolean(error);
   const focusAfterLoad = useRef<'prev' | 'next' | 'close'>('close');
+  const showNavigation = !pending || Boolean(tour && (error || focusAfterLoad.current !== 'close'));
 
   useEffect(() => {
     const el = dialog.current;
@@ -134,9 +145,10 @@ export function Vitrine({ notes, startId, startSide, series, close }: { notes: r
   useEffect(() => {
     const el = dialog.current;
     if (!el?.open || (el.contains(document.activeElement) && document.activeElement !== el)) return;
-    const target = pending ? (error ? el.querySelector<HTMLButtonElement>('.vitrine-retry') : el) :
-      el.querySelector<HTMLButtonElement>(focusAfterLoad.current === 'prev' ? '.vitrine-pagination button:first-child' :
-        focusAfterLoad.current === 'next' ? '.vitrine-pagination button:last-child' : '.vitrine-close');
+    const navigation = focusAfterLoad.current === 'prev' ? '.vitrine-pagination button:first-child' :
+      focusAfterLoad.current === 'next' ? '.vitrine-pagination button:last-child' : undefined;
+    const target = (navigation ? el.querySelector<HTMLButtonElement>(navigation) : null) ??
+      (pending ? (error ? el.querySelector<HTMLButtonElement>('.vitrine-retry') : el) : el.querySelector<HTMLButtonElement>('.vitrine-close'));
     target?.focus({ preventScroll: true });
   }, [pending, error]);
 
@@ -167,8 +179,8 @@ export function Vitrine({ notes, startId, startSide, series, close }: { notes: r
     backdropPress.current = press && isBackdrop(event) ? { ...press, released: true } : null;
   }
   function step(delta: number) {
-    const next = notes[index + delta];
-    if (!pending && next) {
+    const next = tour ? tour[index + delta]?.note : notes?.[index + delta];
+    if (showNavigation && next) {
       focusAfterLoad.current = delta < 0 ? 'prev' : 'next';
       setActiveId(next.id);
     }
@@ -180,7 +192,7 @@ export function Vitrine({ notes, startId, startSide, series, close }: { notes: r
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
       const delta = event.key === 'ArrowLeft' ? -1 : 1;
-      if (notes[index + delta] && event.target instanceof Element && event.target.closest('.vitrine-tools, .vitrine-orbit')) {
+      if (index + delta >= 0 && index + delta < count && event.target instanceof Element && event.target.closest('.vitrine-tools, .vitrine-orbit')) {
         // Beim Blattwechsel wird der Leuchttisch neu aufgebaut. Den Fokus im Dialog halten.
         dialog.current?.querySelector<HTMLButtonElement>('.vitrine-pagination button')?.focus();
       }
@@ -188,7 +200,7 @@ export function Vitrine({ notes, startId, startSide, series, close }: { notes: r
     }
   }
 
-  if (!note) return null;
+  if (!note || !activeSeries) return null;
 
   return <dialog ref={dialog} className={pending ? 'vitrine vitrine-pending' : 'vitrine'}
     style={pending ? undefined : palette} aria-labelledby={pending ? undefined : headingId}
@@ -213,9 +225,9 @@ export function Vitrine({ notes, startId, startSide, series, close }: { notes: r
     </div> : <>
       <header className="vitrine-header">
         <div>
-          <p className="vitrine-kicker"><Icon name="album" size={17} /> Sammlervitrine</p>
-          <h2 id={headingId}>{formatDenomination(note.denomination)} <span>{series.currency}</span></h2>
-          <p className="vitrine-origin">{series.country} · {series.name}</p>
+          <p className="vitrine-kicker"><Icon name="album" size={17} /> {tour ? 'Bilderwand-Rundgang' : 'Sammlervitrine'}</p>
+          <h2 id={headingId}>{formatDenomination(note.denomination)} <span>{activeSeries.currency}</span></h2>
+          <p className="vitrine-origin">{activeSeries.country} · {activeSeries.name}</p>
         </div>
         <button type="button" className="vitrine-close" aria-label="Vitrine schließen" onClick={dismiss}>
           <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round">
@@ -225,18 +237,18 @@ export function Vitrine({ notes, startId, startSide, series, close }: { notes: r
       </header>
       <LightTable key={note.id} note={note} tableId={tableId} initialSide={note.id === startId ? startSide : undefined}
         front={front ?? null} back={back ?? null} />
-      <footer className="vitrine-footer">
-        <div className="vitrine-pagination" role="group" aria-label="In der Serie blättern">
+    </>}
+    {showNavigation && <footer className="vitrine-footer">
+        <div className="vitrine-pagination" role="group" aria-label={tour ? 'In der Bilderwand blättern' : 'In der Serie blättern'}>
           <button type="button" aria-label="Vorheriger Schein" aria-disabled={index === 0} onClick={() => step(-1)}>
             <span className="vitrine-prev"><Icon name="arrow" size={19} /></span>
           </button>
-          <span className="vitrine-count" aria-live="polite">{index + 1} / {notes.length}<span className="sr-only"> Scheine</span></span>
-          <button type="button" aria-label="Nächster Schein" aria-disabled={index === notes.length - 1} onClick={() => step(1)}>
+          <span className="vitrine-count" aria-live="polite" aria-atomic="true">{index + 1} / {count}<span className="sr-only"> Scheine</span></span>
+          <button type="button" aria-label="Nächster Schein" aria-disabled={index === count - 1} onClick={() => step(1)}>
             <Icon name="arrow" size={19} />
           </button>
         </div>
-        {!viewer && <Link to={`/schein/${note.id}`} onClick={dismiss} className="vitrine-edit">Schein bearbeiten <Icon name="arrow" size={15} /></Link>}
-      </footer>
-    </>}
+        {!pending && !viewer && <Link to={`/schein/${note.id}`} onClick={dismiss} className="vitrine-edit">Schein bearbeiten <Icon name="arrow" size={15} /></Link>}
+      </footer>}
   </dialog>;
 }

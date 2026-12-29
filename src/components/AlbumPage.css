@@ -86,3 +86,16 @@
   .album-series-head { grid-template-columns:minmax(0,1fr); }
   .album-series-origin .country-flag { print-color-adjust:exact; }
 }
+
+/* The first range interaction changes content, not the size of its controls. */
+.album-calm .album-filter-reserved { visibility:hidden; }
+.album-calm .album-year-copy { flex-wrap:nowrap; }
+.album-calm .album-year-copy strong { flex:0 0 4ch; text-align:end; white-space:nowrap; }
+.album-calm .album-year-feedback { container:album-year-feedback / inline-size; display:flex; flex-wrap:wrap; align-items:center; gap:.15rem .7rem; }
+.album-calm .album-year-actions { display:flex; flex:none; align-items:center; gap:.3rem; }
+.album-calm .album-year-actions > button { white-space:nowrap; }
+.album-calm .album-match-status { color:var(--muted); font-size:.8rem; line-height:1.3; min-block-size:1.3em; }
+.album-calm .album-match-status:empty::before { content:'\00a0'; }
+@container album-year-feedback (max-width:23rem) {
+  .album-calm .album-match-status { flex-basis:100%; }
+}

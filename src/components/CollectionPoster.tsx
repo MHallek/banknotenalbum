@@ -28,9 +28,10 @@ function usePosterImage(blob?: Blob) {
     broken: Boolean(resolved && resolved.ratio === undefined), setStatus };
 }
 
-type OpenPoster = (entry: PosterEntry, startSide?: Side) => void;
+type OpenTile = (entry: PosterEntry, startSide?: Side) => void;
+type OpenPoster = (entry: PosterEntry, startSide: Side | undefined, sequence: readonly PosterEntry[]) => void;
 
-function PosterTile({ entry, showBack, delay, open }: { entry: PosterEntry; showBack: boolean; delay?: number; open: OpenPoster }) {
+function PosterTile({ entry, showBack, delay, open }: { entry: PosterEntry; showBack: boolean; delay?: number; open: OpenTile }) {
   const { note, series } = entry;
   const { ref, visible } = useThumbnail();
   const { photos, error } = usePhotos(visible ? note.id : undefined);
@@ -53,7 +54,10 @@ function PosterTile({ entry, showBack, delay, open }: { entry: PosterEntry; show
   } as CSSProperties : undefined;
   return <button ref={ref} type="button" className="note-poster-tile" style={tileStyle} aria-haspopup="dialog"
     aria-label={`${name} – Vitrine öffnen`} title={name} data-poster-id={paired ? note.id : undefined}
-    onClick={() => open(entry, displayBack && !moving ? 'back' : undefined)}>
+    onClick={event => {
+      event.currentTarget.focus({ preventScroll: true });
+      open(entry, displayBack && !moving ? 'back' : undefined);
+    }}>
     <span className="note-poster-tile-lift" aria-hidden="true">
       <span className="note-poster-turn" data-reverse={displayBack || undefined} data-turning={moving || undefined} style={motion}>
         <span className="note-poster-face">{front.url && <img alt="" src={front.url} draggable={false}
@@ -80,6 +84,7 @@ export function CollectionPoster({ entries, open }: { entries: readonly PosterEn
   const [turnPlan, setTurnPlan] = useState<ReadonlyMap<string, number>>();
   const ordered = useMemo(() => sortPoster(entries, sort), [entries, sort]);
   const canTurn = entries.some(entry => entry.paired);
+  const openTile: OpenTile = (entry, side) => open(entry, side, ordered);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   function turn() {
@@ -117,7 +122,7 @@ export function CollectionPoster({ entries, open }: { entries: readonly PosterEn
       </div>
     </div>
     <div className="note-poster-grid" ref={grid}>
-      {ordered.slice(0, limit).map(entry => <PosterTile key={entry.note.id} entry={entry} showBack={back} delay={turnPlan?.get(entry.note.id)} open={open} />)}
+      {ordered.slice(0, limit).map(entry => <PosterTile key={entry.note.id} entry={entry} showBack={back} delay={turnPlan?.get(entry.note.id)} open={openTile} />)}
     </div>
     {ordered.length > limit && <button type="button" className="note-poster-more" onClick={() => setLimit(value => value + PAGE_SIZE)}>
       Mehr Scheine <small>{limit} / {ordered.length}</small>

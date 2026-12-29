@@ -15,6 +15,7 @@ import './AlbumPage.css';
 import { CountryIndex } from './CountryIndex';
 import { CollectionPoster } from './CollectionPoster';
 import { buildPoster } from '../lib/poster';
+import type { PosterEntry } from '../lib/poster';
 import type { PhotoRef } from '../lib/collection-tools';
 import { isUnassigned } from '../lib/series-assignment';
 import { Vitrine } from './Vitrine';
@@ -77,7 +78,10 @@ function MissingCard({ series, value }: { series: Series; value: string }) {
 
 export function Album({ countries, onboarded, photoRefs, device }: { countries: CountryGroup[]; onboarded: boolean; photoRefs?: readonly PhotoRef[]; device?: AlbumOffline }) {
   const viewer = useAlbumViewer();
-  const [vitrine, setVitrine] = useState<{ seriesId: string; startId: string; wall?: true; startSide?: Side } | null>(null);
+  const [vitrine, setVitrine] = useState<
+    { startId: string; seriesId: string; tour?: never; startSide?: never } |
+    { startId: string; seriesId?: never; tour: readonly PosterEntry[]; startSide?: Side } | null
+  >(null);
   const poster = useMemo(() => photoRefs ? buildPoster(countries, photoRefs) : [], [countries, photoRefs]);
   const [infoCountry, setInfoCountry] = useState<string>();
   const [busy, setBusy] = useState(false);
@@ -136,15 +140,13 @@ export function Album({ countries, onboarded, photoRefs, device }: { countries: 
     ...(searching ? [{ label: `Suche: ${search.trim()}`, clear: { suche: '' } }] : []),
     ...(ownedOnly ? [{ label: 'Nur vorhandene Scheine', clear: { ansicht: '' } }] : []),
     ...(incomplete ? [{ label: 'Unvollständige Serien', clear: { luecken: '' } }] : []),
-    ...(year !== undefined ? [{ label: `Druckjahr ${year}`, clear: { jahr: '' } }] : []),
     ...(order !== 'standard' ? [{ label: `Sortierung: ${order === 'luecken' ? 'Lücken' : order === 'name' ? 'Name' : 'Fortschritt'}`, clear: { sort: '' } }] : []),
   ];
-  const wallSeries = vitrine?.wall ? countries.flatMap(row => row.currencies.flatMap(currency => currency.series))
+  const yearActive = year !== undefined;
+  const hasFilters = yearActive || filters.length > 0;
+  const showCount = searching || yearActive;
+  const vitrineGroup = vitrine && !vitrine.tour ? filtered.flatMap(row => row.currencies.flatMap(currency => currency.series))
     .find(group => group.series.id === vitrine.seriesId) : undefined;
-  const vitrineGroup = vitrine && !vitrine.wall ? filtered.flatMap(row => row.currencies.flatMap(currency => currency.series))
-    .find(group => group.series.id === vitrine.seriesId) : undefined;
-  const vitrineSeries = wallSeries?.series ?? vitrineGroup?.series;
-  const vitrineNotes = wallSeries?.notes ?? vitrineGroup?.owned ?? [];
   const resultCount = filtered.reduce((count, row) => count + row.currencies.reduce((sum, currency) =>
     sum + currency.series.reduce((total, group) => total + group.owned.length, 0), 0), 0);
 
@@ -216,7 +218,7 @@ export function Album({ countries, onboarded, photoRefs, device }: { countries: 
             {years.length > 0 && <div className="album-year-bar">
               <div className="album-year-copy">
                 {years.length > 1 ? <label htmlFor={yearInput}>Druckjahr</label> : <span>Druckjahr</span>}
-                {year !== undefined && <strong>{year}</strong>}
+                <strong className={yearActive ? undefined : 'album-filter-reserved'} aria-hidden="true">{year ?? '0000'}</strong>
               </div>
               {years.length > 1 ? <div className="album-year-scale">
                 <input id={yearInput} type="range" min={-1} max={years.length - 1} step={1} value={year === undefined ? -1 : Math.max(0, yearIndex)}
@@ -233,12 +235,24 @@ export function Album({ countries, onboarded, photoRefs, device }: { countries: 
             </div>}
           </div>
           {filters.length > 0 && <div className="album-tool-row" aria-label="Aktive Filter">
-            {filters.map(filter => <button key={filter.label} className="album-filter-chip" type="button" onClick={() => updateFilters(filter.clear)}
+            {filters.map(filter => <button key={Object.keys(filter.clear)[0]} className="album-filter-chip" type="button" onClick={() => updateFilters(filter.clear)}
               aria-label={`Filter ${filter.label} entfernen`}>{filter.label} <span aria-hidden="true">×</span></button>)}
-            <button className="btn quiet compact" type="button" onClick={() => updateFilters(reset)}>Zurücksetzen</button>
+          </div>}
+          {(years.length > 0 || hasFilters) && <div className="album-year-feedback">
+            <div className="album-year-actions">
+              {(years.length > 0 || yearActive) && <button className={`album-filter-chip${yearActive ? '' : ' album-filter-reserved'}`}
+                type="button" disabled={!yearActive} aria-hidden={!yearActive} onClick={() => updateFilters({ jahr: '' })}
+                aria-label={yearActive ? `Filter Druckjahr ${year} entfernen` : undefined}>
+                Druckjahr {year ?? '0000'} <span aria-hidden="true">×</span>
+              </button>}
+              <button className={`btn quiet compact${hasFilters ? '' : ' album-filter-reserved'}`} type="button" disabled={!hasFilters}
+                aria-hidden={!hasFilters} onClick={() => updateFilters(reset)}>Zurücksetzen</button>
+            </div>
+            <span className="album-match-status" role="status">
+              {showCount ? `${resultCount} ${resultCount === 1 ? 'Schein gefunden' : 'Scheine gefunden'}` : ''}
+            </span>
           </div>}
         </div>
-        {(searching || year !== undefined) && <p role="status" className="result-caption">{resultCount} {resultCount === 1 ? 'Schein gefunden' : 'Scheine gefunden'}</p>}
         {!filtered.length && <section className="panel empty-state"><h2>Keine passenden Scheine</h2><p>Versuche es mit einem anderen Suchbegriff oder setze die Filter zurück.</p>
           <button className="btn secondary" type="button" onClick={() => updateFilters(reset)}>Filter zurücksetzen</button></section>}
         {!!filtered.length && <div className="album-series-region">
@@ -284,8 +298,9 @@ export function Album({ countries, onboarded, photoRefs, device }: { countries: 
     </div>}
     </div>
     {infoCountry && <CountryFactsDialog country={infoCountry} close={() => setInfoCountry(undefined)} />}
-    <CollectionPoster entries={poster} open={(entry, startSide) => setVitrine({ seriesId: entry.series.id, startId: entry.note.id, startSide, wall: true })} />
-    {vitrine && vitrineSeries && vitrineNotes.some(note => note.id === vitrine.startId) && <Vitrine series={vitrineSeries}
-      notes={vitrineNotes} startId={vitrine.startId} startSide={vitrine.startSide} close={() => setVitrine(null)} />}
+    <CollectionPoster entries={poster} open={(entry, startSide, sequence) => setVitrine({ startId: entry.note.id, startSide, tour: sequence })} />
+    {vitrine?.tour ? <Vitrine tour={vitrine.tour} startId={vitrine.startId} startSide={vitrine.startSide} close={() => setVitrine(null)} />
+      : vitrine && vitrineGroup?.owned.some(note => note.id === vitrine.startId) && <Vitrine series={vitrineGroup.series}
+        notes={vitrineGroup.owned} startId={vitrine.startId} close={() => setVitrine(null)} />}
   </>;
 }
