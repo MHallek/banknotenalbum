@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useLocation } from 'react-router-dom';
 import { activateAppUpdate, appUpdateRelease, subscribeToAppUpdate } from '../lib/offline-shell';
-import { launchedReleaseNotes, markReleaseNotesOffered, pendingReleaseNotes } from '../lib/release-notes';
+import { launchedReleaseNotes, markReleaseNotesOffered, mergeReleaseChanges, pendingReleaseNotes } from '../lib/release-notes';
 import type { ReleaseChanges } from '../lib/release-notes';
 import './AppUpdateNotice.css';
 
@@ -9,10 +9,8 @@ import './AppUpdateNotice.css';
 const browsing = new Set(['/', '/karte', '/statistik', '/zeitmaschine', '/motive', '/ausgaben', '/katalog']);
 
 function Changes({ changes }: { changes: ReleaseChanges }) {
-  if (!changes.entries.length) return <ul className="app-update-notes" aria-label="Was ist neu?">
-    {changes.notes.map((line, i) => <li key={i}>{line}</li>)}
-  </ul>;
   return <div className="app-update-history" tabIndex={0} role="region" aria-label="Änderungen nach Version">
+    {changes.notes.length > 0 && <ul className="app-update-notes">{changes.notes.map((line, i) => <li key={i}>{line}</li>)}</ul>}
     {changes.entries.map(entry => <div className="app-update-release" key={entry.id}>
       <strong>{entry.title}</strong>
       <ul className="app-update-notes">{entry.notes.map((line, i) => <li key={i}>{line}</li>)}</ul>
@@ -32,43 +30,55 @@ export function AppUpdateNotice({ leaving }: { leaving: boolean }) {
 
   const banner = useRef<HTMLElement>(null);
   const [launched, setLaunched] = useState<Awaited<ReturnType<typeof launchedReleaseNotes>>>();
-  const closedLaunch = useRef(false);
   const pending = useMemo(() => pendingReleaseNotes(release), [release]);
-  const showPending = Boolean(version && version !== dismissed && !launched);
+  const showPending = Boolean(version && version !== dismissed);
+  const combined = useMemo(() => mergeReleaseChanges(launched, pending), [launched, pending]);
 
   useEffect(() => {
-    if (!allowed) return;
+    if (!allowed || showPending) return;
     let alive = true;
+    function canShow() {
+      const candidate = appUpdateRelease()?.version;
+      return alive && !document.hidden && (!candidate || candidate === dismissed);
+    }
     function check() {
-      if (!document.hidden) void launchedReleaseNotes().then(result => { if (alive && !closedLaunch.current) setLaunched(result); });
+      if (canShow()) void launchedReleaseNotes(canShow).then(result => { if (alive && result) setLaunched(result); });
     }
     check();
     document.addEventListener('visibilitychange', check);
     return () => { alive = false; document.removeEventListener('visibilitychange', check); };
-  }, [allowed]);
+  }, [allowed, showPending, dismissed]);
 
   useEffect(() => {
-    const element = banner.current;
-    if (!element || !version || !showPending || !pending || !('IntersectionObserver' in window)) return;
+    const list = banner.current?.querySelector('.app-update-history');
+    if (!list || !version || !showPending || !pending || !('IntersectionObserver' in window)) return;
+    // A scrollable history is not automatically marked read; clicking Update
+    // acknowledges the whole list. For a fully visible list, also cover silent installs.
+    const build = version;
     let visible = false;
-    const list = element.querySelector('.app-update-history');
+    const through = pending.entries.at(-1)?.id;
     function mark() {
-      // Do not treat partially visible, scrollable histories as fully displayed.
-      if (version && visible && !document.hidden && (!list || list.scrollHeight <= list.clientHeight + 1)) void markReleaseNotesOffered(version);
+      if (visible && !document.hidden && list && list.scrollHeight <= list.clientHeight + 1) void markReleaseNotesOffered(build, through);
     }
     const observer = new IntersectionObserver(([entry]) => { visible = Boolean(entry?.isIntersecting && entry.intersectionRatio >= .99); mark(); }, { threshold: .99 });
-    observer.observe(element);
+    observer.observe(list);
     document.addEventListener('visibilitychange', mark);
     return () => { observer.disconnect(); document.removeEventListener('visibilitychange', mark); };
   }, [version, showPending, pending]);
 
-  if (launched && allowed) return <aside className="app-update" aria-label="Was ist neu?">
-    <div className="app-update-copy" role="status"><strong>Banknotenalbum aktualisiert</strong>
-      <Changes changes={launched} />
-    </div>
-    <div className="app-update-actions"><button className="btn secondary compact" type="button" onClick={() => { closedLaunch.current = true; setLaunched(undefined); }}>Alles klar</button></div>
-  </aside>;
-  if (!version || version === dismissed) return null;
+  if (!showPending) {
+    if (!launched || !allowed) return null;
+    return <aside className="app-update" data-phase="installed" aria-label="Was ist neu?">
+      <div className="app-update-copy" role="status">
+        <strong>Banknotenalbum aktualisiert</strong>
+        <Changes changes={launched} />
+      </div>
+      <div className="app-update-actions">
+        <button className="btn secondary compact" type="button" onClick={() => setLaunched(undefined)}>Alles klar</button>
+      </div>
+    </aside>;
+  }
+
   function safe() { return !document.querySelector('dialog[open], [data-app-update-block]'); }
   async function update() {
     if (!version || busy || !allowed) return;
@@ -78,7 +88,7 @@ export function AppUpdateNotice({ leaving }: { leaving: boolean }) {
     setBusy(true); setError('');
     try {
       await activateAppUpdate(version);
-      if (pending) await markReleaseNotesOffered(version, pending.entries.at(-1)?.id);
+      if (combined) await markReleaseNotesOffered(version, combined.entries.at(-1)?.id);
       // Only reload the tab in which the button was pressed. Recheck after the async activation.
       if (location.href === currentUrl && originButton?.isConnected && safe()) location.reload();
       else setError('Die neue Version ist bereit. Lade sie, sobald du mit deiner aktuellen Aktion fertig bist.');
@@ -87,14 +97,14 @@ export function AppUpdateNotice({ leaving }: { leaving: boolean }) {
     } finally { setBusy(false); }
   }
 
-  return <aside ref={banner} className="app-update" aria-label="App-Update">
+  return <aside ref={banner} className="app-update" data-phase="ready" aria-label="App-Update">
     <div className="app-update-copy" role="status">
       <strong>Neue Version verfügbar</strong>
-      {pending && <Changes changes={pending} />}
+      {combined && <Changes changes={combined} />}
       {!allowed && <small>Beende zuerst deine Aktion und wechsle ins Album.</small>}
     </div>
     <div className="app-update-actions">
-      <button className="btn quiet compact" type="button" disabled={busy} onClick={() => { setError(''); setDismissed(version); }}>Später</button>
+      <button className="btn quiet compact" type="button" disabled={busy} onClick={() => { setError(''); setDismissed(version); setLaunched(undefined); }}>Später</button>
       <button ref={button} className="btn primary compact" type="button" disabled={busy || !allowed} onClick={() => void update()}>{busy ? 'Wird aktualisiert …' : 'Jetzt aktualisieren'}</button>
     </div>
     {error && <small className="app-update-error" role="status">{error}</small>}

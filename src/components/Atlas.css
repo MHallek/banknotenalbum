@@ -91,9 +91,7 @@
 .atlas-hover-card.at-left { left:.85rem; }.atlas-hover-card.at-right { right:.85rem; }
 .atlas-hover-card > strong { font-size:1.04rem; }
 .atlas-fact { display:grid; gap:.28rem; align-content:start; justify-items:start; max-width:60ch; color:var(--muted); font-size:.88rem; line-height:1.48; }
-.atlas-fact small { font-size:.75rem; font-weight:680; color:var(--ink); }
 .atlas-fact p { margin:0; }
-.atlas-fact > a { color:var(--accent); font-size:.77rem; }
 .atlas-fact.is-compact p { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
 .atlas-hover-stats { padding-top:.6rem; margin:0; border-top:1px solid #37516a; font-size:.78rem; font-weight:690; color:#bff4e6; }
 .atlas-country-jump { display:grid; gap:.32rem; font-size:.78rem; color:var(--muted); }

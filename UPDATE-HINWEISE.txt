@@ -10,3 +10,9 @@ Fehlende Angaben mit einem Tipp finden und die Entwicklung seit dem letzten Besu
 Größte Lücken, Katalogabdeckung und Medianwerte auf einen Blick.
 Aus Diagrammen direkt in Album, Karte, Zeitmaschine oder Vitrine springen.
 Gefilterte Statistik als PDF speichern oder einen Zufallsfund öffnen.
+
+## 3 | Banknotengeschichten und Feinschliff
+Neuigkeiten zeigen verpasste Versionen gesammelt und dieselben Punkte nicht erneut nach dem Update.
+Statistik und Datenstand stehen in einer schlichten Zeile ohne Rahmen.
+Länderinfos erzählen belegte Banknotengeschichten statt Ausgaben und Nennwerte aufzuzählen.
+In der Nutzerverwaltung öffnet ein blaues Auge die Nur-Lese-Sammlung.

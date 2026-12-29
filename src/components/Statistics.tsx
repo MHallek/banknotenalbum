@@ -68,7 +68,7 @@ function printView() {
 
 export function StatisticsStatus({ error, retry }: { error?: boolean; retry?: () => void }) {
   return <div className="ins-page" aria-busy={!error}>
-    <header className="ins-hero"><h1>Statistik</h1></header>
+    <div className="ins-toolbar"><h1 className="ins-title">Statistik</h1></div>
     {error ? <section className="ins-surface ins-empty" role="alert"><h2>Statistik konnte nicht geladen werden</h2><p>Prüfe deine Verbindung und versuche es erneut.</p><button type="button" className="ins-button" onClick={retry}>Erneut versuchen</button></section>
       : <><p role="status" className="sr-only">Statistik wird geladen …</p><div className="ins-kpis" aria-hidden="true">{[0, 1, 2, 3].map(n => <div className="ins-kpi ins-shimmer" key={n}/>)}</div><div className="ins-surface ins-shimmer ins-sk-goals" aria-hidden="true"/><div className="ins-chart-grid" aria-hidden="true"><div className="ins-shimmer ins-sk-chart"/><div className="ins-shimmer ins-sk-chart"/></div><div className="ins-surface ins-shimmer ins-sk-chart" aria-hidden="true"/></>}
   </div>;
@@ -184,11 +184,13 @@ export function Statistics({ countries, loadedAt, photoRefs, owner, offline = fa
   const noAlbum = !countries.length;
   const canShowChanges = !readOnly && !offline && !activeCount && visit?.stored;
   return <><div className="ins-page ins-report">
-    <header className="ins-hero">
-      {readOnly ? <h2>Statistik</h2> : <h1>Statistik</h1>}
-      <p className="ins-stamp">{offline ? 'Offline-Stand' : 'Datenstand'} · <time dateTime={new Date(loadedAt).toISOString()}>{stamp.format(loadedAt)}</time></p>
+    <div className="ins-toolbar">
+      <div className="ins-titleline">
+        {readOnly ? <h2 className="ins-title">Statistik</h2> : <h1 className="ins-title">Statistik</h1>}
+        <p className="ins-stamp">{offline ? 'Offline-Stand' : 'Datenstand'} · <time dateTime={new Date(loadedAt).toISOString()}>{stamp.format(loadedAt)}</time></p>
+      </div>
       {!readOnly && !noAlbum && <button type="button" className="ins-button ins-screen" onClick={printView} title="Die aktuelle Auswahl im Druckdialog als PDF speichern">Ansicht exportieren</button>}
-    </header>
+    </div>
     {noAlbum ? <section className="ins-surface ins-empty"><h2>Das Album ist noch leer</h2><p>Mit dem ersten Schein oder Sammelziel entsteht hier deine Auswertung.</p>
       {!readOnly && <div className="ins-actions"><Link className="ins-button" to="/neu">Ersten Schein hinzufügen</Link>{!offline && <Link className="ins-button" to="/serie/neu">Sammelziel anlegen</Link>}</div>}</section> : <>
       <section className={`ins-filter ins-screen${filtersOpen ? ' is-open' : ''}`} aria-label="Filter und Auswahl">

@@ -3,9 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { albumAreaPath, atlasAreas, atlasMapArea, mapCamera, matchesArea, overview, worldGrid, worldPolys, WORLD_HEIGHT, WORLD_WIDTH } from '../lib/atlas';
-import { atlasPreview } from '../lib/atlas-preview';
-import { catalogCoverage, countryFacts } from '../lib/country-facts';
-import { InlineCountryCatalog } from './CountryFacts';
+import { CountryHistory } from './CountryFacts';
 import type { AtlasArea, Camera } from '../lib/atlas';
 import { formatDenomination } from '../lib/model';
 import type { CountryGroup, Note, SeriesGroup } from '../lib/model';
@@ -23,16 +21,8 @@ export function GlobeMark({ size = 22 }: { size?: number }) {
 }
 
 function AtlasFact({ area, compact = false }: { area: AtlasArea; compact?: boolean }) {
-  const { detail, example, source } = atlasPreview(area.id);
-  const facts = compact ? undefined : countryFacts(area.id);
   return <div className={compact ? 'atlas-fact is-compact' : 'atlas-fact'}>
-    {example && <small>{example}</small>}
-    <p>{detail}</p>
-    {!compact && source && <a href={source.url} target="_blank" rel="noreferrer">{source.name} ↗</a>}
-    {facts && <>
-      <small>Im Weltkatalog: {catalogCoverage(facts)}</small>
-      <InlineCountryCatalog facts={facts} />
-    </>}
+    <CountryHistory areaId={area.id} compact={compact} />
   </div>;
 }
 const shapePaths = new Map(worldPolys.map(([code, path]) => [code, path] as const));
