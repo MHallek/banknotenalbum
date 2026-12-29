@@ -13,6 +13,8 @@
 .album-calm .album-filter-chip { max-width:100%; overflow-wrap:anywhere; text-align:start; }
 .album-calm .album-filter-toggle { display:none; }
 .album-calm .collection-actions .btn { min-height:2.4rem; }
+.album-calm .collection-actions .album-trash-link { display:inline-flex; align-items:center; justify-content:center; min-inline-size:2.4rem; padding-inline:0; }
+@media (pointer:coarse) { .album-calm .collection-actions .album-trash-link { min-inline-size:44px; min-block-size:44px; } }
 .album-calm .album-offline { margin-block:0 .65rem; }
 .album-state .album-control { padding:.55rem .8rem; border:1px solid var(--control-line,var(--line)); border-radius:8px; }
 .album-state .album-skeleton { background:var(--input,#233246); border-radius:8px; }

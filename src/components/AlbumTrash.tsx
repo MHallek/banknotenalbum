@@ -19,8 +19,8 @@ export function AlbumTrash({ data, offline }: { data: AlbumData; offline: boolea
     } catch (err) { setError(errorText(err)); }
     finally { setBusy(false); }
   }
-  return <details className="panel content-panel note-details album-trash" data-app-update-block={busy ? true : undefined}>
-    <summary>Papierkorb{data.trash.length > 0 ? ` · ${data.trash.length}` : ''}</summary>
+  return <section className="panel content-panel note-details album-trash" aria-labelledby="album-trash-title" data-app-update-block={busy ? true : undefined}>
+    <h1 id="album-trash-title" className="album-trash-title">Papierkorb{data.trash.length > 0 ? ` · ${data.trash.length}` : ''}</h1>
     {offline ? <p>Verbinde dich mit dem Internet, um den Papierkorb zu verwalten.</p> : data.trash.length === 0 ? <p>Der Papierkorb ist leer.</p> : <ul>
       {data.trash.map(note => { const group = series.get(note.seriesId); return <li key={note.id}>
         <div><strong>{formatDenomination(note.denomination)} {group?.currency}</strong><small>{[group?.country, group?.name, note.year].filter(Boolean).join(' · ')}</small></div>
@@ -29,5 +29,5 @@ export function AlbumTrash({ data, offline }: { data: AlbumData; offline: boolea
       </li>; })}
     </ul>}
     <ErrorMessage text={error} />{notice && <p role="status">{notice}</p>}
-  </details>;
+  </section>;
 }

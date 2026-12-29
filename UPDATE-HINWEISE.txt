@@ -53,3 +53,9 @@ Serienköpfe sind größer und luftiger. „Serie bearbeiten“ und „Schein“
 Suchen & verwalten und die separate Ausgabe-Zeitleiste sind entfernt. Sammlerdetails bleiben am Schein, der Papierkorb ist bei Backup.
 Der Avatar-Editor bietet Vorlagen, mehr Motive und Farben, Muster, Ränder, eigene Monogramme und ein Zufallsdesign.
 Nach dem Speichern des Avatars erscheint drei Sekunden lang eine kurze Bestätigung.
+
+## 10 | Kürzere Wege und ein ruhigerer Weltkatalog
+
+Backup und Papierkorb sind jetzt direkt im Album neben der Statistik erreichbar.
+Feedback steht unten auf der Seite. Das Drei-Punkte-Menü entfällt.
+Schrift und Abstände der Weltkatalog-Karten passen jetzt zum Album.

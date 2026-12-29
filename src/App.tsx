@@ -90,20 +90,8 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
   const navigate = useNavigate();
   const help = helpFor(pathname);
   const standalone = pathname === '/profil' || pathname === '/anmelden' || /^\/verwaltung(?:\/|$)/.test(pathname);
-  const more = useRef<HTMLDetailsElement>(null);
   const main = useRef<HTMLElement>(null);
-  const moreActive = ['/backup', '/feedback'].includes(pathname);
-  useEffect(() => {
-    window.scrollTo(0, 0);
-    if (more.current) more.current.open = false;
-  }, [pathname]);
-  useEffect(() => {
-    function dismiss(event: PointerEvent) {
-      if (event.target instanceof Node && more.current?.open && !more.current.contains(event.target)) more.current.open = false;
-    }
-    document.addEventListener('pointerdown', dismiss);
-    return () => document.removeEventListener('pointerdown', dismiss);
-  }, []);
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   useEffect(() => {
     let active = true;
     let last = 0;
@@ -192,14 +180,6 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
         <NavLink to="/" end>Album</NavLink>
         <NavLink to="/karte">Karte</NavLink>
         <NavLink to="/katalog">Weltkatalog</NavLink>
-        <details ref={more} className={moreActive ? 'site-more is-current' : 'site-more'} onKeyDown={event => {
-          if (event.key === 'Escape' && event.currentTarget.open) { event.currentTarget.open = false; event.currentTarget.querySelector('summary')?.focus(); }
-        }}><summary aria-label="Weitere Seiten" title="Weitere Seiten"><Icon name="moreDots" size={19}/></summary>
-          <div className="site-menu">
-                <NavLink to="/backup" onClick={() => { if (more.current) more.current.open = false; }}>Backup &amp; Export</NavLink>
-            <NavLink to="/feedback" onClick={() => { if (more.current) more.current.open = false; }}>Feedback</NavLink>
-          </div>
-        </details>
       </nav>
       <div className="topbar-tools">
         {data && help && <PageHelp pathname={pathname} info={help} />}
@@ -232,7 +212,8 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
         <Route path="/feedback" element={offline ? <NeedsInternet /> : <Feedback />} />
         <Route path="/statistik" element={<Statistics countries={groups} loadedAt={data.loadedAt} photoRefs={data.photoRefs} owner={owner} offline={offline} />} />
         <Route path="/zeitmaschine" element={<TimeMachine series={data.series} notes={data.notes} />} />
-        <Route path="/backup" element={<><Backup owner={owner} offline={offline} /><AlbumTrash data={data} offline={offline} /></>} />
+        <Route path="/backup" element={<Backup owner={owner} offline={offline} />} />
+        <Route path="/papierkorb" element={<AlbumTrash data={data} offline={offline} />} />
         </>}
         <Route path="/anmelden" element={<Navigate to="/" replace />} />
         <Route path="/profil" element={<Profile session={session} profile={profile} refresh={refreshProfile} offline={offline} />} />
@@ -240,7 +221,7 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
         <Route path="*" element={standalone || data ? <MissingPage /> : null} />
       </Routes></PhotoRevision.Provider>
     </main>
-    <footer className="shell-width footer site-footer"><span>Banknotenalbum · Private Sammlung</span>
+    <footer className="shell-width footer site-footer"><Link className="btn quiet compact" to="/feedback">Feedback</Link>
       <button className="btn quiet compact" type="button" disabled={busy} onClick={() => setReload(value => value + 1)}>{busy ? 'Wird aktualisiert …' : 'Sammlung aktualisieren'}</button>
     </footer>
   </div>;
