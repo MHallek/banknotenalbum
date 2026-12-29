@@ -4,8 +4,8 @@
 .country-facts-dialog { position: fixed; inset: 0; margin: auto; width: min(620px, calc(100% - 28px)); max-height: calc(100dvh - 30px); overflow: auto; overscroll-behavior: contain; border: 1px solid var(--line); border-radius: 15px; padding: clamp(14px, 3vw, 23px); color: var(--ink); background: var(--panel); box-shadow: 0 18px 65px #0007; }
 .country-facts-dialog::backdrop { background: #070a11cb; }
 .country-facts-dialog header { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; margin-bottom: 14px; }
-.country-facts-dialog header h2 { margin: 0; font-size: 1.19rem; }
+.country-facts-dialog header h2 { margin: 0; font-size: var(--ba-body); }
 .country-history { display: grid; gap: .65rem; min-width: 0; }
 .country-history p { margin: 0; line-height: 1.55; }
-.country-history-sources { display: flex; flex-wrap: wrap; gap: .25rem .65rem; color: var(--muted); font-size: .76rem; }
+.country-history-sources { display: flex; flex-wrap: wrap; gap: .25rem .65rem; color: var(--muted); font-size: var(--ba-small); }
 .country-history-sources a { color: var(--accent); text-decoration: underline; text-underline-offset: .18em; overflow-wrap: anywhere; }

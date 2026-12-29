@@ -1,6 +1,6 @@
 .feedback-page { max-width:38rem; margin-inline:auto; }
 .feedback-panel { display:grid; gap:1rem; padding:clamp(1rem,4vw,2rem); }
-.feedback-panel h2 { margin:0; font-size:1.5rem; letter-spacing:-.025em; }
+.feedback-panel h2 { margin:0; font-size:var(--ba-heading); letter-spacing:-.025em; }
 .feedback-panel textarea { resize:vertical; min-height:8rem; }
 .feedback-actions { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.7rem; }
 .feedback-actions small { color:var(--muted); font-variant-numeric:tabular-nums; }

@@ -8,7 +8,7 @@
 .album-search-line .search-field { flex:1 1 0; min-width:0; }
 .album-search-line input { min-width:0; width:100%; }
 .album-calm .album-filter-options,.album-calm .album-tool-row { display:flex; align-items:center; flex-wrap:wrap; gap:.3rem; }
-.album-calm :is(.album-toggle,.album-sort select) { color:var(--muted); background:var(--input,var(--panel)); border:1px solid var(--line); border-radius:.5rem; min-height:2.5rem; padding:.28rem .55rem; font-size:.8rem; }
+.album-calm :is(.album-toggle,.album-sort select) { color:var(--muted); background:var(--input,var(--panel)); border:1px solid var(--line); border-radius:.5rem; min-height:2.5rem; padding:.28rem .55rem; font-size:var(--ba-small); }
 .album-calm .album-toggle[aria-pressed="true"] { border-color:var(--accent); color:var(--ink); }
 .album-calm .album-filter-chip { max-width:100%; overflow-wrap:anywhere; text-align:start; }
 .album-calm .album-filter-toggle { display:none; }
@@ -32,7 +32,7 @@
   .album-calm .album-filter-options:not(.is-open) { display:none; }
   .album-calm :is(.album-toggle,.album-sort select,.album-filter-chip,.collection-actions .btn,.album-filter-toggle) { min-height:44px; }
   .album-calm .collection-actions { gap:.25rem; }
-  .album-calm .collection-actions .btn { padding-inline:.55rem; font-size:.81rem; }
+  .album-calm .collection-actions .btn { padding-inline:.55rem; font-size:var(--ba-small); }
   .album-state .album-skeleton-index { min-height:44px; width:6.8rem; }
   .album-state .album-skeleton-cards { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .album-state .album-skeleton-cards > :nth-child(n+3) { display:none; }
@@ -42,12 +42,12 @@
   gap:.15rem .7rem; flex:1 0 100%; min-width:0; margin-top:.2rem;
   padding:.25rem .4rem 0; border-top:1px solid var(--line);
 }
-.album-year-copy { display:flex; flex-wrap:wrap; align-items:baseline; gap:.25rem .35rem; font-size:.8rem; color:var(--muted); }
+.album-year-copy { display:flex; flex-wrap:wrap; align-items:baseline; gap:.25rem .35rem; font-size:var(--ba-small); color:var(--muted); }
 .album-year-copy strong { color:var(--ink); }
 .album-year-scale { display:grid; min-width:0; }
 .album-year-scale input { width:100%; min-width:0; height:1.8rem; min-height:0; margin:0; padding:0; accent-color:var(--accent); cursor:pointer; }
-.album-year-scale > div { display:flex; justify-content:space-between; color:var(--muted); font-size:.69rem; line-height:1.1; }
-.album-year-bar .btn { min-height:2.4rem; padding:.2rem .5rem; font-size:.78rem; white-space:nowrap; }
+.album-year-scale > div { display:flex; justify-content:space-between; color:var(--muted); font-size:var(--ba-small); line-height:1.1; }
+.album-year-bar .btn { min-height:2.4rem; padding:.2rem .5rem; font-size:var(--ba-small); white-space:nowrap; }
 .album-year-bar .btn[aria-pressed="true"] { color:var(--accent); background:var(--mint); }
 .album-year-only { justify-self:start; }
 @media (max-width:735px) {
@@ -66,14 +66,14 @@
 .album-series-origin { margin-block-end:.48rem; }
 .album-series-origin > *, .album-series-line > * { min-width:0; max-width:100%; overflow-wrap:anywhere; }
 .album-series-origin .album-series-country { display:inline-flex; align-items:center; gap:.35em; color:var(--ink); font:inherit;
-  font-size:clamp(.9rem,1.3vw,1.02rem); font-weight:740; --flag-size:1em; text-align:start; }
+  font-size:var(--ba-body); font-weight:740; --flag-size:1em; text-align:start; }
 .album-series-country > span:last-child { min-inline-size:0; }
-.album-series-currency, .album-series-dash { color:var(--muted); font-size:clamp(.88rem,1.2vw,1rem); }
-.album-series-line h3 { margin:0; color:var(--ink); font-size:clamp(1rem,1.45vw,1.13rem); font-weight:690; letter-spacing:-.015em; }
-.album-series-line .album-series-count { font-size:.85rem; color:var(--muted); white-space:normal; }
+.album-series-currency, .album-series-dash { color:var(--muted); font-size:var(--ba-body); }
+.album-series-line h3 { margin:0; color:var(--ink); font-size:var(--ba-body); font-weight:690; letter-spacing:-.015em; }
+.album-series-line .album-series-count { font-size:var(--ba-small); color:var(--muted); white-space:normal; }
 .album-series-line .album-series-count > span:first-child { white-space:nowrap; }
 .album-series-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:.25rem; }
-.album-series-actions .btn { min-height:32px; padding:.25rem .48rem; font-size:.75rem; }
+.album-series-actions .btn { min-height:32px; padding:.25rem .48rem; font-size:var(--ba-small); }
 @container album-series (max-width:28rem) {
   .album-series-head { column-gap:.45rem; }
   .album-series-actions { max-inline-size:6.75rem; flex-direction:column; align-items:flex-end; }
@@ -94,8 +94,66 @@
 .album-calm .album-year-feedback { container:album-year-feedback / inline-size; display:flex; flex-wrap:wrap; align-items:center; gap:.15rem .7rem; }
 .album-calm .album-year-actions { display:flex; flex:none; align-items:center; gap:.3rem; }
 .album-calm .album-year-actions > button { white-space:nowrap; }
-.album-calm .album-match-status { color:var(--muted); font-size:.8rem; line-height:1.3; min-block-size:1.3em; }
+.album-calm .album-match-status { color:var(--muted); font-size:var(--ba-small); line-height:1.3; min-block-size:1.3em; }
 .album-calm .album-match-status:empty::before { content:'\00a0'; }
 @container album-year-feedback (max-width:23rem) {
   .album-calm .album-match-status { flex-basis:100%; }
+}
+
+/* Suche, Filter und Länder bleiben im gleichen DOM- und Tastaturfluss. */
+@media screen {
+  .album-page .album-layout { gap: var(--ba-section-gap); }
+  .album-calm .album-filters.album-filter-sidebar {
+    display: grid;
+    gap: var(--ba-section-gap);
+    align-content: start;
+    margin: 0;
+  }
+  .album-calm .album-filter-sidebar .album-toolbar-filters { margin: 0; }
+  .album-calm .album-filter-sidebar .album-year-actions {
+    flex-wrap: wrap;
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .album-calm .album-filter-sidebar .album-year-actions > button { white-space: normal; }
+  .album-calm .album-filter-sidebar .album-tool-row {
+    padding-inline: 0;
+    gap: var(--ba-row-gap);
+  }
+  .album-calm .album-filter-sidebar .album-filter-chip { max-width: 100%; }
+  .album-calm .album-filter-sidebar .album-year-scale input { min-inline-size: 0; }
+}
+@media screen and (min-width: 840px) {
+  .album-page .album-layout { grid-template-columns: clamp(14rem, 24vw, 16rem) minmax(0, 1fr); }
+  .album-calm .album-filter-sidebar .album-index-desktop { display: block; }
+  .album-calm .album-filter-sidebar .alphabet { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .3rem; }
+  .album-calm .album-filter-sidebar .country-index { padding: var(--ba-card-padding); }
+  .album-calm .album-filter-sidebar .country-index > .country-button { min-height: 2.5rem; }
+  .album-calm .album-filter-sidebar .album-filter-disclosure { display: none; }
+  .album-calm .album-filter-sidebar .album-filter-options {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ba-row-gap);
+  }
+  .album-calm .album-filter-sidebar :is(.album-toggle,.album-sort,.album-sort select) { width: 100%; }
+  .album-calm .album-filter-sidebar .album-toggle { white-space: normal; text-align: start; }
+  .album-calm .album-filter-sidebar .album-year-bar {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ba-row-gap);
+    padding: var(--ba-row-gap) 0 0;
+  }
+  .album-calm .album-filter-sidebar .album-all-years { justify-self: start; }
+}
+@media screen and (max-width: 839.98px) {
+  .album-page .album-layout { grid-template-columns: minmax(0, 1fr); }
+  .album-calm .album-filter-sidebar .album-index-desktop { display: none; }
+  .album-calm .album-filter-sidebar .album-filter-disclosure { display: block; }
+  .album-calm .album-filter-sidebar .album-filter-disclosure > summary { min-height: 44px; }
+  .album-calm .album-filter-sidebar .album-filter-toggle { display: inline-flex; min-height: 44px; }
+  .album-calm .album-filter-sidebar .album-filter-options:not(.is-open) { display: none; }
+}
+@media screen and (max-width: 420px) {
+  .album-calm .album-filter-sidebar .album-year-bar { grid-template-columns: minmax(0, 1fr) auto; }
+  .album-calm .album-filter-sidebar .album-year-scale { grid-column: 1 / -1; grid-row: 2; }
+  .album-calm .album-filter-sidebar .album-all-years { grid-column: 2; grid-row: 1; }
 }

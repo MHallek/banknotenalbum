@@ -3,14 +3,14 @@
 .catalog-intro p + p { margin-top: .4rem; }
 .catalog-filters .btn { margin-top: .6rem; }
 .catalog-filters input, .catalog-filters select { min-width: 0; }
-.catalog-results-heading { font-size: 1.2rem; font-weight: 800; margin: 1.25rem 0 .65rem; scroll-margin-top: 6rem; }
+.catalog-results-heading { font-size: var(--ba-heading); font-weight: 800; margin: 1.25rem 0 .65rem; scroll-margin-top: 6rem; }
 .catalog-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); gap:clamp(.95rem, 2vw, 1.35rem); }
 .catalog-card { display:flex; flex-direction:column; gap:.48rem; min-width:0; padding:clamp(.65rem, 1.35vw, .9rem); overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
-.catalog-card-meta { display:flex; flex-wrap:wrap; align-items:center; gap:.15rem .38rem; font-size:clamp(.9rem,1.3vw,1.02rem); font-weight:740; line-height:1.5; --flag-size:1em; }
+.catalog-card-meta { display:flex; flex-wrap:wrap; align-items:center; gap:.15rem .38rem; font-size:var(--ba-body); font-weight:740; line-height:1.5; --flag-size:1em; }
 .catalog-card-meta .country-inline { font:inherit; }
-.catalog-code { padding: .18rem .43rem; font-size: .72rem; border-radius: .4rem; background: var(--mint); color: var(--accent); }
-.catalog-card h2 { margin:0; color:var(--ink); font-size:clamp(1rem,1.45vw,1.13rem); font-weight:690; line-height:1.5; letter-spacing:-.015em; }
-.catalog-card-sub { margin:0; color:var(--muted); font-size:clamp(.88rem,1.2vw,1rem); line-height:1.5; }
+.catalog-code { padding: .18rem .43rem; font-size: var(--ba-small); border-radius: .4rem; background: var(--mint); color: var(--accent); }
+.catalog-card h2 { margin:0; color:var(--ink); font-size:var(--ba-body); font-weight:690; line-height:1.5; letter-spacing:-.015em; }
+.catalog-card-sub { margin:0; color:var(--muted); font-size:var(--ba-body); line-height:1.5; }
 .catalog-values, .catalog-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; }
 .catalog-values { margin:.35rem 0 .5rem; padding:0; list-style-type:none; }
 .catalog-value { display: inline-flex; align-items: center; justify-content: center; gap: .25rem; min-block-size: 2.5rem; min-inline-size: 2.5rem; padding: .3rem .5rem; border: 1px solid var(--control-line); border-radius: .4rem; font-weight: 800; font-variant-numeric: tabular-nums; }
@@ -31,15 +31,15 @@
 .bank-profile-header,.bank-profile-actions { flex:none; }
 .bank-profile-header { display:flex; justify-content:space-between; align-items:flex-start; gap:.65rem; }
 .bank-profile-header .eyebrow { color:var(--gold); margin:0 0 .35rem; }
-.bank-profile-header h2 { font-size:clamp(1.9rem,7vw,2.9rem); margin:0; line-height:1.05; }
+.bank-profile-header h2 { font-size:var(--ba-heading); margin:0; line-height:1.05; }
 .bank-profile-header .btn { flex-shrink:0; min-height:44px; }
 .bank-profile-series { color:var(--muted); margin-top:.45rem; overflow-wrap:anywhere; }
 .bank-profile-facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(12rem,100%),1fr)); gap:.55rem; margin:1rem 0 0; }
 .bank-profile-facts > div { padding:.7rem .85rem; background:var(--recess); border:1px solid var(--line); border-radius:.75rem; }
-.bank-profile-facts dt { color:var(--accent); font-weight:740; font-size:.8rem; margin-bottom:.25rem; }
-.bank-profile-facts dd,.bank-profile-detail { margin:0; font-size:.93rem; line-height:1.52; }
+.bank-profile-facts dt { color:var(--accent); font-weight:740; font-size:var(--ba-small); margin-bottom:.25rem; }
+.bank-profile-facts dd,.bank-profile-detail { margin:0; font-size:var(--ba-body); line-height:1.52; }
 .bank-profile-detail { margin-top:.85rem; }
-.bank-profile-reference { color:var(--muted); font-size:.8rem; margin-top:.85rem; }
+.bank-profile-reference { color:var(--muted); font-size:var(--ba-small); margin-top:.85rem; }
 .bank-profile-reference a { color:var(--accent); text-decoration:underline; text-underline-offset:.17em; overflow-wrap:anywhere; }
 .bank-profile-actions { display:flex; margin-top:1rem; border-top:1px solid var(--line); padding-top:.85rem; }
 @media(max-width:540px) {
@@ -50,7 +50,7 @@
 .catalog-intro p { line-height:1.62; }
 
 .bank-profile-quick { display:flex; gap:8px 22px; flex-wrap:wrap; padding:10px 0; margin:0; border-block:1px solid var(--line); }
-.bank-profile-quick dt { font-size:.77rem; color:var(--muted); }
+.bank-profile-quick dt { font-size:var(--ba-small); color:var(--muted); }
 .bank-profile-quick dd { margin:2px 0 0; font-weight:730; }
 .bank-profile-detail { line-height:1.6; }
 .bank-profile-reference ul { margin:6px 0 0; padding-left:1.2em; list-style:disc; }

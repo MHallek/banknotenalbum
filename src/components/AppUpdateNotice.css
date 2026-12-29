@@ -10,7 +10,7 @@
   background: #222b2c;
   color: #f9efd6;
 }
-.app-update-copy { display: grid; min-width: 0; gap: .15rem; font-size: .9rem; }
+.app-update-copy { display: grid; min-width: 0; gap: .15rem; font-size: var(--ba-small); }
 .app-update-notes { margin: .25rem 0; padding-inline-start: 1.15rem; color: #e0dacd; overflow-wrap: anywhere; }
 .app-update-notes li { list-style: disc; }
 .app-update-notes li + li { margin-top: .15rem; }
@@ -19,7 +19,7 @@
 .app-update-actions { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; justify-content: flex-end; }
 .app-update-history { max-block-size: min(30vh, 16rem); overflow: auto; overscroll-behavior: contain; padding-inline-end: .35rem; }
 .app-update-release + .app-update-release { border-top: 1px solid #58604c; padding-block-start: .45rem; margin-block-start: .4rem; }
-.app-update-release > strong { color: #f9efd6; font-size: .85rem; overflow-wrap: anywhere; }
+.app-update-release > strong { color: #f9efd6; font-size: var(--ba-small); overflow-wrap: anywhere; }
 .app-update[data-phase="installed"] { grid-template-columns: minmax(0, 1fr); }
 .app-update[data-phase="installed"] .app-update-actions { justify-content: flex-start; }
 @media (max-width: 560px) {

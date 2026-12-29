@@ -1,17 +1,17 @@
 /* Sammlung/Serienarchiv: ruhige Typografie auf der bestehenden Nachtpalette. */
 .album-series-label { display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 9px; min-width:0; }
 .album-series-label h4 { min-width:0; overflow-wrap:anywhere; }
-.album-series-count { color:var(--muted); font-size:.82rem; font-weight:650; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.album-series-count { color:var(--muted); font-size:var(--ba-small); font-weight:650; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .owned-card .album-owned-check { flex:none; color:#9be7b0; line-height:1; }
 .collection-toolbar {
   display: flex; gap: .85rem 1rem; align-items: center; justify-content: space-between;
   flex-wrap: wrap; margin: 0 0 1.15rem; padding: 0 0 .95rem; border-bottom: 1px solid var(--line);
 }
-.collection-heading h2 { margin: 0; font-size: clamp(1.3rem, 2vw, 1.65rem); line-height: 1.22; letter-spacing: -.025em; }
-.collection-heading p { color: var(--muted); font-size: .86rem; margin: .24rem 0 0; }
+.collection-heading h2 { margin: 0; font-size: var(--ba-heading); line-height: 1.22; letter-spacing: -.025em; }
+.collection-heading p { color: var(--muted); font-size: var(--ba-small); margin: .24rem 0 0; }
 .collection-actions { display: flex; flex-wrap: wrap; gap: .4rem .65rem; align-items: center; }
 .collection-actions .btn { min-height: 2.5rem; }
-.series-reference { margin: .25rem 0 .8rem; font-size: .86rem; color: var(--muted); }
+.series-reference { margin: .25rem 0 .8rem; font-size: var(--ba-small); color: var(--muted); }
 .series-reference > summary { width: fit-content; max-width: 100%; padding: .35rem .1rem; cursor: pointer; overflow-wrap: anywhere; }
 .series-reference > summary:hover { color: var(--ink); }
 .series-reference-body { max-width: 100%; padding: .7rem .8rem; border: 1px solid var(--line); border-radius: .72rem; }
@@ -26,7 +26,7 @@
 .series-baseline strong { color: var(--ink); }
 .series-workbench { max-width: 54rem; margin: 0 auto; }
 .series-workbench .series-reference { margin-bottom: 0; }
-.goal-preview { display: flex; flex-wrap: wrap; align-items: baseline; gap: .42rem .8rem; color: var(--muted); margin: .82rem 0 .38rem; font-size: .86rem; }
+.goal-preview { display: flex; flex-wrap: wrap; align-items: baseline; gap: .42rem .8rem; color: var(--muted); margin: .82rem 0 .38rem; font-size: var(--ba-small); }
 .goal-preview strong { color: var(--ink); }
 .series-conflict { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; }
 .series-actions .danger { margin-inline-start: auto; }
@@ -52,7 +52,7 @@
 
 
 
-.bank-profile-main .profile-collection-status { color: var(--muted); font-size: .84rem; margin: -.22rem 0 .75rem; }
+.bank-profile-main .profile-collection-status { color: var(--muted); font-size: var(--ba-small); margin: -.22rem 0 .75rem; }
 @media (max-width: 520px) {
   .collection-toolbar { margin-bottom: .95rem; }
   .album-filters { margin-bottom: .4rem; }

@@ -185,17 +185,7 @@ export function Album({ countries, onboarded, photoRefs, device }: { countries: 
       </div>}
       <ErrorMessage text={error} />
     </section> : <div className="album-layout">
-      <div className="album-filters">
-        <details className="album-filter-disclosure"><summary>Land wählen <span aria-hidden="true">⌄</span></summary>
-          <CountryIndex countries={countries} letter={letter} country={country || (territory && relevant.length === 1 ? relevant[0].key : territory)}
-            selectLetter={value => updateFilters({ az: value, land: '', gebiet: '' })}
-            selectCountry={value => updateFilters({ land: value === country ? '' : value, gebiet: '' })} />
-        </details>
-        <div className="album-index-desktop"><CountryIndex countries={countries} letter={letter} country={country || (territory && relevant.length === 1 ? relevant[0].key : territory)}
-          selectLetter={value => updateFilters({ az: value, land: '', gebiet: '' })}
-          selectCountry={value => updateFilters({ land: value === country ? '' : value, gebiet: '' })} /></div>
-      </div>
-      <div className="album-content">
+      <div className="album-filters album-filter-sidebar">
         <div className="album-toolbar-filters">
           <div className="album-search-line">
             <label className="search-field">
@@ -254,6 +244,16 @@ export function Album({ countries, onboarded, photoRefs, device }: { countries: 
             </span>
           </div>}
         </div>
+        <details className="album-filter-disclosure"><summary>Land wählen <span aria-hidden="true">⌄</span></summary>
+          <CountryIndex countries={countries} letter={letter} country={country || (territory && relevant.length === 1 ? relevant[0].key : territory)}
+            selectLetter={value => updateFilters({ az: value, land: '', gebiet: '' })}
+            selectCountry={value => updateFilters({ land: value === country ? '' : value, gebiet: '' })} />
+        </details>
+        <div className="album-index-desktop"><CountryIndex countries={countries} letter={letter} country={country || (territory && relevant.length === 1 ? relevant[0].key : territory)}
+          selectLetter={value => updateFilters({ az: value, land: '', gebiet: '' })}
+          selectCountry={value => updateFilters({ land: value === country ? '' : value, gebiet: '' })} /></div>
+      </div>
+      <div className="album-content">
         {!filtered.length && <section className="panel empty-state"><h2>Keine passenden Scheine</h2><p>Versuche es mit einem anderen Suchbegriff oder setze die Filter zurück.</p>
           <button className="btn secondary" type="button" onClick={() => updateFilters(reset)}>Filter zurücksetzen</button></section>}
         {!!filtered.length && <div className="album-series-region">

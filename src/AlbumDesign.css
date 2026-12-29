@@ -1,86 +1,95 @@
-/* Gemeinsame Oberflächen-Skala. Die Maße stammen aus „Meine Sammlung“.
-   Fotobühnen, Bilderwand-Raster und Drucklayouts haben eigene Regeln. */
+/* Banknotenalbum: gemeinsame Typografie und Oberflächen.
+   Drei Schriftgrößen für die App; Quelltexte und Bildmaße bleiben unabhängig. */
 :root {
   --ba-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --ba-page-size: clamp(1.3rem, 2vw, 1.65rem);
-  --ba-title-size: clamp(1rem, 1.45vw, 1.13rem);
-  --ba-origin-size: clamp(.9rem, 1.3vw, 1.02rem);
-  --ba-body-size: .95rem;
-  --ba-meta-size: .85rem;
-  --ba-control-size: .85rem;
-  --ba-title-weight: 690;
-  --ba-title-leading: 1.32;
-  --ba-text-leading: 1.5;
-  --ba-section-gap: clamp(.95rem, 2vw, 1.35rem);
-  --ba-card-padding: clamp(.65rem, 1.35vw, .9rem);
-  --ba-filter-padding: .48rem;
-  --ba-control-gap: .4rem;
-  --ba-grid-gap: clamp(.45rem, 1vw, .75rem);
+  --ba-small: .875rem;
+  --ba-body: 1rem;
+  --ba-heading: 1.375rem;
+  --ba-text-leading: 1.55;
+  --ba-heading-leading: 1.32;
+  --ba-card-padding: clamp(.875rem, 1.5vw, 1.125rem);
   --ba-card-radius: .95rem;
   --ba-filter-radius: .75rem;
-  --ba-control-radius: .5rem;
-  --ba-control-height: 2.5rem;
-  font-family: var(--ba-font);
+  --ba-control-radius: .55rem;
+  --ba-section-gap: clamp(.95rem, 2vw, 1.35rem);
+  --ba-card-gap: .75rem;
+  --ba-row-gap: .5rem;
 }
 
 @media screen {
-  /* Typografie nach Bedeutung, nicht nach HTML-Tiefe. */
-  .collection-heading h2, .ins-toolbar .ins-title, .account-overview-head h1,
-  .admin-header h1, .app-main .page-title h1, .account-gate .auth-title {
+  :root {
     font-family: var(--ba-font);
-    font-size: var(--ba-page-size);
-    font-weight: 720;
-    line-height: 1.22;
-    letter-spacing: -.025em;
-  }
-  .album-series-line h3, .catalog-card h2, .ins-page h2,
-  .tm-section-head h2, .atlas-detail-head h2, .atlas-sidebar-head h2,
-  .account-overview-group > h2, .app-main :is(.content-panel,.restore-panel) > h2,
-  .app-main .form-panel legend, .note-poster-bar h2, .mw-results-head h2, .mw-card-body strong {
-    font-size: var(--ba-title-size);
-    font-weight: var(--ba-title-weight);
-    line-height: var(--ba-title-leading);
-    letter-spacing: -.015em;
-  }
-  .album-series-origin .album-series-country, .catalog-card-meta {
-    font-size: var(--ba-origin-size);
     line-height: var(--ba-text-leading);
+    --text-xs: var(--ba-small);
+    --text-sm: var(--ba-small);
+    --text-base: var(--ba-body);
+    --text-lg: var(--ba-body);
+    --text-xl: var(--ba-heading);
+    --text-2xl: var(--ba-heading);
   }
-  .album-series-currency, .album-series-dash, .catalog-card-sub,
-  .collection-heading p, .album-series-line .album-series-count,
-  .ins-toolbar .ins-stamp, .ins-filter .ins-status, .ins-kpi dt,
-  .ins-section-head p, .account-setting-row > summary > small,
-  .tm-section-head p:not(.tm-kicker), .mw-card-body small, .mw-card-motif {
-    font-size: var(--ba-meta-size);
-    line-height: var(--ba-text-leading);
-  }
-  .app-main .page-title .intro, .atlas-detail-head .intro, .account-setting-row > summary {
-    font-size: var(--ba-body-size);
-    line-height: var(--ba-text-leading);
-  }
-  .album-calm .note-detail { font-size: var(--ba-meta-size); line-height: 1.4; }
-  .mw-heading h1, .mw-caption h2 { font-family: var(--ba-font); }
-  .mw-heading h1 {
-    font-size: clamp(1.9rem, 4.2vw, 3.4rem);
-    font-weight: 720;
-    line-height: 1.12;
-    letter-spacing: -.035em;
-  }
-  .mw-caption h2 {
-    font-size: clamp(1.35rem, 2.35vw, 2.25rem);
-    font-weight: var(--ba-title-weight);
-    line-height: 1.16;
-    letter-spacing: -.025em;
-  }
-  .album-page, .ins-page, .catalog-grid, .atlas-layout, .tm-page, .account-overview,
-  .admin-table, .note-poster { font-variant-numeric: tabular-nums; }
+  body { font-size: var(--ba-body); font-variant-numeric: tabular-nums; }
+  small, sub, sup { font-size: var(--ba-small); }
+  kbd, code, samp { font-family: inherit; }
+  :where(h1,h2,h3,h4,p,legend,summary) { overflow-wrap: anywhere; }
+  h1, h2, h3, h4 { line-height: var(--ba-heading-leading); letter-spacing: normal; }
+  :is(.app-shell,.account-gate) :is(h1,h2,h3,h4) { text-wrap: pretty; }
 
-  /* Sichtbare Gemeinsamkeiten, keine festen Kartenhöhen oder Bildmaße. */
+  /* Seitentitel sind Text: kein eigener Kasten, keine Zierlinie. */
+  :is(.app-main,.account-gate) h1,
+  .collection-heading h2, .ins-toolbar .ins-title,
+  .tm-compare .tm-section-head h2, .vitrine-header h2 {
+    font-family: var(--ba-font);
+    font-size: var(--ba-heading);
+    font-weight: 700;
+    line-height: var(--ba-heading-leading);
+    letter-spacing: normal;
+    color: var(--ink);
+  }
+  :is(.app-main,.account-gate) .page-title h1,
+  .collection-heading h2, .ins-toolbar .ins-title, .tm-section-head h2,
+  .account-overview-head h1, .admin-header h1 { margin: 0; }
+  .app-main .mw-heading h1 > span { color: inherit; }
+  .app-main .mw-heading, .app-main .page-title, .ins-page .ins-toolbar,
+  .account-overview .account-overview-head, .app-main .admin-header {
+    background: none;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    row-gap: var(--ba-row-gap);
+  }
+  .app-main .page-title { margin-block-end: var(--ba-section-gap); }
+  .app-main .page-title .intro, .collection-heading p,
+  .account-overview-head p, .mw-heading p { margin-block-start: var(--ba-row-gap); line-height: var(--ba-text-leading); }
+  .app-main .page-title .eyebrow { margin-block-end: var(--ba-row-gap); color: var(--muted); }
+
+  /* Kartentitel, Gruppen und Bildunterschriften haben dieselbe ruhige Stufe. */
+  .album-series-line h3, .catalog-grid .catalog-card h2, .ins-page :is(h2,h3):not(.ins-title),
+  .tm-archive .tm-section-head h2, .atlas-layout :is(.atlas-detail-head,.atlas-sidebar-head) h2,
+  .account-overview-group > h2, .note-poster-bar h2, .app-main .mw-results-head h2,
+  .app-main .mw-caption h2, .app-main .form-panel legend, .country-index h2,
+  .app-main :is(.content-panel,.restore-panel) > h2,
+  .album-page .album-series-origin {
+    font-family: var(--ba-font);
+    font-size: var(--ba-body);
+    font-weight: 650;
+    line-height: var(--ba-heading-leading);
+    letter-spacing: normal;
+  }
+  .album-page :is(.album-series-origin,.album-series-line) { row-gap: var(--ba-row-gap); }
+  .album-series-origin :is(.album-series-country,.album-series-currency,.album-series-dash) { font-size: inherit; }
+  .album-page .album-series-copy { row-gap: var(--ba-row-gap); }
+  .album-page .note-card .note-body { padding-block: .55rem .7rem; }
+  .album-page .note-detail, .catalog-card :is(.catalog-card-meta,.catalog-card-sub) { line-height: var(--ba-text-leading); }
+  .collection-heading p, .ins-toolbar .ins-stamp { font-size: var(--ba-small); }
+  .ins-toolbar .ins-titleline { gap: .4rem .85rem; }
+  .ins-toolbar .ins-stamp { line-height: var(--ba-text-leading); }
+  .ins-toolbar .ins-stamp time { white-space: normal; }
+
   .album-page { --album-series-gap: var(--ba-section-gap); }
   .catalog-grid, .tm-page, .account-overview, .backup-tools .backup-grid { gap: var(--ba-section-gap); }
   .album-calm .album-series-tile, .catalog-card, .atlas-sidebar, .atlas-detail,
   .tm-compare, .tm-archive, .app-main :is(.content-panel,.restore-panel,.form-panel),
-  .app-main .admin-table-box, .account-overview-rows, .mw-card {
+  .app-main .admin-table-box, .account-overview-rows, .mw-card, .country-index {
     border-radius: var(--ba-card-radius);
     box-shadow: none;
   }
@@ -90,57 +99,55 @@
   }
   .account-overview { --account-radius: var(--ba-card-radius); }
   .atlas-detail { margin-block-start: var(--ba-section-gap); }
-  .app-main .page-title { margin-block-end: var(--ba-section-gap); }
 
-  /* Album, Statistik und Katalog: gleiche Filter-Fläche und Bediengrößen. */
+  /* Filter verwenden dieselben Albumfarben und Maße; keine Sticky-Leisten. */
   .album-calm .album-toolbar-filters, .ins-page .ins-filter, .panel.catalog-filters {
+    position: static;
     background: var(--panel);
     border-color: var(--line);
     border-radius: var(--ba-filter-radius);
-    padding: var(--ba-filter-padding);
+    padding: var(--ba-row-gap);
     box-shadow: none;
   }
-  .album-calm .album-toolbar-filters, .ins-page .ins-filter { gap: var(--ba-control-gap); }
+  .album-calm .album-toolbar-filters, .ins-page .ins-filter { gap: var(--ba-row-gap); }
   .album-calm :is(.album-toggle,.album-sort select), .ins-filter :is(.ins-button,select) {
-    min-height: var(--ba-control-height);
+    min-height: 2.5rem;
     border-radius: var(--ba-control-radius);
-    border-color: var(--line);
+    border-color: var(--control-line);
     background: var(--input);
-    font-size: var(--ba-control-size);
-    line-height: 1.35;
+    line-height: 1.4;
   }
   .album-calm .album-toggle[aria-pressed="true"], .ins-filter .ins-filter-toggle[aria-expanded="true"] {
     border-color: var(--accent);
     color: var(--ink);
+    background: var(--mint);
   }
-  .ins-filter .ins-filter-fields { gap: var(--ba-control-gap) .65rem; }
-  .ins-filter .ins-filter-fields label { grid-template-columns: minmax(0, 1fr); font-size: var(--ba-meta-size); }
+  .ins-filter .ins-filter-fields { gap: var(--ba-row-gap) .75rem; }
+  .ins-filter .ins-filter-fields label { grid-template-columns: minmax(0, 1fr); font-size: var(--ba-small); }
   .ins-filter .ins-chip { border-radius: 999px; }
-  .ins-page {
-    --ins-bg: var(--panel);
-    --ins-card: var(--input);
-    --ins-hover: var(--raised);
-    --ins-track: var(--quiet-line);
-    --ins-line: var(--line);
-    --ins-text: var(--ink);
-    --ins-muted: var(--muted);
-    --ins-accent: var(--accent);
-    --ins-green-bg: var(--mint);
-    --ins-radius: var(--ba-card-radius);
-    --ins-size: var(--ba-card-padding);
-    --ins-gap: var(--ba-section-gap);
-  }
-  .ins-page .ins-kpis { gap: var(--ba-grid-gap); }
-  .ins-page .ins-kpi { padding: var(--ba-card-padding); background: var(--panel); }
-  .ins-page .ins-kpi-detail { font-size: var(--ba-meta-size); }
+
+  .ins-page .ins-kpis { gap: var(--ba-card-gap); }
+  .ins-page .ins-kpi { gap: .35rem; padding: var(--ba-card-padding); background: var(--panel); border-color: var(--line); }
+  .ins-page .ins-kpi-detail { font-size: var(--ba-small); }
+  .ins-page .ins-kpi-num { letter-spacing: normal; overflow-wrap: anywhere; }
+  .ins-page .ins-ring strong { font-size: var(--ba-small); }
+  .ins-page .ins-section-head :is(h2,h3) { margin: 0; }
+  .ins-page .ins-section-head p { margin: var(--ba-row-gap) 0 0; line-height: var(--ba-text-leading); }
+  .ins-page .ins-table :is(td,th), .ins-page .ins-results :is(td,th) { line-height: var(--ba-text-leading); }
+  .ins-page .ins-ring-fill { stroke: var(--accent); }
 }
 
 @media screen and (max-width: 735px), screen and (pointer: coarse) {
   .ins-filter :is(.ins-button,.ins-chip,select),
   .album-calm :is(.album-toggle,.album-sort select) { min-height: 44px; }
+  /* 16px verhindert automatisches Reinzoomen beim Tippen, ohne Pinch-Zoom zu sperren. */
+  .app-main :is(.search-field input,.field input,.field select,.field textarea,.ins-filter select),
+  .account-gate :is(input,select,textarea) { font-size: var(--ba-body); }
 }
-
 @media screen and (max-width: 465px) {
-  /* Keep native select labels inside their cards on narrow WebKit views. */
   .ins-filter .ins-filter-fields { grid-template-columns: minmax(0, 1fr); }
+}
+@media screen and (max-width: 370px) {
+  .ins-page .ins-kpi-goal { grid-template-columns: minmax(0, 1fr); }
+  .ins-page .ins-kpi-goal .ins-ring-box { grid-column: 1; grid-row: auto; justify-self: start; margin-block-start: .2rem; }
 }
