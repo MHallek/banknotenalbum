@@ -6,7 +6,7 @@ import { CollectionTools } from './components/CollectionTools';
 import { IssueTimeline } from './components/IssueTimeline';
 import { AddEntry } from './components/AddEntry';
 import { AppUpdateNotice } from './components/AppUpdateNotice';
-import { Album } from './components/Album';
+import { Album, AlbumStatus } from './components/Album';
 import { Atlas, GlobeMark } from './components/Atlas';
 import { AuthGate } from './components/AuthGate';
 import { AccountMenu, Profile } from './components/Profile';
@@ -212,16 +212,17 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
     <main className={`shell-width app-main${pathname === '/karte' ? ' app-main-atlas' : pathname === '/motive' ? ' mw-container' : ''}`} id="inhalt" ref={main} tabIndex={-1}>
       <AppUpdateNotice leaving={leaving} />
       <ErrorMessage text={logoutError} />
-      {(offline||draftCount>0) && <div className="offline-status" role="status"><span>{offline?'Offline · Supabase nicht erreichbar':syncIssue?'Synchronisierung offen':'Wird synchronisiert'}</span>{draftCount>0 && <Link to="/profil">{draftCount} {draftCount===1?'Schein':'Scheine'} in der Warteschlange</Link>}</div>}
-      {!standalone && pathname !== '/statistik' && failure && <div className="panel content-panel connection-error"><ErrorMessage text={failure} />
+      {(offline||draftCount>0) && !(data && pathname === '/') && <div className="offline-status" role="status"><span>{offline?'Offline · Supabase nicht erreichbar':syncIssue?'Synchronisierung offen':'Wird synchronisiert'}</span>{draftCount>0 && <Link to="/profil">{draftCount} {draftCount===1?'Schein':'Scheine'} in der Warteschlange</Link>}</div>}
+      {!standalone && pathname !== '/' && pathname !== '/statistik' && failure && <div className="panel content-panel connection-error"><ErrorMessage text={failure} />
         <button className="btn secondary" type="button" onClick={() => setReload(value => value + 1)}>Erneut versuchen</button>
       </div>}
-      {!standalone && pathname !== '/statistik' && !data && busy && <p role="status" className="panel content-panel">Dein Album wird geladen …</p>}
+      {!standalone && pathname !== '/' && pathname !== '/statistik' && !data && busy && <p role="status" className="panel content-panel">Dein Album wird geladen …</p>}
       {!data && pathname === '/statistik' && <StatisticsStatus error={!!failure} retry={() => setReload(value => value + 1)} />}
       {data && help && pathname !== '/motive' && pathname !== '/statistik' && <h1 className="sr-only">{help.title}</h1>}
+      {!data && pathname === '/' && <AlbumStatus error={Boolean(failure)} offline={offline} retry={() => setReload(value => value + 1)} />}
       <PhotoRevision.Provider value={data ? (offline ? -(data.revision + 1) : data.revision) : 0}><Routes>
         {data && <>
-        <Route path="/" element={<Album countries={groups} onboarded={data.onboarded} photoRefs={data.photoRefs} />} />
+        <Route path="/" element={<Album countries={groups} onboarded={data.onboarded} photoRefs={data.photoRefs} device={{ offline, draftCount, syncIssue }} />} />
         <Route path="/sammlung/ansichten" element={offline ? <NeedsInternet /> : <CollectionTools data={data} />} />
         <Route path="/ausgaben" element={<IssueTimeline />} />
         <Route path="/karte" element={<Atlas countries={groups} />} />

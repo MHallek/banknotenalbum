@@ -16,3 +16,10 @@ Neuigkeiten zeigen verpasste Versionen gesammelt und dieselben Punkte nicht erne
 Statistik und Datenstand stehen in einer schlichten Zeile ohne Rahmen.
 Länderinfos erzählen belegte Banknotengeschichten statt Ausgaben und Nennwerte aufzuzählen.
 In der Nutzerverwaltung öffnet ein blaues Auge die Nur-Lese-Sammlung.
+
+## 4 | Meine Sammlung im neuen Layout
+Kompakteres Album mit Serienfortschritt, klaren Lücken und ruhigen Fotokarten.
+Sortiere Serien nach Fortschritt, Lücken oder Name und kombiniere die neuen Filter.
+Spring direkt zur nächsten Lücke, öffne einen Zufallsfund oder schlage Nennwerte im Katalog nach.
+Drucke die gefilterte Sammlung samt Fotos und fehlenden Nennwerten oder speichere sie als PDF.
+Auf dem Handy bleiben deine Filter erreichbar; die Warteschlange ist direkt im Album verlinkt.

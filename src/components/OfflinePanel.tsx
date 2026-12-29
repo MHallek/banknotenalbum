@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { downloadOfflineCopy, errorText, flushDrafts } from '../lib/db';
 import { bindOffline, localCopy, offlineEvent, queued, removeDraft, removeLocal } from '../lib/offline-store';
 import type { Draft } from '../lib/offline-store';
@@ -27,6 +28,16 @@ export function OfflinePanel({ owner, offline }: { owner: string; offline: boole
     try { await task(); } catch (err) { setError(errorText(err)); }
     finally { setWorking(false); }
   }
+  const [params] = useSearchParams();
+  const queueLink = params.get('bereich') === 'warteschlange';
+  const queue = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (!queueLink) return;
+    const frame = requestAnimationFrame(() => {
+      queue.current?.focus({ preventScroll: true }); queue.current?.scrollIntoView({ block: 'start' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [queueLink]);
   const stamp = saved ? new Date(saved).toLocaleString('de-DE') : '';
   return <section className="panel content-panel offline-panel" aria-labelledby="offline-title">
     <h2 id="offline-title">Auf diesem Gerät</h2>
@@ -43,6 +54,8 @@ export function OfflinePanel({ owner, offline }: { owner: string; offline: boole
         await removeLocal(owner);
       })}>Kopie entfernen</button>}
     </div>
+    {queueLink && <h3 ref={queue} tabIndex={-1}>Warteschlange</h3>}
+    {queueLink && drafts.length === 0 && <p className="muted">Keine vorgemerkten Scheine in der Warteschlange.</p>}
     {drafts.length>0 && <details open><summary>Warteschlange · {drafts.length} {drafts.length===1?'Schein':'Scheine'}</summary>
       <p className="muted">Nicht in Supabase gespeichert. Lass die App zur Synchronisierung mit Netz geöffnet. Wenn eine Zielserie nicht mehr passt, bleibt dein Eintrag hier.</p>
       <button className="btn secondary compact" type="button" disabled={working||offline} onClick={()=>void action(()=>flushDrafts(owner))}>Jetzt synchronisieren</button>
