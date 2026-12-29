@@ -12,6 +12,8 @@ import { CountryFlag } from './CountryFlag';
 import { Icon, PhotoImage } from './ui';
 import { Vitrine } from './Vitrine';
 import './Atlas.css';
+import { useAtlasGestures } from '../lib/useAtlasGestures';
+import './AtlasExperience.css';
 
 const int = new Intl.NumberFormat('de-DE');
 const number = (value: number) => int.format(value);
@@ -59,7 +61,7 @@ function MapStage({ areas, selected, pick }: { areas: AtlasArea[]; selected?: At
   function dismissHover() { clearLeave(); setHover(null); }
   function deferLeave() { clearLeave(); leaveTimer.current = window.setTimeout(() => setHover(null), 160); }
   function peek(event: PointerEvent<SVGElement>, area: AtlasArea) {
-    if (event.pointerType !== 'mouse' || drag.current?.moved || event.buttons) return;
+    if (event.pointerType !== 'mouse' || gestures.active.current.size || event.buttons) return;
     const box = map.current?.getBoundingClientRect();
     if (!box) return;
     clearLeave();
@@ -72,7 +74,7 @@ function MapStage({ areas, selected, pick }: { areas: AtlasArea[]; selected?: At
     window.addEventListener('keydown', close);
     return () => window.removeEventListener('keydown', close);
   }, [hover]);
-  const drag = useRef<{ id: number; startX: number; startY: number; moved: boolean; w: number; h: number; camera: Camera } | null>(null);
+
   const byCode = useMemo(() => new Map(areas.flatMap(area => area.code ? [[area.code, area] as const] : [])), [areas]);
   const hoverPath = hover?.area.code && hover.area.id !== selected?.id ? shapePaths.get(hover.area.code) : undefined;
   const zoom = (factor: number) => { dismissHover(); setCamera(current => mapCamera(current.x, current.y, current.zoom * factor)); };
@@ -94,32 +96,20 @@ function MapStage({ areas, selected, pick }: { areas: AtlasArea[]; selected?: At
     }
     event.preventDefault();
   }
-  function start(event: PointerEvent<SVGSVGElement>) {
-    if (camera.zoom <= 1 || !event.isPrimary || event.button !== 0) return;
-    const box = event.currentTarget.getBoundingClientRect();
-    drag.current = { id: event.pointerId, startX: event.clientX, startY: event.clientY, moved: false, w: box.width, h: box.height, camera };
-  }
-  function move(event: PointerEvent<SVGSVGElement>) {
-    const active = drag.current;
-    if (!active || event.pointerId !== active.id) return;
-    const dx = event.clientX - active.startX, dy = event.clientY - active.startY;
-    if (!active.moved && Math.hypot(dx, dy) < 7) return;
-    if (!active.moved) { active.moved = true; dismissHover(); event.currentTarget.setPointerCapture(event.pointerId); }
-    const perPixel = Math.max(WORLD_WIDTH / active.w, WORLD_HEIGHT / active.h) / active.camera.zoom;
-    setCamera(mapCamera(active.camera.x - dx * perPixel, active.camera.y - dy * perPixel, active.camera.zoom));
-  }
+  const gestures = useAtlasGestures(camera, setCamera, dismissHover, id => {
+    const area = areas.find(item => item.id === id) ?? mapOptions.find(item => item.id === id);
+    if (area) pick(area);
+  });
   return <div className="atlas-stage">
     <div className="atlas-map" ref={map} tabIndex={0} role="region" aria-label="Weltkarte. Pfeiltasten verschieben, Plus und Minus zoomen, Null setzt zurück. Die Gebietsliste bietet die gleichen Einträge." onKeyDown={key}>
-      <svg className={camera.zoom > 1 ? 'atlas-svg can-pan' : 'atlas-svg'} viewBox={view} aria-hidden="true" onPointerDown={start} onPointerMove={move}
-        onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }} onPointerLeave={() => { if (!drag.current?.moved) drag.current = null; }}>
+      <svg className={camera.zoom > 1 ? 'atlas-svg can-pan' : 'atlas-svg'} viewBox={view} aria-hidden="true" {...gestures.bindings}>
         <path className="atlas-gridline" d={worldGrid}/>
         {worldPolys.map(([code, path]) => {
           const owned = byCode.get(code);
           const area = owned ?? atlasMapArea(code);
           const level = area && area.id === selected?.id ? ' atlas-selected' : !owned ? '' : owned.metrics.copies < 4 ? ' atlas-owned atlas-one' : owned.metrics.copies < 10 ? ' atlas-owned atlas-many' : ' atlas-owned atlas-rich';
           return <path key={code} data-area={area?.id} d={path} className={`atlas-territory${level}${area ? ' is-interactive' : ''}`} fillRule="evenodd"
-            onPointerEnter={area ? event => peek(event, area) : undefined} onPointerLeave={area ? deferLeave : undefined}
-            onClick={area ? () => { dismissHover(); pick(area); } : undefined} />;
+            onPointerEnter={area ? event => peek(event, area) : undefined} onPointerLeave={area ? deferLeave : undefined} />;
         })}
         {hoverPath && <g pointerEvents="none" aria-hidden="true"><path key={hover?.area.id} className="atlas-hover-shape" fillRule="evenodd" d={hoverPath} /></g>}
       </svg>
@@ -138,6 +128,7 @@ function MapStage({ areas, selected, pick }: { areas: AtlasArea[]; selected?: At
       <span className="atlas-legend"><i /><i /><i /> <span>Mehr Scheine</span></span>
       {location && <button type="button" className="atlas-focus" onClick={() => { dismissHover(); setCamera(mapCamera(location[0], location[1], 4.2)); }}><span aria-hidden="true">⌖</span> Auswahl zentrieren</button>}
       <a href="https://www.naturalearthdata.com/" target="_blank" rel="noreferrer">Natural Earth</a>
+      <span className="atlas-gesture-tip">Mit einem Finger verschieben · mit zwei Fingern zoomen</span>
     </div>
   </div>;
 }
@@ -147,9 +138,14 @@ function AtlasNote({ note, group, open }: { note: Note; group: SeriesGroup; open
   const { photos } = usePhotos(visible ? note.id : undefined);
   const photo = photos?.front ?? photos?.back;
   return <button className="atlas-preview" ref={ref} type="button" aria-haspopup="dialog" onClick={open}>
-    <span className="atlas-preview-photo"><PhotoImage blob={photo} alt="" />{visible && photos === null && <small>Kein Foto</small>}</span>
-    <strong>{formatDenomination(note.denomination)} · {group.series.currency}</strong>
-    <small>{group.series.name}{note.year ? ` · ${note.year}` : ''}</small>
+    <span className="atlas-preview-photo">
+      <PhotoImage blob={photo} alt="" lazy />
+      {visible && photos === null && <small>Kein Foto</small>}
+    </span>
+    <span className="atlas-preview-caption">
+      <strong>{formatDenomination(note.denomination)} · {group.series.currency}</strong>
+      <small>{group.series.name}{note.year ? ` · ${note.year}` : ''}</small>
+    </span>
   </button>;
 }
 
