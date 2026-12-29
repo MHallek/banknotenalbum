@@ -118,23 +118,39 @@ export function ProgressRing({ owned, total }: { owned: number; total: number })
   </span>;
 }
 
-export function Goals({ groups, complete, targets, readOnly, seriesLink }: { groups: readonly SeriesGroup[]; complete: number; targets: number; readOnly: boolean; seriesLink: (id: string) => string }) {
-  const [mode, setMode] = useState<'close' | 'gaps'>('close');
-  const [started, setStarted] = useState(true);
-  const items = useMemo(() => (mode === 'close' ? nextGoals(groups) : biggestGaps(groups, started)).slice(0, mode === 'close' ? 3 : 5), [groups, mode, started]);
-  return <section className="ins-surface ins-goals" aria-label="Sammelziele">
-    <div className="ins-line"><SectionHead title="Sammelziele" text={targets ? `${fmt(complete)} von ${fmt(targets)} Serien mit Soll sind komplett.` : 'In diesem Bereich sind noch keine Soll-Nennwerte festgelegt.'}/>
-      {!!targets && <div className="ins-segments ins-screen" role="group" aria-label="Sammelziele anzeigen"><button type="button" aria-pressed={mode === 'close'} onClick={() => setMode('close')}>Fast komplett</button><button type="button" aria-pressed={mode === 'gaps'} onClick={() => setMode('gaps')}>Größte Lücken</button></div>}
+export function Goals({ groups, complete, targets, readOnly, seriesLink, preview = false, onSeeAll, showAll = false, onToggleAll }: {
+  groups: readonly SeriesGroup[]; complete: number; targets: number; readOnly: boolean; seriesLink: (id: string) => string;
+  preview?: boolean; onSeeAll?: () => void; showAll?: boolean; onToggleAll?: () => void;
+}) {
+  const [mode, setMode] = useState<'all' | 'close' | 'gaps'>('all');
+  const [startedOnly, setStartedOnly] = useState(false);
+  const items = useMemo(() => {
+    const close = nextGoals(groups);
+    const gaps = biggestGaps(groups, false);
+    if (!preview && mode === 'close') return close;
+    if (!preview && mode === 'gaps') return startedOnly ? gaps.filter(({ group }) => group.metrics.owned > 0) : gaps;
+    return [...close, ...gaps.filter(({ group }) => !group.metrics.owned).reverse()];
+  }, [groups, mode, preview, startedOnly]);
+  const shown = preview ? items.slice(0, 3) : showAll ? items : items.slice(0, 8);
+  const title = preview ? 'Sammelziele' : 'Unvollständige Serien';
+  return <section className="ins-surface ins-goals" aria-label={title}>
+    <div className="ins-line"><SectionHead title={title} text={targets ? `${fmt(complete)} von ${fmt(targets)} Serien mit Soll sind komplett.` : 'In diesem Bereich sind noch keine Soll-Nennwerte festgelegt.'}/>
+      {preview && items.length > 0 && <button type="button" className="ins-text ins-screen" onClick={onSeeAll}>Alle anzeigen <span aria-hidden="true">→</span></button>}
     </div>
-    {!!targets && <div className="ins-line ins-goal-caption"><p>{mode === 'close' ? 'Begonnene Serien mit den wenigsten Lücken.' : started ? 'Die meisten fehlenden Nennwerte in begonnenen Serien.' : 'Die meisten fehlenden Nennwerte in allen Serien mit Soll.'}</p>
-      {mode === 'gaps' && <label className="ins-check-label ins-screen"><input type="checkbox" checked={started} onChange={event => setStarted(event.target.checked)}/> Nur begonnene Serien</label>}
+    {!preview && !!targets && <div className="ins-segments ins-screen" role="group" aria-label="Sammelziele anzeigen">
+      <button type="button" aria-pressed={mode === 'all'} onClick={() => setMode('all')}>Alle offenen</button>
+      <button type="button" aria-pressed={mode === 'close'} onClick={() => setMode('close')}>Fast komplett</button>
+      <button type="button" aria-pressed={mode === 'gaps'} onClick={() => setMode('gaps')}>Größte Lücken</button>
     </div>}
-    {items.length ? <ol className="ins-goal-list">{items.map(({ group, missing }) => <li key={group.series.id}>
-      <div><Link className="ins-text" to={seriesLink(group.series.id)}>{group.series.name}</Link><small>{group.series.country} · {group.series.currency}</small></div>
-      <strong className="ins-goal-count">{fmt(group.metrics.owned)} / {fmt(group.metrics.total)}</strong>
-      <div className="ins-goal-links">{missing.slice(0, 3).map(value => readOnly ? <span className="ins-chip" key={value}>{formatDenomination(value)}</span> : <Link className="ins-chip" key={value} to={newNotePath(group.series.id, value)} aria-label={`${formatDenomination(value)} zu ${group.series.name} hinzufügen`}>+ {formatDenomination(value)}</Link>)}
-        {missing.length > 3 && <Link className="ins-chip" to={seriesLink(group.series.id)}>+{fmt(missing.length - 3)} mehr</Link>}</div>
-    </li>)}</ol> : targets ? <p className="ins-muted">{mode === 'close' ? 'Keine begonnenen Serien mit offenen Lücken.' : 'In dieser Auswahl gibt es keine offenen Lücken.'}</p> : !readOnly ? <Link className="ins-button ins-screen" to="/serie/neu">Sammelziel anlegen</Link> : null}
+    {!preview && mode === 'gaps' && <label className="ins-check-label ins-screen"><input type="checkbox" checked={startedOnly} onChange={event => setStartedOnly(event.target.checked)}/> Nur begonnene Serien</label>}
+    {shown.length > 0 ? <ol className="ins-goal-list">{shown.map(({ group, missing }) => <li key={group.series.id}>
+      <div className="ins-goal-name"><Link className="ins-text" to={seriesLink(group.series.id)}>{group.series.name}</Link><small>{group.series.country} · {group.series.currency}</small></div>
+      <div className="ins-goal-meter"><strong className="ins-goal-count">{fmt(group.metrics.owned)} / {fmt(group.metrics.total)}</strong>
+        <progress max={group.metrics.total} value={group.metrics.owned} aria-label={`Sammelziel: ${group.series.name}`}/></div>
+      {!preview && <div className="ins-goal-links">{missing.slice(0, 3).map(value => readOnly ? <span className="ins-chip" key={value}>{formatDenomination(value)}</span> : <Link className="ins-chip" key={value} to={newNotePath(group.series.id, value)} aria-label={`${formatDenomination(value)} zu ${group.series.name} hinzufügen`}>+ {formatDenomination(value)}</Link>)}
+        {missing.length > 3 && <Link className="ins-chip" to={seriesLink(group.series.id)}>+{fmt(missing.length - 3)} mehr</Link>}</div>}
+    </li>)}</ol> : targets ? <p className="ins-muted">{!preview && mode === 'close' ? 'Keine begonnenen Serien mit offenen Lücken.' : 'In dieser Auswahl gibt es keine offenen Lücken.'}</p> : !readOnly ? <Link className="ins-button ins-screen" to="/serie/neu">Sammelziel anlegen</Link> : null}
+    {!preview && items.length > 8 && <button type="button" className="ins-text ins-screen" aria-pressed={showAll} onClick={onToggleAll}>{showAll ? 'Weniger anzeigen' : `Alle ${fmt(items.length)} anzeigen`}</button>}
   </section>;
 }
 

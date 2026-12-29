@@ -5,12 +5,13 @@ import { compareDecimals, de } from './model';
 import type { PhotoRef } from './collection-tools';
 import type { Note, SeriesGroup } from './model';
 
-export const qualityLabels = { condition: 'ohne Zustand', value: 'ohne Wert', photo: 'ohne Foto' } as const;
+export const qualityLabels = { year: 'ohne Druckjahr', condition: 'ohne Zustand', value: 'ohne Wert', photo: 'ohne Foto' } as const;
 export type Quality = keyof typeof qualityLabels;
 
 export function dataQuality(notes: readonly Note[], photos: readonly PhotoRef[]): Record<Quality, Note[]> {
   const photographed = new Set(photos.map(photo => photo.note_id));
   return {
+    year: notes.filter(note => bucket(note, 'decade') === UNKNOWN),
     condition: notes.filter(note => bucket(note, 'condition') === UNKNOWN),
     value: notes.filter(note => bucket(note, 'value') === UNKNOWN),
     photo: notes.filter(note => !photographed.has(note.id)),
