@@ -23,3 +23,13 @@ Sortiere Serien nach Fortschritt, Lücken oder Name und kombiniere die neuen Fil
 Spring direkt zur nächsten Lücke, öffne einen Zufallsfund oder schlage Nennwerte im Katalog nach.
 Drucke die gefilterte Sammlung samt Fotos und fehlenden Nennwerten oder speichere sie als PDF.
 Auf dem Handy bleiben deine Filter erreichbar; die Warteschlange ist direkt im Album verlinkt.
+
+## 5 | Schlichte Sammlung und Weltkarte nach Druckjahr
+
+Das übersichtliche Album ist zurück. Suche, Serienfilter und Sortierung bleiben oben erreichbar.
+
+Auf der Weltkarte nach Druckjahr filtern und vom Land direkt ins passende Album wechseln.
+
+Zeitmaschine und Statistik stehen neben „Motive entdecken“. Die Zeitspanne steht direkt beim Vergleich.
+
+Länderinfos schließen sich beim Klick außerhalb. Auf der Bilderwand leuchten die Scheine beim Darüberfahren dezent.

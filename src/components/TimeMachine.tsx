@@ -145,13 +145,11 @@ export function TimeMachine({ series, notes }: { series: Series[]; notes: Note[]
   // Album nicht mehr existiert. Die Auswahl bleibt sichtbar und löschbar.
   const periodListed = !period || (period === 'unknown' ? hasUnknown : decades.some(value => String(value) === period));
   return <div className="tm-page">
-    {!viewer && <div><Link className="btn secondary compact" to="/ausgaben">Ausgabe-Zeitleiste ↗</Link></div>}
-    <div className="tm-hero compact-tools">
-      {!!entries.length && <div className="tm-timespan"><strong>{dated.length ? dated[0] === dated[dated.length - 1] ? dated[0] : `${dated[0]}–${dated[dated.length - 1]}` : 'Ohne Druckjahr'}</strong><span>{dated.length ? 'Druckjahre deiner Sammlung' : 'Trag ein Druckjahr ein, um die Chronik zu füllen'}</span></div>}
-    </div>
+    {!entries.length && !viewer && <Link className="btn quiet compact tm-issue-link" to="/ausgaben">Ausgabe-Zeitleiste ↗</Link>}
     {!entries.length ? <section className="panel empty-state"><h2>Hier beginnt deine Sammlung</h2><p>{viewer ? 'Für diese Sammlung sind noch keine vergleichbaren Scheine eingetragen.' : 'Füge einen Schein hinzu. Sobald du zwei Banknoten hast, kannst du sie nebeneinander ansehen.'}</p>{!viewer && <Link className="btn primary" to="/neu">Schein hinzufügen</Link>}</section> : <>
       <section className="tm-compare" ref={compare} tabIndex={-1} aria-labelledby="tm-compare-title">
-        <header className="tm-section-head"><div><h2 id="tm-compare-title">Zwei Scheine nebeneinander</h2></div>
+        <header className="tm-section-head"><div><h2 id="tm-compare-title">Zwei Scheine nebeneinander</h2>
+          <p className="tm-compare-years">{dated.length ? <><strong>{dated[0] === dated[dated.length - 1] ? dated[0] : `${dated[0]}–${dated[dated.length - 1]}`}</strong> {viewer ? 'Druckjahre der Sammlung' : 'Druckjahre deiner Sammlung'}</> : 'Noch keine Druckjahre eingetragen'}</p></div>
           {left && right && <p className="tm-time-gap" role="status">{delta === undefined ? 'Nicht beide Druckjahre bekannt' : delta === 0 ? 'Gleiches Druckjahr' : `${compareNumber(delta)} ${delta === 1 ? 'Jahr' : 'Jahre'} Abstand`}</p>}
         </header>
         <div className="tm-actions">
@@ -170,6 +168,7 @@ export function TimeMachine({ series, notes }: { series: Series[]; notes: Note[]
         </div>
         {entries.length === 1 && <p className="tm-after-compare">Du hast bisher einen Schein. {!viewer && <Link className="tm-text-link" to="/neu">Zweiten Schein hinzufügen</Link>}</p>}
       </section>
+      {!viewer && <Link className="btn quiet compact tm-issue-link" to="/ausgaben">Ausgabe-Zeitleiste ↗</Link>}
       <section className="panel tm-archive" aria-labelledby="tm-archive-title">
         <header className="tm-section-head"><div><h2 id="tm-archive-title">Druckjahre entdecken</h2></div></header>
         <div className="tm-filters">

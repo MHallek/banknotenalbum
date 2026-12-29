@@ -81,3 +81,8 @@ html:has(.tm-dialog[open]) { overflow:hidden; }
 @media(max-width:660px) { .tm-filters { grid-template-columns:repeat(2,minmax(0,1fr)); } .tm-picture { aspect-ratio:1.68; } .tm-era { grid-template-columns:minmax(0,1fr); gap:4px; } }
 @media(max-width:420px) { .tm-hero { gap:10px; min-height:0; } .tm-timespan { padding:5px 7px; display:flex; flex-wrap:wrap; align-items:baseline; gap:5px; } .tm-timespan strong { font-size:.95rem; } .tm-timespan span { font-size:.72rem; } .tm-quick-actions { gap:4px; } .tm-pick { align-items:flex-start; flex-direction:column; } .tm-picture { min-height:84px; } .tm-choose { padding:5px; } .tm-choose select { font-size:.76rem; padding-inline:4px; } }
 @media print { .tm-hero { color:#111; background:white; border:1px solid #777; min-height:0; } .tm-hero p:not(.tm-kicker),.tm-hero .tm-kicker,.tm-timespan,.tm-timespan span { color:#111; background:white; } .tm-compare,.tm-era { break-inside:avoid; } }
+
+.tm-compare-years { margin:.22rem 0 0; color:var(--muted); font-size:.84rem; font-variant-numeric:tabular-nums; }
+.tm-compare-years strong { color:var(--ink); }
+.tm-issue-link { justify-self:start; }
+@media print { .tm-issue-link { display:none !important; } }

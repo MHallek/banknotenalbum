@@ -1,11 +1,12 @@
 import { useAlbumViewer } from '../lib/usePhotos';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { albumAreaPath, atlasAreas, atlasMapArea, mapCamera, matchesArea, overview, worldGrid, worldPolys, WORLD_HEIGHT, WORLD_WIDTH } from '../lib/atlas';
 import { CountryHistory } from './CountryFacts';
 import type { AtlasArea, Camera } from '../lib/atlas';
-import { formatDenomination } from '../lib/model';
+import { formatDenomination, groupCollection, sumMetrics } from '../lib/model';
+import { printYear } from '../lib/chronology';
 import type { CountryGroup, Note, SeriesGroup } from '../lib/model';
 import { usePhotos, useThumbnail } from '../lib/usePhotos';
 import { CountryFlag } from './CountryFlag';
@@ -46,7 +47,7 @@ function MapStage({ areas, selected, pick }: { areas: AtlasArea[]; selected?: At
     clearLeave();
     setHover({ area, align: event.clientX > box.left + box.width / 2 ? 'left' : 'right' });
   }
-  useEffect(() => () => window.clearTimeout(leaveTimer.current), []);
+  useEffect(() => { setHover(null); return () => window.clearTimeout(leaveTimer.current); }, [areas]);
   useEffect(() => {
     if (!hover) return;
     const close = (event: KeyboardEvent) => { if (event.key === 'Escape') { window.clearTimeout(leaveTimer.current); setHover(null); } };
@@ -136,22 +137,45 @@ function AtlasNote({ note, group, open }: { note: Note; group: SeriesGroup; open
 
 export function Atlas({ countries }: { countries: CountryGroup[] }) {
   const viewer = useAlbumViewer();
-  const areas = useMemo(() => atlasAreas(countries), [countries]);
   const [params, setParams] = useSearchParams();
   const id = params.get('gebiet');
   const [search, setSearch] = useState('');
-  const [mobileView, setMobileView] = useState<'map' | 'list'>('map');
+  const allAreas = useMemo(() => atlasAreas(countries), [countries]);
+  const groups = useMemo(() => countries.flatMap(country => country.currencies.flatMap(currency => currency.series)), [countries]);
+  const notes = useMemo(() => groups.flatMap(group => group.notes), [groups]);
+  const years = useMemo(() => [...new Set(notes.flatMap(note => {
+    const value = printYear(note.year);
+    return value === undefined ? [] : [value];
+  }))].sort((a, b) => a - b), [notes]);
+  const yearInput = useId();
+  const year = years.length ? printYear(Number(params.get('jahr'))) : undefined;
+  const minYear = years[0];
+  const maxYear = years[years.length - 1];
+  const sliderYear = year === undefined ? maxYear : Math.min(maxYear, Math.max(minYear, year));
+  const areas = useMemo(() => year === undefined ? allAreas : atlasAreas(groupCollection(
+    groups.map(group => group.series), notes.filter(note => note.year === year),
+  )), [year, allAreas, groups, notes]);
   const [vitrine, setVitrine] = useState<{ group: SeriesGroup; note: Note } | null>(null);
   const [expand, setExpand] = useState(false);
   const detail = useRef<HTMLElement>(null);
   const requestedPlace = id?.startsWith('iso:') ? atlasMapArea(id.slice(4)) : undefined;
-  const selected = areas.find(area => area.id === id) ?? requestedPlace;
-  const mapped = areas.filter(area => area.location).length;
+  const previousArea = id && !requestedPlace ? allAreas.find(area => area.id === id) : undefined;
+  const selected = areas.find(area => area.id === id) ?? requestedPlace ?? (previousArea ? { ...previousArea, series: [],
+    metrics: sumMetrics([]) } : undefined);
+  const found = areas.reduce((n, area) => n + area.metrics.copies, 0);
+  const albumYear = year === undefined ? '' : `&jahr=${year}`;
+  function setYear(value?: number) {
+    setParams(current => {
+      const next = new URLSearchParams(current);
+      if (value === undefined) next.delete('jahr');
+      else next.set('jahr', String(value));
+      return next;
+    }, { replace: true, preventScrollReset: true });
+  }
   const visible = areas.filter(area => matchesArea(area, search));
   const visiblePlaced = visible.filter(area => area.location);
   const visibleOther = visible.filter(area => !area.location);
   const preview = selected?.series.flatMap(group => group.notes.slice(0, 8).map(note => ({ group, note }))).slice(0, 8) ?? [];
-  const showDetail = () => { detail.current?.focus({ preventScroll: true }); detail.current?.scrollIntoView({ block: 'start' }); };
   function pick(area?: AtlasArea) {
     setParams(current => {
       const next = new URLSearchParams(current);
@@ -170,33 +194,37 @@ export function Atlas({ countries }: { countries: CountryGroup[] }) {
       onClick={() => pick(area)}><CountryFlag country={area.label} /><span>{area.label}</span><strong>{number(area.metrics.copies)}</strong></button></li>);
   }
   return <div className="atlas-page">
-    <header className="atlas-header">
-      <dl className="atlas-metrics"><div><dt>Scheine</dt><dd>{number(areas.reduce((n, area) => n + area.metrics.copies, 0))}</dd></div><div><dt>Gebiete</dt><dd>{number(areas.length)}</dd></div><div><dt>Auf der Karte</dt><dd>{number(mapped)}</dd></div></dl>
-      <div className="atlas-tools">
-        {areas.length > 1 && <button type="button" className="btn secondary compact" onClick={surprise}><span aria-hidden="true">✦</span> Zufallsfund</button>}
-        {selected && <button className="btn secondary compact atlas-detail-link" type="button" onClick={showDetail}>↓ {selected.label} ansehen</button>}
-      </div>
-    </header>
-    <div className="atlas-mobile-tabs" role="group" aria-label="Ansicht">
-      <button type="button" aria-pressed={mobileView === 'map'} onClick={() => setMobileView('map')}><GlobeMark size={18}/> Karte</button>
-      <button type="button" aria-pressed={mobileView === 'list'} onClick={() => setMobileView('list')}>Länderliste</button>
+    <div className="atlas-overview">
+      <div className="atlas-overview-copy"><strong>Weltkarte</strong><span role="status">{copies(found)} · {number(areas.length)} {areas.length === 1 ? 'Ausgabegebiet' : 'Ausgabegebiete'}{year !== undefined ? ` · ${year}` : ''}</span></div>
+      {areas.length > 1 && <button type="button" className="btn quiet compact" onClick={surprise}><span aria-hidden="true">✦</span> Zufallsfund</button>}
     </div>
-    <div className={`atlas-layout show-${mobileView}`}>
+    {years.length > 0 && <div className="atlas-year-bar">
+      <div className="atlas-year-copy"><label htmlFor={years.length > 1 ? yearInput : undefined}>Druckjahr</label><output htmlFor={years.length > 1 ? yearInput : undefined}>{year === undefined ? '' : year}</output></div>
+      {years.length > 1 ? <div className="atlas-year-scale">
+        <input id={yearInput} type="range" min={minYear} max={maxYear} value={sliderYear} aria-valuetext={year === undefined ? `Alle Jahre. Regler steht bei ${sliderYear}` : String(year)} onChange={event => setYear(Number(event.target.value))} />
+        <div aria-hidden="true"><span>{minYear}</span><span>{maxYear}</span></div>
+      </div> : <div className="atlas-year-scale atlas-only-year" aria-label="Einziges eingetragenes Druckjahr">{minYear}</div>}
+      <button type="button" className="btn quiet compact atlas-all-years" aria-pressed={year === undefined}
+        onClick={() => setYear(year === undefined ? sliderYear : undefined)}>Alle Jahre</button>
+    </div>}
+    <div className="atlas-layout">
       <MapStage areas={areas} selected={selected} pick={pick} />
     </div>
-    <div className={`atlas-below show-${mobileView}`}>
+    {year !== undefined && !found && <p className="atlas-year-empty" role="status">Keine Scheine mit Druckjahr {year} eingetragen.</p>}
+    <div className="atlas-below">
     {selected ? <section className="panel atlas-detail" ref={detail} tabIndex={-1} aria-label={`Auswahl: ${selected.label}`}>
       <div className="atlas-detail-head">
         <div><h2 aria-live="polite" className="country-inline"><CountryFlag country={selected.label} />{selected.label}</h2><p className="intro">{copies(selected.metrics.copies)} · {number(selected.series.length)} {selected.series.length === 1 ? 'Serie' : 'Serien'}
           {!selected.location && (selected.known ? ' · Ohne eigene Fläche auf der heutigen Karte' : ' · Land nicht eindeutig für die Karte zugeordnet')}
         </p></div>
-        {selected.metrics.copies > 0 && <Link className="btn secondary" to={viewer ? `${viewer.path}/${albumAreaPath(selected.id).slice(1)}` : albumAreaPath(selected.id)}>Im Album öffnen <Icon name="arrow" size={16}/></Link>}
+        <div className="atlas-selection-actions"><button type="button" className="btn quiet compact" onClick={() => pick()} aria-label="Länderauswahl aufheben">×</button>
+        {selected.metrics.copies > 0 && <Link className="btn secondary" to={`${viewer ? viewer.path : ''}${albumAreaPath(selected.id)}${albumYear}`}>Im Album öffnen <Icon name="arrow" size={16}/></Link>}</div>
       </div>
       <AtlasFact key={selected.id} area={selected} />
       {preview.length > 0 && <div className="atlas-previews" aria-label="Banknotenvorschau">{preview.map(({ group, note }) => <AtlasNote key={note.id} group={group} note={note} open={() => setVitrine({ group, note })} />)}</div>}
-      {selected.series.length > 0 && <ul className="atlas-series" aria-label="Serien im ausgewählten Gebiet">{(expand ? selected.series : selected.series.slice(0, 5)).map(({ series }) => <li key={series.id}><Link to={`${viewer ? `${viewer.path}/` : "/"}?${new URLSearchParams({ gebiet: selected.id, serie: series.id })}`}>{series.name} <Icon name="arrow" size={14}/></Link></li>)}</ul>}
+      {selected.series.length > 0 && <ul className="atlas-series" aria-label="Serien im ausgewählten Gebiet">{(expand ? selected.series : selected.series.slice(0, 5)).map(({ series }) => <li key={series.id}><Link to={`${viewer ? `${viewer.path}/` : '/'}?${new URLSearchParams({ gebiet: selected.id, serie: series.id })}${albumYear}`}>{series.name} <Icon name="arrow" size={14}/></Link></li>)}</ul>}
       {selected.series.length > 5 && <button type="button" className="btn quiet compact" onClick={() => setExpand(current => !current)}>{expand ? 'Weniger Serien' : 'Alle Serien zeigen'}</button>}
-    </section> : !areas.length ? <section className="panel empty-state atlas-empty"><GlobeMark size={34}/><h2>Deine Karte wartet auf den ersten Schein</h2>{!viewer && <Link className="btn primary" to="/neu">Schein hinzufügen</Link>}</section> : null}
+    </section> : !allAreas.length ? <section className="panel empty-state atlas-empty"><GlobeMark size={34}/><h2>Deine Karte wartet auf den ersten Schein</h2>{!viewer && <Link className="btn primary" to="/neu">Schein hinzufügen</Link>}</section> : null}
       <aside className="panel atlas-sidebar" aria-labelledby="atlas-land-title">
         <div className="atlas-sidebar-head"><div><h2 id="atlas-land-title">Ausgabegebiete</h2></div><span className="atlas-count">{number(areas.length)}</span></div>
         <label className="atlas-country-jump"><span>Land auf der Karte wählen</span><select value={mapOptions.some(area => area.id === selected?.id) ? selected?.id ?? '' : ''}
@@ -208,7 +236,7 @@ export function Atlas({ countries }: { countries: CountryGroup[] }) {
         {visible.length ? <div className="atlas-lands">
           {!!visiblePlaced.length && <ul aria-label="Auf der Karte">{listRows(visiblePlaced)}</ul>}
           {!!visibleOther.length && <><p className="atlas-other-title">Ohne Kartenposition</p><ul aria-label="Ohne Kartenposition">{listRows(visibleOther)}</ul></>}
-        </div> : <p className="atlas-list-empty" role="status">{areas.length ? 'Keine passenden Gebiete.' : 'Hier erscheinen deine gesammelten Ausgabegebiete.'}</p>}
+        </div> : <p className="atlas-list-empty" role="status">{areas.length ? 'Keine passenden Gebiete.' : year !== undefined ? 'In diesem Druckjahr gibt es keine gesammelten Ausgabegebiete.' : 'Hier erscheinen deine gesammelten Ausgabegebiete.'}</p>}
       </aside>
     </div>
     {vitrine && <Vitrine series={vitrine.group.series} notes={vitrine.group.notes} startId={vitrine.note.id} close={() => setVitrine(null)} />}

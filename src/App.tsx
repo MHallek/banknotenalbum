@@ -92,7 +92,7 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
   const standalone = pathname === '/profil' || pathname === '/anmelden' || /^\/verwaltung(?:\/|$)/.test(pathname);
   const more = useRef<HTMLDetailsElement>(null);
   const main = useRef<HTMLElement>(null);
-  const moreActive = ['/zeitmaschine', '/statistik', '/backup', '/feedback'].includes(pathname);
+  const moreActive = ['/backup', '/feedback'].includes(pathname);
   useEffect(() => {
     window.scrollTo(0, 0);
     if (more.current) more.current.open = false;
@@ -194,11 +194,9 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
         <NavLink to="/katalog">Weltkatalog</NavLink>
         <details ref={more} className={moreActive ? 'site-more is-current' : 'site-more'} onKeyDown={event => {
           if (event.key === 'Escape' && event.currentTarget.open) { event.currentTarget.open = false; event.currentTarget.querySelector('summary')?.focus(); }
-        }}><summary>Mehr <Icon name="moreDots" size={15}/></summary>
+        }}><summary aria-label="Weitere Seiten" title="Weitere Seiten"><Icon name="moreDots" size={19}/></summary>
           <div className="site-menu">
-            <NavLink to="/zeitmaschine" onClick={() => { if (more.current) more.current.open = false; }}>Zeitmaschine</NavLink>
-            <NavLink to="/statistik" onClick={() => { if (more.current) more.current.open = false; }}>Statistik</NavLink>
-            <NavLink to="/backup" onClick={() => { if (more.current) more.current.open = false; }}>Backup &amp; Export</NavLink>
+                <NavLink to="/backup" onClick={() => { if (more.current) more.current.open = false; }}>Backup &amp; Export</NavLink>
             <NavLink to="/feedback" onClick={() => { if (more.current) more.current.open = false; }}>Feedback</NavLink>
           </div>
         </details>
@@ -259,3 +257,4 @@ export class AppBoundary extends Component<{ children: ReactNode }, { error: str
     return this.props.children;
   }
 }
+
