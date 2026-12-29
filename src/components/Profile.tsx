@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { AccountError, accountCall, appBase, passwordHint, passwordOkay, signOutAndClearDevice } from '../lib/account';
 import type { Profile as ProfileData } from '../lib/account';
 import { mailFlowClient, supabase } from '../lib/supabase';
@@ -143,52 +143,104 @@ export function Profile({ session, profile, refresh, offline }: { session: Sessi
     } finally { setBusy(undefined); }
   }
   function message(mode: Mode) { return feedback?.mode === mode ? (feedback.ok ? <p role="status" className="account-notice">{feedback.text}</p> : <ErrorMessage text={feedback.text} />) : null; }
-  return <section className="account-settings" aria-labelledby="profile-title">
-    <header className="account-section-title"><h1 id="profile-title">Konto</h1></header>
-    <div className="account-settings-grid">
-      <AvatarEditor name={profile.displayName} value={session.user.user_metadata?.[avatarMetadataKey]} offline={offline} />
-      <OfflinePanel owner={session.user.id} offline={offline} />
-      <form className="panel content-panel account-form" onSubmit={e => void submit(e,'profile')}>
-        <h2>Persönlich</h2><fieldset disabled={Boolean(busy)||offline}>
-          <Field label="Anzeigename"><input name="name" autoComplete="nickname" defaultValue={profile.displayName} maxLength={80} required /></Field>
-          {message('profile')}<button className="btn primary">Namen speichern</button>
-        </fieldset>
-      </form>
-      <form className="panel content-panel account-form" key={profile.requestedEmail ?? session.user.email} onSubmit={e => void submit(e,'email')}>
-        <h2>E-Mail-Adresse</h2><fieldset disabled={Boolean(busy)||offline}>
-          <p className="account-mail">Aktuell: <strong>{session.user.email}</strong></p>
-          {profile.requestedEmail && <p className="account-notice">Für dein Konto wurde eine neue Adresse vorgeschlagen. Prüfe sie, bevor du die Änderung anforderst.</p>}
-          <Field label="Neue E-Mail-Adresse"><input name="new-email" type="email" autoComplete="email" defaultValue={profile.requestedEmail ?? ''} maxLength={254} required /></Field>
-          <Field label="Aktuelles Passwort"><input name="email-current" type="password" autoComplete="current-password" maxLength={512} required /></Field>
-          {message('email')}<button className="btn secondary">Bestätigung anfordern</button>
-        </fieldset>
-      </form>
-      {!profile.workspace && <details className="panel content-panel">
-        <summary>E-Mail-Änderung per Code bestätigen</summary>
-        <form className="account-form" onSubmit={e => void submit(e,'admin-email')}>
-          <fieldset disabled={Boolean(busy) || offline}>
-            <p className="muted">Falls die Administration eine Adressänderung angestoßen hat, findest du den Code in der Mail an deine neue Adresse.</p>
-            <Field label="Bestätigungscode"><input name="admin-email-code" type="text" autoComplete="one-time-code" autoCapitalize="none" spellCheck={false} maxLength={32} pattern="[0-9a-fA-F]{32}" required /></Field>
-            <Field label="Aktuelles Passwort"><input name="admin-email-password" type="password" autoComplete="current-password" maxLength={512} required /></Field>
-            {message('admin-email')}<button className="btn secondary">Neue Adresse bestätigen</button>
-          </fieldset>
-        </form>
-      </details>}
-      <form className="panel content-panel account-form" onSubmit={e => void submit(e,'password')}>
-        <h2>Passwort ändern</h2><fieldset disabled={Boolean(busy)||offline}>
-          <Field label="Aktuelles Passwort"><input name="current" type="password" autoComplete="current-password" maxLength={512} required /></Field>
-          <NewPassword />{message('password')}<button className="btn secondary">Passwort speichern</button>
-        </fieldset>
-      </form>
-      {!profile.workspace && <details className="panel content-panel account-danger"><summary>Konto unwiderruflich löschen</summary>
-        <form className="account-form" onSubmit={e => void submit(e,'delete')}><fieldset disabled={Boolean(busy)||offline}>
-          <p>Deine Sammlung, Fotos und gespeicherten Ansichten werden dauerhaft gelöscht. Wenn du sie behalten willst, <Link to="/backup">erstelle vorher ein Backup</Link>.</p>
-          <Field label="Aktuelles Passwort"><input name="current" type="password" maxLength={512} autoComplete="current-password" required /></Field>
-          <Field label="Authenticator-Code (nur falls eingerichtet)"><input name="totp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} /></Field>
-          <Field label="Zur Bestätigung LÖSCHEN eingeben"><input name="confirm" pattern="LÖSCHEN" autoComplete="off" required /></Field>
-          {message('delete')}<button className="btn danger">Konto endgültig löschen</button>
-        </fieldset></form>
-      </details>}
-    </div>
+  const [params] = useSearchParams();
+  const queueLink = params.get('bereich') === 'warteschlange';
+  const deviceRow = useRef<HTMLDetailsElement>(null);
+  useEffect(() => { if (queueLink && deviceRow.current) deviceRow.current.open = true; }, [queueLink]);
+  const name = profile.displayName.trim() || 'Mein Konto';
+  const avatar = session.user.user_metadata?.[avatarMetadataKey];
+  return <section className="account-settings account-overview" aria-labelledby="profile-title">
+    <header className="account-overview-head">
+      <span className="account-overview-avatar"><AccountAvatar name={name} value={avatar} /></span>
+      <div><h1 id="profile-title">Konto</h1><p>{name}</p></div>
+    </header>
+    {offline && <p className="account-notice">Du bist offline. Änderungen am Konto sind verfügbar, sobald du wieder online bist.</p>}
+    <section className="account-overview-group" aria-labelledby="account-look-title">
+      <h2 id="account-look-title">Profil</h2>
+      <div className="account-overview-rows">
+        <details className="account-setting-row">
+          <summary><span>Anzeigename</span><small>{name}</small></summary>
+          <div className="account-setting-body">
+            <form className="account-form" onSubmit={e => void submit(e,'profile')}>
+                    <fieldset disabled={Boolean(busy)||offline}>
+                      <Field label="Anzeigename"><input name="name" autoComplete="nickname" defaultValue={profile.displayName} maxLength={80} required /></Field>
+                      <button className="btn primary">Namen speichern</button>
+                    </fieldset>
+                  </form>
+          </div>
+        </details>
+        {message('profile')}
+        <details className="account-setting-row">
+          <summary><span>Avatar gestalten</span></summary>
+          <div className="account-setting-body"><AvatarEditor name={name} value={avatar} offline={offline} /></div>
+        </details>
+      </div>
+    </section>
+    <section className="account-overview-group" aria-labelledby="account-security-title">
+      <h2 id="account-security-title">Anmeldung &amp; Sicherheit</h2>
+      <div className="account-overview-rows">
+        <details className="account-setting-row">
+          <summary><span>E-Mail-Adresse ändern</span><small>{session.user.email}</small></summary>
+          <div className="account-setting-body" key={profile.requestedEmail ?? session.user.email}>
+            <form className="account-form" onSubmit={e => void submit(e,'email')}>
+                    <fieldset disabled={Boolean(busy)||offline}>
+                      {profile.requestedEmail && <p className="account-notice">Für dein Konto wurde eine neue Adresse vorgeschlagen. Prüfe sie, bevor du die Änderung anforderst.</p>}
+                      <Field label="Neue E-Mail-Adresse"><input name="new-email" type="email" autoComplete="email" defaultValue={profile.requestedEmail ?? ''} maxLength={254} required /></Field>
+                      <Field label="Aktuelles Passwort"><input name="email-current" type="password" autoComplete="current-password" maxLength={512} required /></Field>
+                      <button className="btn secondary">Bestätigung anfordern</button>
+                    </fieldset>
+                  </form>
+          </div>
+        </details>
+        {message('email')}
+        {!profile.workspace && <><details className="account-setting-row">
+          <summary><span>E-Mail-Änderung per Code bestätigen</span></summary>
+          <div className="account-setting-body">
+            <form className="account-form" onSubmit={e => void submit(e,'admin-email')}>
+                      <fieldset disabled={Boolean(busy) || offline}>
+                        <p className="muted">Falls die Administration eine Adressänderung angestoßen hat, findest du den Code in der Mail an deine neue Adresse.</p>
+                        <Field label="Bestätigungscode"><input name="admin-email-code" type="text" autoComplete="one-time-code" autoCapitalize="none" spellCheck={false} maxLength={32} pattern="[0-9a-fA-F]{32}" required /></Field>
+                        <Field label="Aktuelles Passwort"><input name="admin-email-password" type="password" autoComplete="current-password" maxLength={512} required /></Field>
+                        <button className="btn secondary">Neue Adresse bestätigen</button>
+                      </fieldset>
+                    </form>
+          </div>
+        </details>{message('admin-email')}</>}
+        <details className="account-setting-row">
+          <summary><span>Passwort ändern</span></summary>
+          <div className="account-setting-body">
+            <form className="account-form" onSubmit={e => void submit(e,'password')}>
+                    <fieldset disabled={Boolean(busy)||offline}>
+                      <Field label="Aktuelles Passwort"><input name="current" type="password" autoComplete="current-password" maxLength={512} required /></Field>
+                      <NewPassword /><button className="btn secondary">Passwort speichern</button>
+                    </fieldset>
+                  </form>
+          </div>
+        </details>
+        {message('password')}
+      </div>
+    </section>
+    <section className="account-overview-group" aria-labelledby="account-device-title">
+      <h2 id="account-device-title">Dieses Gerät</h2>
+      <div className="account-overview-rows"><details className="account-setting-row" ref={deviceRow} open={queueLink || undefined}>
+        <summary><span>Offline-Kopie &amp; Warteschlange</span></summary>
+        <div className="account-setting-body"><OfflinePanel owner={session.user.id} offline={offline} /></div>
+      </details></div>
+    </section>
+    {!profile.workspace && <section className="account-overview-group" aria-labelledby="account-delete-title">
+      <h2 id="account-delete-title">Kontoverwaltung</h2>
+      <div className="account-overview-rows"><details className="account-setting-row account-danger">
+        <summary><span>Konto löschen</span><small>Unwiderruflich</small></summary>
+        <div className="account-setting-body">
+          <form className="account-form" onSubmit={e => void submit(e,'delete')}><fieldset disabled={Boolean(busy)||offline}>
+                    <p>Deine Sammlung und deine Fotos werden dauerhaft gelöscht. Wenn du sie behalten willst, <Link to="/backup">erstelle vorher ein Backup</Link>.</p>
+                    <Field label="Aktuelles Passwort"><input name="current" type="password" maxLength={512} autoComplete="current-password" required /></Field>
+                    <Field label="Authenticator-Code (nur falls eingerichtet)"><input name="totp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} /></Field>
+                    <Field label="Zur Bestätigung LÖSCHEN eingeben"><input name="confirm" pattern="LÖSCHEN" autoComplete="off" required /></Field>
+                    <button className="btn danger">Konto endgültig löschen</button>
+                  </fieldset></form>
+        </div>
+      </details>{message('delete')}</div>
+    </section>}
   </section>;
 }

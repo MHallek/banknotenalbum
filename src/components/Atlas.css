@@ -100,7 +100,7 @@
 /* Map first, with one compact collection summary. */
 .atlas-page .atlas-layout { display:block; }
 .atlas-page .atlas-overview { font-variant-numeric:tabular-nums; }
-.atlas-overview { display:flex; align-items:center; justify-content:space-between; gap:.45rem; margin-block:0 .55rem; }
+.atlas-overview { display:flex; align-items:center; justify-content:flex-end; gap:.45rem; margin-block:0 .55rem; }
 .atlas-overview-copy { display:flex; flex-wrap:wrap; align-items:baseline; gap:.25rem .7rem; min-width:0; }
 .atlas-overview-copy > strong { font-size:clamp(1rem,2vw,1.3rem); }
 .atlas-overview-copy > span { color:var(--muted); font-size:.84rem; }

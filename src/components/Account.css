@@ -58,3 +58,38 @@
 :root[data-banknote-theme="contrast"] .muted { color: #d4deef; }
 @media (max-width: 810px) { .admin-row { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } .admin-person { grid-column: 1 / -1; } }
 @media (max-width: 580px) { .account-settings-grid { grid-template-columns: minmax(0,1fr); } .admin-filter-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } .redesigned-topbar { --header-circle-size:1.9rem; } }
+
+/* Konto: eine ruhige Einstellungsübersicht ohne nebeneinanderliegende Formulare. */
+.account-overview { width:min(100%, 46rem); margin-inline:auto; display:grid; gap:clamp(1.35rem,4vw,2rem); min-width:0;
+  --account-surface:var(--panel, #142132); --account-line:var(--line, #34445a); --account-radius:.85rem; }
+.account-overview-head { display:flex; align-items:center; gap:.9rem; padding-block:.45rem 0; min-width:0; }
+.account-overview-head h1 { font-size:clamp(1.55rem, 4vw, 2.15rem); line-height:1.17; }
+.account-overview-head p { color:var(--muted); margin:.26rem 0 0; overflow-wrap:anywhere; }
+.account-overview-avatar { --header-circle-size:3.35rem; flex:none; }
+.account-overview-avatar .account-avatar { font-size:1.05rem; }
+.account-overview-group { display:grid; gap:.55rem; min-width:0; }
+.account-overview-group > h2 { font-size:.9rem; color:var(--muted); padding-inline:.2rem; font-weight:680; }
+.account-overview-rows { background:var(--account-surface); border:1px solid var(--account-line); border-radius:var(--account-radius); min-width:0; }
+.account-overview-rows > * + * { border-top:1px solid var(--account-line); }
+.account-setting-row > summary { min-height:3.2rem; display:grid; grid-template-columns:minmax(0, 1fr) minmax(0,auto) .75rem;
+  align-items:center; gap:.3rem .8rem; padding:.68rem .95rem; list-style:none; cursor:pointer; font-weight:650; overflow-wrap:anywhere; }
+.account-setting-row > summary::-webkit-details-marker { display:none; }
+.account-setting-row > summary > small { color:var(--muted); font-weight:400; text-align:end; }
+.account-setting-row > summary::after { content:''; grid-column:3; grid-row:1; justify-self:center; width:.45rem; height:.45rem;
+  border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:translateY(-.13rem) rotate(45deg); color:var(--muted); }
+.account-setting-row[open] > summary::after { transform:translateY(.12rem) rotate(225deg); }
+.account-setting-row > summary:hover { background:rgb(255 255 255 / .04); }
+.account-setting-row > summary:focus-visible { position:relative; outline:2px solid var(--accent, #d9be7b); outline-offset:-3px; border-radius:.45rem; }
+.account-setting-body { padding:.35rem .95rem 1rem; min-width:0; }
+.account-setting-body > .account-form:not(.avatar-editor) { max-width:32rem; }
+.account-setting-body > :is(.avatar-editor,.offline-panel) { background:none; border:0; padding:0; box-shadow:none; min-width:0; }
+.account-setting-body > .offline-panel > :first-child { font-size:.95rem; }
+.account-setting-body > .account-form { margin:0; }
+.account-overview-rows > :is(.account-notice, [role="alert"]) { margin:0; padding:.65rem .95rem; border-radius:0; }
+.account-overview-rows > :last-child:is(.account-notice, [role="alert"]) { border-radius:0 0 calc(var(--account-radius) - 1px) calc(var(--account-radius) - 1px); }
+@media (max-width: 520px) {
+  .account-setting-row > summary { grid-template-columns:minmax(0,1fr) .75rem; padding-inline:.8rem; }
+  .account-setting-row > summary > small { grid-column:1; text-align:start; }
+  .account-setting-row > summary::after { grid-column:2; }
+  .account-setting-body { padding-inline:.8rem; }
+}

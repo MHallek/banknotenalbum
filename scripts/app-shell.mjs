@@ -5,38 +5,48 @@ import { join } from 'node:path';
 const publicFiles = ['manifest.webmanifest', 'icons/album-192.png', 'icons/album-512.png', 'icons/album-maskable.png'];
 const hash = (content, encoding = 'hex') => createHash('sha256').update(content).digest(encoding);
 
-// Keep this file in release order. Append new entries; do not renumber older entries.
-export function parseReleaseHistory(text) {
+// The database is the source. The build snapshots published notes so the
+// release history remains paired with the installed shell, even offline.
+export async function readReleaseHistory({ projectUrl, publishableKey }) {
+  const url = new URL('/rest/v1/banknote_releases', projectUrl);
+  url.searchParams.set('select', 'id,title,notes');
+  url.searchParams.set('order', 'id.asc');
+  url.searchParams.set('limit', '100');
+  const signal = AbortSignal.timeout(12_000);
   const history = [];
-  for (const raw of text.replace(/^\uFEFF/, '').split(/\r?\n/)) {
-    const line = raw.trim();
-    if (!line) continue;
-    const header = /^## ([1-9]\d*) \| (.{1,100})$/.exec(line);
-    if (header) {
-      const id = Number(header[1]);
-      if (!Number.isSafeInteger(id) || id <= (history.at(-1)?.id ?? 0) || history.length >= 1000) throw new Error('Release-Nummern müssen eindeutig und aufsteigend sein.');
-      history.push({ id, title: header[2], notes: [] });
-    } else {
-      const entry = history.at(-1);
-      if (!entry || line.startsWith('##') || line.length > 180 || entry.notes.length >= 5) throw new Error('Erwartet: „## NUMMER | Titel“ und maximal fünf Hinweise à 180 Zeichen pro Version.');
-      entry.notes.push(line);
+  let last = 0;
+  for (;;) {
+    url.searchParams.set('id', `gt.${last}`);
+    const response = await fetch(url, { signal, headers: { apikey: publishableKey, accept: 'application/json' } });
+    if (!response.ok) throw new Error(`Supabase antwortet mit HTTP ${response.status}. Prüfe Tabelle und SELECT-Freigabe.`);
+    const rows = await response.json();
+    if (!Array.isArray(rows) || rows.length > 100) throw new Error('Unerwartete Antwort für banknote_releases.');
+    if (!rows.length) break;
+    for (const row of rows) {
+      const { id, title, notes } = row ?? {};
+      if (!Number.isSafeInteger(id) || id <= last || typeof title !== 'string' || !title.trim() || title.length > 100 ||
+          !Array.isArray(notes) || notes.length < 1 || notes.length > 5 ||
+          notes.some(line => typeof line !== 'string' || !line.trim() || line.length > 180)) {
+        throw new Error('banknote_releases: Nummer, Titel oder Änderungspunkte sind ungültig.');
+      }
+      history.push({ id, title: title.trim(), notes: notes.map(line => line.trim()) });
+      last = id;
+      if (history.length > 1000) throw new Error('Die Release-Historie darf höchstens 1000 Einträge enthalten.');
     }
   }
-  if (history.some(entry => !entry.notes.length)) throw new Error('Jede Version braucht mindestens einen Änderungshinweis.');
+  if (!history.length) throw new Error('Keine veröffentlichten Neuigkeiten gefunden. Führe zuerst das mitgelieferte Setup-SQL aus.');
   return history;
 }
 
-export function offlineShell() {
+export function offlineShell(connection) {
   let publicDir;
-  let notesFile;
   return {
     name: 'banknote-offline-shell',
     apply: 'build',
-    configResolved(config) { publicDir = config.publicDir;
-      notesFile = join(config.root, 'UPDATE-HINWEISE.txt'); },
+    configResolved(config) { publicDir = config.publicDir; },
     generateBundle: {
       order: 'post',
-      handler(_options, bundle) {
+      async handler(_options, bundle) {
         const html = bundle['index.html'];
         if (html?.type !== 'asset') this.error('index.html fehlt im App-Build.');
         const source = Buffer.from(html.source).toString('utf8');
@@ -47,8 +57,8 @@ export function offlineShell() {
         });
         for (const name of publicFiles) entries.push([name, hash(readFileSync(join(publicDir, name)), 'base64')]);
         let history;
-        try { history = parseReleaseHistory(readFileSync(notesFile, 'utf8')); }
-        catch (error) { this.error(`UPDATE-HINWEISE.txt: ${error.message}`); }
+        try { history = await readReleaseHistory(connection); }
+        catch (error) { this.error(`Neuigkeiten aus Supabase konnten nicht geladen werden: ${error instanceof Error ? error.message : 'Unbekannter Fehler.'}`); }
         const notes = history.at(-1)?.notes ?? [];
         const release = hash(JSON.stringify([source, entries, history])).slice(0, 24);
         const notesMeta = notes.length ? `  <meta name="banknote-release-notes" content="${encodeURIComponent(JSON.stringify(notes))}">\n` : '';

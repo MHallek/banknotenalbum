@@ -145,7 +145,6 @@ export function Atlas({ countries }: { countries: CountryGroup[] }) {
   const detail = useRef<HTMLElement>(null);
   const requestedPlace = id?.startsWith('iso:') ? atlasMapArea(id.slice(4)) : undefined;
   const selected = areas.find(area => area.id === id) ?? requestedPlace;
-  const found = areas.reduce((n, area) => n + area.metrics.copies, 0);
   const visible = areas.filter(area => matchesArea(area, search));
   const visiblePlaced = visible.filter(area => area.location);
   const visibleOther = visible.filter(area => !area.location);
@@ -168,11 +167,10 @@ export function Atlas({ countries }: { countries: CountryGroup[] }) {
     return items.map(area => <li key={area.id}><button type="button" aria-pressed={area.id === selected?.id}
       onClick={() => pick(area)}><CountryFlag country={area.label} /><span>{area.label}</span><strong>{number(area.metrics.copies)}</strong></button></li>);
   }
-  return <div className="atlas-page">
-    <div className="atlas-overview">
-      <div className="atlas-overview-copy"><strong>Weltkarte</strong><span role="status">{copies(found)} · {number(areas.length)} {areas.length === 1 ? 'Ausgabegebiet' : 'Ausgabegebiete'}</span></div>
-      {areas.length > 1 && <button type="button" className="btn quiet compact" onClick={surprise}><span aria-hidden="true">✦</span> Zufallsfund</button>}
-    </div>
+  return <div className="atlas-page" role="region" aria-label="Weltkarte">
+    {areas.length > 1 && <div className="atlas-overview">
+      <button type="button" className="btn quiet compact" onClick={surprise}><span aria-hidden="true">✦</span> Zufallsfund</button>
+    </div>}
     <div className="atlas-layout">
       <MapStage areas={areas} selected={selected} pick={pick} />
     </div>

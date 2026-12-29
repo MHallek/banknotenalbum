@@ -4,8 +4,8 @@ import tailwindcss from '@tailwindcss/vite';
 import { offlineShell } from './scripts/app-shell.mjs';
 
 export default defineConfig(({ command, mode }) => {
+  const env = loadEnv(mode, '.', 'VITE_SUPABASE_');
   if (command === 'build') {
-    const env = loadEnv(mode, '.', 'VITE_SUPABASE_');
     if (!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(env.VITE_SUPABASE_URL?.trim() ?? '') ||
         !/^sb_publishable_[A-Za-z0-9_-]+$/.test(env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim() ?? '') ||
         env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim() === 'sb_publishable_DEIN_KEY' ||
@@ -22,6 +22,9 @@ export default defineConfig(({ command, mode }) => {
         'http-equiv': 'Content-Security-Policy',
         content: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'",
       } }],
-    }, offlineShell()],
+    }, offlineShell({
+      projectUrl: env.VITE_SUPABASE_URL?.trim(),
+      publishableKey: env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim(),
+    })],
   };
 });
