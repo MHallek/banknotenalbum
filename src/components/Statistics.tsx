@@ -207,7 +207,10 @@ export function Statistics({ countries, loadedAt, photoRefs, owner, offline = fa
           <label><span>Ausgabegebiet</span><select aria-label="Ausgabegebiet" value={scope.country} onChange={event => setScope({ ...emptyScope, country: event.target.value })}><option value="">Alle Gebiete</option>{countries.map(item => <option key={item.key} value={item.key}>{item.label}</option>)}</select></label>
           <label><span>Währung / Epoche</span><select aria-label="Währung / Epoche" disabled={!country} value={scope.currency} onChange={event => setScope({ ...scope, currency: event.target.value, series: '' })}><option value="">{country ? 'Alle Währungen / Epochen' : 'Gebiet wählen'}</option>{country?.currencies.map(item => <option key={item.key} value={item.key}>{item.label}</option>)}</select></label>
           <label><span>Serie</span><select aria-label="Serie" disabled={!currency} value={scope.series} onChange={event => setScope({ ...scope, series: event.target.value })}><option value="">{currency ? 'Alle Serien' : 'Währung wählen'}</option>{currency?.series.map(item => <option key={item.series.id} value={item.series.id}>{item.series.name}</option>)}</select></label>
-          <div className="ins-shortcuts"><span>{shortcuts ? <><kbd>F</kbd> Filter · <kbd>Esc</kbd> Schließen · <kbd>R</kbd> Zurücksetzen</> : <><kbd>Esc</kbd> Schließen · Buchstabenkürzel aus</>}</span><button type="button" className="ins-shortcuts-switch" onClick={() => setShortcuts(!shortcuts)}>{shortcuts ? 'F/R ausschalten' : 'F/R einschalten'}</button></div>
+          <details className="ins-shortcuts">
+            <summary>Tastenkürzel</summary>
+            <div className="ins-shortcuts-body"><span>{shortcuts ? <><kbd>F</kbd> Filter · <kbd>Esc</kbd> Schließen · <kbd>R</kbd> Zurücksetzen</> : <><kbd>Esc</kbd> Schließen · Buchstabenkürzel aus</>}</span><button type="button" className="ins-shortcuts-switch" onClick={() => setShortcuts(!shortcuts)}>{shortcuts ? 'F/R ausschalten' : 'F/R einschalten'}</button></div>
+          </details>
         </div>
       </section>
       <p className="ins-print-only">{filterNames.length ? `Filter: ${filterNames.join(' · ')}` : 'Gesamte Sammlung'} · {fmt(matched.copies)} von {fmt(metrics.copies)} Exemplaren im gewählten Bereich</p>

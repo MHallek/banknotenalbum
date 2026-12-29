@@ -218,7 +218,8 @@ export function Album({ countries, onboarded, photoRefs, device }: { countries: 
             {years.length > 0 && <div className="album-year-bar">
               <div className="album-year-copy">
                 {years.length > 1 ? <label htmlFor={yearInput}>Druckjahr</label> : <span>Druckjahr</span>}
-                <strong className={yearActive ? undefined : 'album-filter-reserved'} aria-hidden="true">{year ?? '0000'}</strong>
+                {(years.length > 1 || (yearActive && year !== years[0])) &&
+                  <strong className={yearActive ? undefined : 'album-filter-reserved'} aria-hidden="true">{year ?? '0000'}</strong>}
               </div>
               {years.length > 1 ? <div className="album-year-scale">
                 <input id={yearInput} type="range" min={-1} max={years.length - 1} step={1} value={year === undefined ? -1 : Math.max(0, yearIndex)}
@@ -243,7 +244,7 @@ export function Album({ countries, onboarded, photoRefs, device }: { countries: 
               {(years.length > 0 || yearActive) && <button className={`album-filter-chip${yearActive ? '' : ' album-filter-reserved'}`}
                 type="button" disabled={!yearActive} aria-hidden={!yearActive} onClick={() => updateFilters({ jahr: '' })}
                 aria-label={yearActive ? `Filter Druckjahr ${year} entfernen` : undefined}>
-                Druckjahr {year ?? '0000'} <span aria-hidden="true">×</span>
+                Druckjahr <span aria-hidden="true">×</span>
               </button>}
               <button className={`btn quiet compact${hasFilters ? '' : ' album-filter-reserved'}`} type="button" disabled={!hasFilters}
                 aria-hidden={!hasFilters} onClick={() => updateFilters(reset)}>Zurücksetzen</button>
