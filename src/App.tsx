@@ -2,11 +2,10 @@ import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState } from 
 import type { Session } from '@supabase/supabase-js';
 import type { ReactNode } from 'react';
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { CollectionTools } from './components/CollectionTools';
-import { IssueTimeline } from './components/IssueTimeline';
 import { AddEntry } from './components/AddEntry';
 import { AppUpdateNotice } from './components/AppUpdateNotice';
 import { Album, AlbumStatus } from './components/Album';
+import { AlbumTrash } from './components/AlbumTrash';
 import { Atlas } from './components/Atlas';
 import { AuthGate } from './components/AuthGate';
 import { AccountMenu, Profile } from './components/Profile';
@@ -52,11 +51,11 @@ function NewNote({ series }: { series: Series[] }) {
   return <NoteForm key={JSON.stringify([entry?.id ?? initialSeries?.id, preset])} series={series}
     initialSeries={initialSeries} catalogEntry={entry} preset={preset} />;
 }
-function EditNote({ series, notes }: { series: Series[]; notes: Note[] }) {
+function EditNote({ series, notes, revision }: { series: Series[]; notes: Note[]; revision: number }) {
   const { id } = useParams();
   const note = notes.find(row => row.id === id);
   const initialSeries = series.find(row => row.id === note?.seriesId);
-  return note && initialSeries ? <NoteForm key={note.id} note={note} series={series} initialSeries={initialSeries} /> : <MissingPage title="Schein nicht gefunden" />;
+  return note && initialSeries ? <NoteForm key={note.id} note={note} series={series} initialSeries={initialSeries} revision={revision} /> : <MissingPage title="Schein nicht gefunden" />;
 }
 function EditSeries({ series, notes }: { series: LiveSeries[]; notes: Note[] }) {
   const { id } = useParams();
@@ -222,20 +221,18 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
       <PhotoRevision.Provider value={data ? (offline ? -(data.revision + 1) : data.revision) : 0}><Routes>
         {data && <>
         <Route path="/" element={<Album countries={groups} onboarded={data.onboarded} photoRefs={data.photoRefs} device={{ offline, draftCount, syncIssue }} />} />
-        <Route path="/sammlung/ansichten" element={offline ? <NeedsInternet /> : <CollectionTools data={data} />} />
-        <Route path="/ausgaben" element={<IssueTimeline />} />
         <Route path="/karte" element={<Atlas countries={groups} />} />
         <Route path="/katalog" element={<Catalog series={data.series} notes={data.notes} />} />
         <Route path="/hinzufuegen" element={<Navigate to="/" replace />} />
         <Route path="/neu" element={<NewNote series={data.series} />} />
-        <Route path="/schein/:id" element={offline ? <NeedsInternet /> : <EditNote series={data.series} notes={data.notes} />} />
+        <Route path="/schein/:id" element={offline ? <NeedsInternet /> : <EditNote series={data.series} notes={data.notes} revision={data.revision} />} />
         <Route path="/serie/neu" element={offline ? <NeedsInternet /> : <SeriesForm series={data.series} notes={data.notes} />} />
         <Route path="/serie/:id" element={offline ? <NeedsInternet /> : <EditSeries series={data.series} notes={data.notes} />} />
         <Route path="/motive" element={<Motivwelten series={data.series} notes={data.notes} />} />
         <Route path="/feedback" element={offline ? <NeedsInternet /> : <Feedback />} />
         <Route path="/statistik" element={<Statistics countries={groups} loadedAt={data.loadedAt} photoRefs={data.photoRefs} owner={owner} offline={offline} />} />
         <Route path="/zeitmaschine" element={<TimeMachine series={data.series} notes={data.notes} />} />
-        <Route path="/backup" element={<Backup owner={owner} offline={offline} />} />
+        <Route path="/backup" element={<><Backup owner={owner} offline={offline} /><AlbumTrash data={data} offline={offline} /></>} />
         </>}
         <Route path="/anmelden" element={<Navigate to="/" replace />} />
         <Route path="/profil" element={<Profile session={session} profile={profile} refresh={refreshProfile} offline={offline} />} />

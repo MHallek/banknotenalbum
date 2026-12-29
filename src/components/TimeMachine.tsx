@@ -145,7 +145,6 @@ export function TimeMachine({ series, notes }: { series: Series[]; notes: Note[]
   // Album nicht mehr existiert. Die Auswahl bleibt sichtbar und löschbar.
   const periodListed = !period || (period === 'unknown' ? hasUnknown : decades.some(value => String(value) === period));
   return <div className="tm-page">
-    {!entries.length && !viewer && <Link className="btn quiet compact tm-issue-link" to="/ausgaben">Ausgabe-Zeitleiste ↗</Link>}
     {!entries.length ? <section className="panel empty-state"><h2>Hier beginnt deine Sammlung</h2><p>{viewer ? 'Für diese Sammlung sind noch keine vergleichbaren Scheine eingetragen.' : 'Füge einen Schein hinzu. Sobald du zwei Banknoten hast, kannst du sie nebeneinander ansehen.'}</p>{!viewer && <Link className="btn primary" to="/neu">Schein hinzufügen</Link>}</section> : <>
       <section className="tm-compare" ref={compare} tabIndex={-1} aria-labelledby="tm-compare-title">
         <header className="tm-section-head"><div><h2 id="tm-compare-title">Zwei Scheine nebeneinander</h2>
@@ -168,7 +167,6 @@ export function TimeMachine({ series, notes }: { series: Series[]; notes: Note[]
         </div>
         {entries.length === 1 && <p className="tm-after-compare">Du hast bisher einen Schein. {!viewer && <Link className="tm-text-link" to="/neu">Zweiten Schein hinzufügen</Link>}</p>}
       </section>
-      {!viewer && <Link className="btn quiet compact tm-issue-link" to="/ausgaben">Ausgabe-Zeitleiste ↗</Link>}
       <section className="panel tm-archive" aria-labelledby="tm-archive-title">
         <header className="tm-section-head"><div><h2 id="tm-archive-title">Druckjahre entdecken</h2></div></header>
         <div className="tm-filters">

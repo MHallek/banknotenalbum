@@ -237,7 +237,7 @@ export function Statistics({ countries, loadedAt, photoRefs, owner, offline = fa
           <section className="ins-chart" aria-label="Ranking"><h3>Ranking · Top 5</h3><Ranking rows={data.rows} level={level} drill={drill} open={openRow}/></section>
         </div>
       </section>
-      <CollectionInsights notes={notes} groupIndex={groupIndex} readOnly={readOnly} offline={offline} openNote={openNote}/>
+      <CollectionInsights notes={notes} groupIndex={groupIndex} openNote={openNote}/>
       {qualityView && <div id="ins-quality-results"><QualityResults key={qualityView} kind={qualityView} notes={quality[qualityView]} groupIndex={groupIndex} openNote={openNote} close={closeQuality}/></div>}
       <RowsTable key={JSON.stringify([scope, facets])} rows={data.rows} level={level} drill={drill} open={openRow} readOnly={readOnly} seriesLink={seriesLink}/>
       <p className="ins-footnote">Pro Serie zählt jeder Soll-Nennwert einmal. Zustand, Druckjahr und Schätzwert filtern Exemplare, nicht den Zielstand. Null Euro zählt als Bewertung. Die Katalogabdeckung ist ein Abgleich mit dem integrierten Katalog, keine weltweite Vollständigkeit.</p>

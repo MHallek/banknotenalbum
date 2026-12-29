@@ -1,9 +1,9 @@
 /* Quiet portrait album. Other album, print and dialog styles remain scoped. */
-.album-page { min-width:0; font-variant-numeric:tabular-nums; }
+.album-page { --album-series-gap:clamp(.95rem, 2vw, 1.35rem); min-width:0; font-variant-numeric:tabular-nums; }
 .album-calm .collection-toolbar { gap:.6rem 1rem; }
 .album-calm :is(.album-content,.album-filters,.album-search-line,.album-toolbar-filters) { min-width:0; }
 .album-calm :is(.series-panel,.note-card,.album-missing-slot) { scroll-margin-block-start:12px; }
-.album-calm .album-toolbar-filters { padding:.48rem; margin-block-end:clamp(.95rem, 2vw, 1.35rem); display:grid; gap:.4rem; background:var(--panel); border:1px solid var(--line); border-radius:.75rem; }
+.album-calm .album-toolbar-filters { padding:.48rem; margin-block-end:var(--album-series-gap); display:grid; gap:.4rem; background:var(--panel); border:1px solid var(--line); border-radius:.75rem; }
 .album-search-line { display:flex; gap:.38rem; }
 .album-search-line .search-field { flex:1 1 0; min-width:0; }
 .album-search-line input { min-width:0; width:100%; }
@@ -54,27 +54,33 @@
 }
 /* Compact series cards, based on the usable album width (not the screen width). */
 .album-series-region { container:album-series / inline-size; min-width:0; }
-.album-series-grid { display:grid; grid-template-columns:minmax(0,1fr); align-items:start; gap:.7rem; }
+.album-series-grid { display:grid; grid-template-columns:minmax(0,1fr); align-items:start; gap:var(--album-series-gap); }
 .album-calm .album-series-tile {
   min-width:0; margin:0; padding:clamp(.65rem, 1.35vw, .9rem);
 }
-.album-series-head { margin-block-end:.92rem; }
-.album-series-origin, .album-series-line { display:flex; flex-wrap:wrap; align-items:baseline; gap:.13rem .32rem; min-width:0; line-height:1.32; }
-.album-series-origin { margin-block-end:.2rem; }
+.album-series-head { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; gap:.4rem .85rem; margin-block-end:1rem; }
+.album-series-copy { min-width:0; }
+.album-series-origin, .album-series-line { display:flex; flex-wrap:wrap; align-items:baseline; gap:.15rem .38rem; min-width:0; line-height:1.5; }
+.album-series-origin { margin-block-end:.48rem; }
 .album-series-origin > *, .album-series-line > * { min-width:0; max-width:100%; overflow-wrap:anywhere; }
 .album-series-origin .album-series-country { display:inline-flex; align-items:center; gap:.35em; color:var(--ink); font:inherit;
-  font-size:.8rem; font-weight:740; --flag-size:1em; text-align:start; }
+  font-size:clamp(.9rem,1.3vw,1.02rem); font-weight:740; --flag-size:1em; text-align:start; }
 .album-series-country > span:last-child { min-inline-size:0; }
-.album-series-currency, .album-series-dash { color:var(--muted); font-size:.78rem; }
-.album-series-line h3 { margin:0; color:var(--ink); font-size:.80rem; font-weight:690; letter-spacing:-.02em; }
-.album-series-line .album-series-count { font-size:.74rem; color:var(--muted); white-space:normal; }
+.album-series-currency, .album-series-dash { color:var(--muted); font-size:clamp(.88rem,1.2vw,1rem); }
+.album-series-line h3 { margin:0; color:var(--ink); font-size:clamp(1rem,1.45vw,1.13rem); font-weight:690; letter-spacing:-.015em; }
+.album-series-line .album-series-count { font-size:.85rem; color:var(--muted); white-space:normal; }
 .album-series-line .album-series-count > span:first-child { white-space:nowrap; }
-.album-series-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.25rem; margin-block-start:.35rem; }
+.album-series-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:.25rem; }
 .album-series-actions .btn { min-height:32px; padding:.25rem .48rem; font-size:.75rem; }
+@container album-series (max-width:28rem) {
+  .album-series-head { column-gap:.45rem; }
+  .album-series-actions { max-inline-size:6.75rem; flex-direction:column; align-items:flex-end; }
+}
 @media (pointer:coarse) { .album-series-actions .btn { min-height:44px; } }
 @media print {
   .album-calm :is(.album-toolbar-filters,.album-filters,.collection-actions,.album-series-actions) { display:none !important; }
   .album-calm .album-layout, .album-series-grid { display:block; }
-  .album-calm .album-series-tile { margin-block-end:.7rem; }
+  .album-calm .album-series-tile { margin-block-end:var(--album-series-gap); }
+  .album-series-head { grid-template-columns:minmax(0,1fr); }
   .album-series-origin .country-flag { print-color-adjust:exact; }
 }

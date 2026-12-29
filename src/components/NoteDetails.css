@@ -1,0 +1,10 @@
+.note-details { margin-block-start:1rem; min-width:0; }
+.note-details > summary { cursor:pointer; font-weight:650; }
+.note-details form { margin-block-start:.8rem; }
+.note-details fieldset { border:0; padding:0; margin:0 0 .75rem; min-width:0; }
+.note-detail-check { display:flex; align-items:center; gap:.45rem; min-height:44px; }
+.note-detail-check input { width:1rem; height:1rem; }
+.album-trash ul { list-style:none; margin:.6rem 0 0; padding:0; }
+.album-trash li { display:flex; justify-content:space-between; gap:.3rem 1rem; align-items:center; flex-wrap:wrap; border-top:1px solid var(--line); padding:.55rem 0; overflow-wrap:anywhere; }
+.album-trash li small { display:block; color:var(--muted); }
+.album-trash-actions { display:flex; flex-wrap:wrap; gap:.35rem; }

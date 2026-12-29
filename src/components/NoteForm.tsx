@@ -12,6 +12,7 @@ import { de, decimal, NOTE_LIMIT, parseEur, TEXT_LIMIT } from '../lib/model';
 import type { Note, PhotoChanges, Series, SeriesIdentity, Side } from '../lib/model';
 import type { CatalogEntry } from '../lib/catalog';
 import { albumPath, BackLink, ErrorMessage, Field, Icon, IdentityFields, PhotoImage } from './ui';
+import { NoteDetails } from './NoteDetails';
 
 type TextKey = 'denomination' | 'year' | 'serial' | 'originNote' | 'frontMotif' | 'frontNote' | 'backMotif' | 'backNote' | 'eurCents' | 'condition';
 function initialFields(note?: Note, preset = ''): Record<TextKey, string> {
@@ -69,8 +70,8 @@ function PhotoField({ side, blob, update, pending }: { side: Side; blob?: Blob; 
   </div>;
 }
 
-export function NoteForm({ series, note, initialSeries, catalogEntry, preset = '' }: {
-  series: Series[]; note?: Note; initialSeries?: Series; catalogEntry?: CatalogEntry; preset?: string;
+export function NoteForm({ series, note, initialSeries, catalogEntry, preset = '', revision }: {
+  series: Series[]; note?: Note; initialSeries?: Series; catalogEntry?: CatalogEntry; preset?: string; revision?: number;
 }) {
   const picked = initialSeries ?? catalogEntry;
   const [identity, setIdentity] = useState<SeriesIdentity>(() => ({ country: picked?.country ?? '', currency: picked?.currency ?? '', name: picked?.name ?? '' }));
@@ -131,7 +132,7 @@ export function NoteForm({ series, note, initialSeries, catalogEntry, preset = '
   return <>
     {catalogEntry ? <Link className="btn quiet compact" to="/katalog">← Zum Weltkatalog</Link> : <BackLink id={initialSeries?.id} />}
     {catalogEntry && <p className="inline-message">Aus dem Weltkatalog vorausgefüllt. Erst „Schein speichern“ legt dein Exemplar an.</p>}
-    {note && <div className="compact-tools"><Link className="btn secondary compact" to={`/sammlung/ansichten?${new URLSearchParams({ schein:note.id })}`}>Tags, Kaufpreis &amp; Aufbewahrung</Link></div>}
+    {note && revision !== undefined && <NoteDetails note={note} revision={revision} />}
     <form onSubmit={submit} className="form-stack">
       <fieldset disabled={busy} className="panel form-panel">
         <legend>Grunddaten</legend>

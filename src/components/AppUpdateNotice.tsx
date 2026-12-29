@@ -6,7 +6,7 @@ import type { ReleaseChanges } from '../lib/release-notes';
 import './AppUpdateNotice.css';
 
 // Keep edits, crop dialogs and account/backup actions safe: reload only from browsing screens.
-const browsing = new Set(['/', '/karte', '/statistik', '/zeitmaschine', '/motive', '/ausgaben', '/katalog']);
+const browsing = new Set(['/', '/karte', '/statistik', '/zeitmaschine', '/motive', '/katalog']);
 
 function Changes({ changes }: { changes: ReleaseChanges }) {
   return <div className="app-update-history" tabIndex={0} role="region" aria-label="Änderungen nach Version">

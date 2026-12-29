@@ -46,3 +46,10 @@ Wenden steht in der Vitrine rechts neben der Ansichtsleiste. Die Bilderwand hat 
 Serien stehen wieder untereinander: Runde Flagge neben dem Land, Währung in derselben Zeile und Sammelziel neben dem Seriennamen darunter.
 Mehr Luft zwischen Serienkopf und Scheinen. Plus und Avatar im Header sind gleich groß.
 Unter Konto kannst du deinen Avatar aus einem Motiv und einer Farbe gestalten und für dein Konto speichern.
+
+## 9 | Lesbarere Serien und Avatar-Studio
+
+Serienköpfe sind größer und luftiger. „Serie bearbeiten“ und „Schein“ stehen wieder oben rechts.
+Suchen & verwalten und die separate Ausgabe-Zeitleiste sind entfernt. Sammlerdetails bleiben am Schein, der Papierkorb ist bei Backup.
+Der Avatar-Editor bietet Vorlagen, mehr Motive und Farben, Muster, Ränder, eigene Monogramme und ein Zufallsdesign.
+Nach dem Speichern des Avatars erscheint drei Sekunden lang eine kurze Bestätigung.

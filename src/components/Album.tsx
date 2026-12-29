@@ -157,7 +157,6 @@ export function Album({ countries, onboarded, photoRefs, device }: { countries: 
         <p>{copies} {copies === 1 ? 'Schein' : 'Scheine'}</p>
       </div>
       {!viewer && <div className="collection-actions">
-        <Link className="btn secondary compact" to="/sammlung/ansichten">Suchen &amp; verwalten</Link>
         <Link className="btn secondary compact mw-entry" to="/motive"><MotifMark name="symbole" size={17} /> Motive entdecken</Link>
         <Link className="btn secondary compact" to="/zeitmaschine">Zeitmaschine</Link>
         <Link className="btn secondary compact" to="/statistik">Statistik</Link>
@@ -243,19 +242,21 @@ export function Album({ countries, onboarded, photoRefs, device }: { countries: 
               const { owned, missing } = group;
               return <section className="panel series-panel album-series-tile" key={group.series.id} id={`serie-${group.series.id}`}>
                 <div className="album-series-head">
-                  <div className="album-series-origin">
-                    <button className="country-facts-trigger album-series-country" type="button" aria-haspopup="dialog"
-                      aria-label={`Länderinfo: ${row.label}`} onClick={() => setInfoCountry(row.label)}>
-                      <CountryFlag country={row.label} /><span>{row.label}</span>
-                    </button>
-                    <span className="album-series-dash" aria-hidden="true">–</span>
-                    <span className="album-series-currency">{currency.label}</span>
-                  </div>
-                  <div className="album-series-line">
-                    <h3>{group.series.name}</h3>
-                    {unassigned ? <span className="album-series-count">Noch nicht einsortiert</span> : group.metrics.total > 0 &&
-                      <span className="album-series-count"><span aria-hidden="true">{group.metrics.owned}/{group.metrics.total}</span>
-                        <span className="sr-only">{group.metrics.owned} von {group.metrics.total} Nennwerten vorhanden</span></span>}
+                  <div className="album-series-copy">
+                    <div className="album-series-origin">
+                      <button className="country-facts-trigger album-series-country" type="button" aria-haspopup="dialog"
+                        aria-label={`Länderinfo: ${row.label}`} onClick={() => setInfoCountry(row.label)}>
+                        <CountryFlag country={row.label} /><span>{row.label}</span>
+                      </button>
+                      <span className="album-series-dash" aria-hidden="true">–</span>
+                      <span className="album-series-currency">{currency.label}</span>
+                    </div>
+                    <div className="album-series-line">
+                      <h3>{group.series.name}</h3>
+                      {unassigned ? <span className="album-series-count">Noch nicht einsortiert</span> : group.metrics.total > 0 &&
+                        <span className="album-series-count"><span aria-hidden="true">{group.metrics.owned}/{group.metrics.total}</span>
+                          <span className="sr-only">{group.metrics.owned} von {group.metrics.total} Nennwerten vorhanden</span></span>}
+                    </div>
                   </div>
                   {!viewer && <div className="album-series-actions">
                     {!unassigned && <Link className="btn quiet compact" to={`/serie/${group.series.id}`}>Serie bearbeiten</Link>}

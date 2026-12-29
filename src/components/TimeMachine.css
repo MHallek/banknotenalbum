@@ -84,5 +84,4 @@ html:has(.tm-dialog[open]) { overflow:hidden; }
 
 .tm-compare-years { margin:.22rem 0 0; color:var(--muted); font-size:.84rem; font-variant-numeric:tabular-nums; }
 .tm-compare-years strong { color:var(--ink); }
-.tm-issue-link { justify-self:start; }
 @media print { .tm-issue-link { display:none !important; } }
