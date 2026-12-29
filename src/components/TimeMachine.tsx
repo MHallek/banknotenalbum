@@ -12,7 +12,7 @@ import './TimeMachine.css';
 
 type Entry = Note & { series: Series };
 const sides = { front: 'Vorderseite', back: 'Rückseite' };
-const positions = ['Links', 'Rechts'] as const;
+const positions = ['Schein 1', 'Schein 2'] as const;
 const dateLabel = (year?: number) => printYear(year) ?? 'Ohne Druckjahr';
 const title = (entry: Entry) => `${formatDenomination(entry.denomination)} · ${entry.series.currency}`;
 const selectorLabel = (entry: Entry) => `${title(entry)} · ${entry.series.country} · ${entry.series.name}${entry.serial ? ` · ${entry.serial}` : ''}`;
@@ -53,9 +53,9 @@ function CompareCard({ item, other, position, groups, side, change, enlarge }: {
   const busy = Boolean(item && photos === undefined && !error);
   const failed = Boolean(error || (blob && blob === broken));
   const label = positions[position];
-  return <article className="tm-specimen" aria-label={`Banknote ${label.toLowerCase()}`}>
-    <label className="tm-choose"><span><b>{label}</b><span className="tm-choose-nr" aria-hidden="true">0{position + 1}</span></span>
-      <select aria-label={`Banknote ${label.toLowerCase()}`} value={item?.id ?? ''} onChange={event => change(event.target.value)}>
+  return <article className="tm-specimen" aria-label={label}>
+    <label className="tm-choose"><span><b>{label}</b></span>
+      <select aria-label={label} value={item?.id ?? ''} onChange={event => change(event.target.value)}>
         <option value="">Schein wählen …</option>
         {groups.map(([year, entries]) => <optgroup key={year ?? 'unknown'} label={String(dateLabel(year))}>
           {entries.map(entry => <option key={entry.id} value={entry.id} disabled={entry.id === other}>{entry.label}</option>)}
@@ -63,7 +63,7 @@ function CompareCard({ item, other, position, groups, side, change, enlarge }: {
       </select>
     </label>
     <div className="tm-picture" aria-busy={busy}>
-      {item && blob && !failed ? <button type="button" className="tm-photo-button" aria-label={`${sides[side]} ${label.toLowerCase()} vergrößern`}
+      {item && blob && !failed ? <button type="button" className="tm-photo-button" aria-label={`${sides[side]} von ${label} vergrößern`}
         onErrorCapture={() => setBroken(blob)} onClick={event => enlarge({ blob, caption, opener: event.currentTarget })}>
         <PhotoImage blob={blob} alt={caption}/><span className="tm-enlarge"><Icon name="search" size={14}/><span>Vergrößern</span></span>
       </button> : <div className="tm-placeholder">
@@ -154,7 +154,7 @@ export function TimeMachine({ series, notes }: { series: Series[]; notes: Note[]
   return <div className="tm-page">
     {!entries.length ? <section className="panel empty-state"><h2>Hier beginnt deine Sammlung</h2><p>{viewer ? 'Für diese Sammlung sind noch keine vergleichbaren Scheine eingetragen.' : 'Füge einen Schein hinzu. Sobald du zwei Banknoten hast, kannst du sie nebeneinander ansehen.'}</p>{!viewer && <Link className="btn primary" to="/neu">Schein hinzufügen</Link>}</section> : <>
       <section className="tm-compare" ref={compare} tabIndex={-1} aria-labelledby="tm-compare-title">
-        <header className="tm-section-head"><div><h2 id="tm-compare-title">Zwei Scheine nebeneinander</h2>
+        <header className="tm-section-head"><div><h2 id="tm-compare-title">Zwei Scheine vergleichen</h2>
           <p className="tm-compare-years">{dated.length ? <><strong>{dated[0] === dated[dated.length - 1] ? dated[0] : `${dated[0]}–${dated[dated.length - 1]}`}</strong> {viewer ? 'Druckjahre der Sammlung' : 'Druckjahre deiner Sammlung'}</> : 'Noch keine Druckjahre eingetragen'}</p></div>
           {left && right && <p className="tm-time-gap" role="status">{delta === undefined ? 'Nicht beide Druckjahre bekannt' : delta === 0 ? 'Gleiches Druckjahr' : `${compareNumber(delta)} ${delta === 1 ? 'Jahr' : 'Jahre'} Abstand`}</p>}
         </header>

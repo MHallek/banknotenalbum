@@ -85,3 +85,27 @@ html:has(.tm-dialog[open]) { overflow:hidden; }
 .tm-compare-years { margin:.22rem 0 0; color:var(--muted); font-size:var(--ba-small); font-variant-numeric:tabular-nums; }
 .tm-compare-years strong { color:var(--ink); }
 @media print { .tm-issue-link { display:none !important; } }
+
+/* Readable photo comparison when the actual comparison panel is narrow. */
+.tm-compare { container:tm-compare / inline-size; }
+@container tm-compare (max-width:520px) {
+  .tm-compare .tm-specimens { grid-template-columns:minmax(0,1fr); gap:12px; }
+  .tm-compare .tm-section-head .tm-time-gap { padding:0; border:0; background:transparent; }
+  .tm-compare .tm-actions { gap:10px; margin-bottom:15px; }
+  .tm-compare .tm-side-switch { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:100%; }
+  .tm-compare .tm-quick-actions { gap:6px; }
+  .tm-compare .tm-side-switch button, .tm-compare .tm-action, .tm-compare .tm-choose select { min-height:44px; }
+  .tm-compare .tm-choose { padding:9px 10px 12px; }
+  .tm-compare .tm-picture { aspect-ratio:auto; min-height:0; }
+  .tm-compare .tm-photo-button { position:static; grid-template-rows:auto 24px; gap:5px; padding:8px 10px 5px; }
+  .tm-compare .tm-photo-button img { display:block; width:100%; height:auto; aspect-ratio:2.1; object-fit:contain; }
+  .tm-compare .tm-enlarge { justify-self:end; padding-inline:2px; }
+  .tm-compare .tm-placeholder { min-height:142px; padding:10px; }
+  .tm-compare .tm-retry { min-height:44px; }
+  .tm-compare .tm-specimen-meta { gap:5px; padding:9px 10px; }
+  .tm-compare .tm-specimen-meta a { justify-self:start; min-height:44px; display:inline-flex; align-items:center; gap:5px; }
+}
+@media screen and (max-width:540px) {
+  .tm-dialog .tm-dialog-top { flex-wrap:wrap; }
+  .tm-dialog .tm-dialog-top h2 { min-width:0; overflow-wrap:anywhere; }
+}

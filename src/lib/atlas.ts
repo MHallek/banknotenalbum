@@ -100,4 +100,68 @@ export function mapCamera(x: number, y: number, zoom: number): Camera {
   const halfW = WORLD_WIDTH / 2 / scale, halfH = WORLD_HEIGHT / 2 / scale;
   return { zoom: scale, x: Math.max(halfW, Math.min(WORLD_WIDTH - halfW, x)), y: Math.max(halfH, Math.min(WORLD_HEIGHT - halfH, y)) };
 }
+type FocusPoint = { x: number; y: number };
+
+// Choose the scale from the rendered map width, not the screen or device name.
+export function initialAtlasZoom(width: number): number {
+  if (!Number.isFinite(width) || width <= 0) return 1;
+  return 1 + 2 * Math.max(0, Math.min(1, (1080 - width) / 740));
+}
+
+export function initialAtlasCamera(areas: readonly Pick<AtlasArea, 'code' | 'location' | 'metrics'>[], width: number): Camera {
+  const zoom = initialAtlasZoom(width);
+  if (zoom === 1) return overview;
+  const points: FocusPoint[] = [];
+  const seen = new Set<string>();
+  for (const { code, location, metrics } of areas) {
+    if (!code || seen.has(code) || !worldShapes.has(code) || !location || metrics.copies <= 0) continue;
+    const [x, y] = location;
+    if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || x > WORLD_WIDTH || y < 0 || y > WORLD_HEIGHT) continue;
+    seen.add(code);
+    points.push({ x, y });
+  }
+  if (!points.length) return overview;
+  points.sort((a, b) => a.y - b.y || a.x - b.x);
+
+  const hw = WORLD_WIDTH / zoom / 2, hh = WORLD_HEIGHT / zoom / 2;
+  const minX = hw, maxX = WORLD_WIDTH - hw, minY = hh, maxY = WORLD_HEIGHT - hh;
+  const epsilon = 1e-8;
+  const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
+
+  // Largest number of country anchors in a fixed-size rectangle. Moving its
+  // left edge to the leftmost included point (or a map boundary) keeps the set
+  // visible. For each such x, a sliding y window scores all feasible bands.
+  function bestFrame(margin: number) {
+    const hx = hw * (1 - margin), hy = hh * (1 - margin);
+    const usable = points.filter(({ x, y }) => x >= minX - hx - epsilon && x <= maxX + hx + epsilon && y >= minY - hy - epsilon && y <= maxY + hy + epsilon);
+    const xs = new Set(usable.map(point => clamp(point.x + hx, minX, maxX)));
+    let count = 0, distance = Infinity, camera = overview;
+    for (const x of xs) {
+      const band = usable.filter(point => Math.abs(point.x - x) <= hx + epsilon);
+      for (let lo = 0, hi = 0; hi < band.length; hi++) {
+        while (lo < hi && band[hi].y - band[lo].y > hy * 2 + epsilon) lo++;
+        const size = hi - lo + 1;
+        if (size < count) continue;
+        const y = clamp((band[lo].y + band[hi].y) / 2, minY, maxY);
+        // Tie-break: region closer to the center of the underlying world map.
+        const score = Math.hypot((x - overview.x) / hw, (y - overview.y) / hh);
+        if (size > count || score < distance) { count = size; distance = score; camera = { x, y, zoom }; }
+      }
+    }
+    return { count, camera };
+  }
+
+  // Give the winning group breathing room, without dropping any countries to
+  // gain it or changing the selected zoom. Also centers a one-country album.
+  const full = bestFrame(0);
+  let camera = full.camera, low = 0, high = 1;
+  for (let step = 0; step < 12; step++) {
+    const margin = (low + high) / 2;
+    const next = bestFrame(margin);
+    if (next.count === full.count) { low = margin; camera = next.camera; }
+    else high = margin;
+  }
+  return camera;
+}
+
 export function albumAreaPath(id: string) { return `/?${new URLSearchParams({ gebiet: id })}`; }

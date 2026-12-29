@@ -1,8 +1,8 @@
 import { useAlbumViewer } from '../lib/usePhotos';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { albumAreaPath, atlasAreas, atlasMapArea, mapCamera, matchesArea, overview, worldGrid, worldPolys, WORLD_HEIGHT, WORLD_WIDTH } from '../lib/atlas';
+import { initialAtlasCamera, albumAreaPath, atlasAreas, atlasMapArea, mapCamera, matchesArea, overview, worldGrid, worldPolys, WORLD_HEIGHT, WORLD_WIDTH } from '../lib/atlas';
 import { CountryHistory } from './CountryFacts';
 import type { AtlasArea, Camera } from '../lib/atlas';
 import { formatDenomination } from '../lib/model';
@@ -35,6 +35,25 @@ function MapStage({ areas, selected, pick }: { areas: AtlasArea[]; selected?: At
   const [camera, setCamera] = useState<Camera>(overview);
   const [hover, setHover] = useState<{ area: AtlasArea; align: 'left' | 'right' } | null>(null);
   const map = useRef<HTMLDivElement>(null);
+  const initialCameraSet = useRef(false);
+  useLayoutEffect(() => {
+    const stage = map.current;
+    if (!stage || initialCameraSet.current) return;
+    function setFirstFrame(width: number) {
+      if (width <= 0 || initialCameraSet.current) return false;
+      initialCameraSet.current = true;
+      setCamera(initialAtlasCamera(areas, width));
+      return true;
+    }
+    if (setFirstFrame(stage.getBoundingClientRect().width)) return;
+    // A hidden container may not have a usable width on mount. Watch only
+    // until the first real layout, never for later resizes or rotation.
+    const observer = new ResizeObserver(() => {
+      if (setFirstFrame(stage.getBoundingClientRect().width)) observer.disconnect();
+    });
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, [areas]);
   const leaveTimer = useRef<number | undefined>(undefined);
   function clearLeave() { window.clearTimeout(leaveTimer.current); }
   function dismissHover() { clearLeave(); setHover(null); }
