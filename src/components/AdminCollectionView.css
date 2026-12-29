@@ -1,0 +1,35 @@
+/* Leave room to scroll the last controls past the fixed indicator. */
+html:has(.is-collection-reader) { scroll-padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+.is-collection-reader .app-main { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+.is-collection-reader .topbar-tools:empty { display: none; }
+.admin-reader-indicator {
+  position: fixed;
+  z-index: 16;
+  inset-inline-start: max(12px, env(safe-area-inset-left, 0px));
+  inset-block-end: max(12px, env(safe-area-inset-bottom, 0px));
+  max-inline-size: min(27rem, calc(100% - max(12px, env(safe-area-inset-left, 0px)) - max(12px, env(safe-area-inset-right, 0px))));
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  padding: 2px 2px 2px .85rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 5px 18px rgb(0 0 0 / 22%);
+  font-size: .875rem;
+  line-height: 1.25;
+}
+.admin-reader-indicator p { min-inline-size: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-reader-indicator a {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  min-block-size: 44px;
+  border-radius: 50%;
+  text-decoration: none;
+  color: inherit;
+}
+.admin-reader-indicator a:hover { background: var(--raised, var(--paper)); }
+.admin-reader-indicator a:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+@media print { .admin-reader-indicator { display: none; } }

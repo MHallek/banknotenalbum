@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { addCatalogTarget, errorText } from '../lib/db';
+import { useAlbumViewer } from '../lib/usePhotos';
 import { de, formatDenomination } from '../lib/model';
 import type { Note, Series } from '../lib/model';
 import {
@@ -23,6 +24,7 @@ function ProfileDialog({ entry, value, existing, copies, close }: { entry: Catal
   const dialog = useRef<HTMLDialogElement>(null);
   const dismiss = useRef<HTMLButtonElement>(null);
   const titleId = useId();
+  const viewer = useAlbumViewer();
   const data = banknoteProfile(entry.id, value);
   const name = `${formatDenomination(value)} ${entry.code || entry.currency}`;
   useEffect(() => {
@@ -68,19 +70,20 @@ function ProfileDialog({ entry, value, existing, copies, close }: { entry: Catal
           <p className="bank-profile-reference"><a href={entry.source} target="_blank" rel="noopener noreferrer">Quelle zum Katalogeintrag ↗</a></p>
         </>}
       </div>
-      <footer className="bank-profile-actions"><Link className="btn primary" to={catalogNotePath(entry, value)} onClick={closeDialog}>Schein ins Album eintragen</Link></footer>
+      {!viewer && <footer className="bank-profile-actions"><Link className="btn primary" to={catalogNotePath(entry, value)} onClick={closeDialog}>Schein ins Album eintragen</Link></footer>}
     </div>
   </dialog>;
 }
 
 function CatalogCard({ entry, existing, copies, openCountry }: { entry: CatalogEntry; existing?: Series; copies?: ReadonlyMap<string, number>; openCountry: (country: string) => void }) {
+  const viewer = useAlbumViewer();
   const [selectedValue, setSelectedValue] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const owned = entry.expected.filter(value => copies?.has(value)).length;
   async function add() {
-    if (saving || existing || notice) return;
+    if (viewer || saving || existing || notice) return;
     setSaving(true); setError('');
     try {
       await addCatalogTarget(entry, entry.expected, referenceFromCatalog(entry));
@@ -103,12 +106,12 @@ function CatalogCard({ entry, existing, copies, openCountry }: { entry: CatalogE
       })}
     </ul>
     <div className="catalog-card-actions">
-      {existing ? <><Link className="btn secondary compact" to={albumPath(existing.id)}>Im Album öffnen</Link>
+      {existing ? <><Link className="btn secondary compact" to={`${viewer?.path ?? ''}${albumPath(existing.id)}`}>Im Album öffnen</Link>
         <p className="muted text-sm">{owned} / {entry.expected.length} Katalogwerte eingetragen</p></>
-        : <button className="btn secondary compact" type="button" disabled={saving || Boolean(notice)} onClick={() => void add()}>
+        : !viewer && <button className="btn secondary compact" type="button" disabled={saving || Boolean(notice)} onClick={() => void add()}>
           <Icon name="plus" size={16} /> {saving ? 'Wird gespeichert …' : 'Als Sammelziel übernehmen'}
         </button>}
-      {existing && !existing.expected.length && <Link className="btn quiet compact"
+      {!viewer && existing && !existing.expected.length && <Link className="btn quiet compact"
         to={`/serie/${existing.id}?${new URLSearchParams({ katalog: entry.id })}`}>Soll-Nennwerte vorschlagen</Link>}
       <a className="catalog-source text-sm" href={entry.source} target="_blank" rel="noopener noreferrer"
         aria-label={`Quelle zu ${entry.name} (öffnet in neuem Tab)`}>Quelle ↗</a>

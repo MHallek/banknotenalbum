@@ -6,7 +6,7 @@ import { filterExhibits, makeExhibits, sideLabel, themeCounts, themes } from '..
 import type { Match, MotifSide } from '../lib/motifs';
 import { formatDenomination, labelKey } from '../lib/model';
 import type { Note, Series, Side } from '../lib/model';
-import { usePhotos, useThumbnail } from '../lib/usePhotos';
+import { useAlbumViewer, usePhotos, useThumbnail } from '../lib/usePhotos';
 import { Icon, PhotoImage } from './ui';
 import { Vitrine } from './Vitrine';
 import './Motivwelten.css';
@@ -117,6 +117,7 @@ function GalleryCard({ item, open }: { item: Match; open: Open }) {
 }
 const PER_PAGE = 12;
 export function Motivwelten({ series, notes }: { series: Series[]; notes: Note[] }) {
+  const viewer = useAlbumViewer();
   const [params, setParams] = useSearchParams();
   const theme = themes.find(item => item.id === params.get('thema'));
   const query = (params.get('suche') ?? '').slice(0, 100);
@@ -162,7 +163,7 @@ export function Motivwelten({ series, notes }: { series: Series[]; notes: Note[]
   }
   return <div className="mw" style={{ '--mw-accent': color } as CSSProperties}>
     <div className="mw-heading">
-      <div><Link to="/" className="mw-back"><Icon name="back" size={16} /> Meine Sammlung</Link>
+      <div><Link to={viewer?.path ?? '/'} className="mw-back"><Icon name="back" size={16} /> Meine Sammlung</Link>
         <h1>Motiv<span>welten</span><span className="mw-title-spark"><MotifMark name="symbole" size={31} /></span></h1>
         <p>Entdecke, was deine Scheine verbindet.</p>
       </div>
@@ -193,7 +194,7 @@ export function Motivwelten({ series, notes }: { series: Series[]; notes: Note[]
         {feature ? <>
           <Spotlight item={feature} label={displayTheme?.label ?? 'Alle Motive'} total={show.length} pick={pick} open={open} />
           <span className="sr-only" aria-live="polite">Im Rampenlicht: {exhibitLabel(feature)} · {info(feature)}</span>
-          {displayTheme?.id === 'offen' && <p className="mw-add-motif">Ergänze ein Motiv im <Link to={`/schein/${encodeURIComponent(feature.note.id)}`}>Scheinformular</Link>, damit es hier einem Thema zugeordnet werden kann.</p>}
+          {!viewer && displayTheme?.id === 'offen' && <p className="mw-add-motif">Ergänze ein Motiv im <Link to={`/schein/${encodeURIComponent(feature.note.id)}`}>Scheinformular</Link>, damit es hier einem Thema zugeordnet werden kann.</p>}
           {gallery.length > 0 && <section className="mw-gallery" aria-label="Weitere Scheine">
             <h3>Weitere Scheine</h3>
             <div className="mw-gallery-grid" ref={galleryRef}>{gallery.slice(0, limit).map(item => <GalleryCard key={item.note.id} item={item} open={open} />)}</div>
@@ -207,8 +208,8 @@ export function Motivwelten({ series, notes }: { series: Series[]; notes: Note[]
           <button type="button" className="mw-shuffle" onClick={() => setParams(new URLSearchParams())}>Filter zurücksetzen</button>
         </div>}
       </div>
-    </div> : <div className="mw-empty"><MotifMark size={38} /><h2>{tag ? `Keine Scheine mit „${tag}“` : 'Platz für dein erstes Motiv'}</h2><p>{tag ? 'Wähle einen anderen Tag oder setze den Tagfilter zurück.' : 'Lege einen Schein an und ergänze ein Motiv oder wähle eine Ausgabe aus dem Weltkatalog.'}</p>
-      <Link to="/neu" className="mw-open">Schein hinzufügen <Icon name="arrow" size={17} /></Link>
+    </div> : <div className="mw-empty"><MotifMark size={38} /><h2>{tag ? `Keine Scheine mit „${tag}“` : viewer ? 'Noch keine Motive' : 'Platz für dein erstes Motiv'}</h2><p>{tag ? 'Wähle einen anderen Tag oder setze den Tagfilter zurück.' : viewer ? 'In dieser Sammlung sind noch keine Motive zu sehen.' : 'Lege einen Schein an und ergänze ein Motiv oder wähle eine Ausgabe aus dem Weltkatalog.'}</p>
+      {!viewer && <Link to="/neu" className="mw-open">Schein hinzufügen <Icon name="arrow" size={17} /></Link>}
     </div>}
     {activeItem && <Vitrine series={activeItem.series} notes={show.filter(x => x.series.id === activeItem.series.id).map(x => x.note)}
       startId={activeItem.note.id} startSide={active?.side} close={close} />}

@@ -1,17 +1,10 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import {
-  Link,
-  NavLink,
-  Route,
-  Routes,
-  useLocation,
-  useParams,
-} from "react-router-dom";
+import { Link, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { AccountError, accountCall } from "../lib/account";
 import { readOnlyAlbum } from "../lib/db";
 import type { AlbumData } from "../lib/db";
-import { AlbumViewer } from "../lib/usePhotos";
+import { AlbumViewer, PhotoRevision } from '../lib/usePhotos';
 import { groupCollection } from "../lib/model";
 import { collectionSeries } from "../lib/series-assignment";
 import { supabase } from "../lib/supabase";
@@ -21,6 +14,9 @@ import { TimeMachine } from "./TimeMachine";
 import { Statistics, StatisticsStatus } from "./Statistics";
 import { ErrorMessage, Field } from "./ui";
 import "./AdminTable.css";
+import { Catalog } from './Catalog';
+import { Motivwelten } from './Motivwelten';
+import './AdminCollectionView.css';
 
 const root = "/verwaltung";
 const date = new Intl.DateTimeFormat("de-DE", {
@@ -928,7 +924,8 @@ function CollectionReader({ target }: { target: string }) {
     })();
     return () => controller.abort();
   }, [target, attempt]);
-  if (missing) return <NotFound />;
+  function renderCollection() {
+    if (missing) return <section className="panel content-panel"><h1>Seite nicht gefunden</h1></section>;
   if (error)
     return stats ? (
       <StatisticsStatus
@@ -947,84 +944,25 @@ function CollectionReader({ target }: { target: string }) {
     ) : (
       <p role="status">Sammlung wird geladen …</p>
     );
-  return (
-    <section className="admin-layout">
-      <Link to={root}>← Zur Nutzerverwaltung</Link>
-      <div className="admin-readonly" role="status">
-        <strong>Nur-Lese-Ansicht als Admin</strong>
-        <span>{data.name}</span>
-      </div>
-      <nav className="admin-view-nav" aria-label="Sammlung in der Leseansicht">
-        <NavLink className="btn secondary compact" to={path} end>
-          Album
-        </NavLink>
-        <NavLink className="btn secondary compact" to={`${path}/karte`}>
-          Karte
-        </NavLink>
-        <NavLink className="btn secondary compact" to={`${path}/statistik`}>
-          Statistik
-        </NavLink>
-        <NavLink className="btn secondary compact" to={`${path}/zeitmaschine`}>
-          Zeitmaschine
-        </NavLink>
-        <NavLink className="btn secondary compact" to={`${path}/backup`}>
-          Backup-Übersicht
-        </NavLink>
-      </nav>
-      <AlbumViewer.Provider value={viewer}>
-        <Routes>
-          <Route
-            index
-            element={
-              <Album
-                countries={countries}
-                onboarded
-                photoRefs={data.album.photoRefs}
-              />
-            }
-          />
-          <Route path="karte" element={<Atlas countries={countries} />} />
-          <Route
-            path="statistik"
-            element={
-              <Statistics
-                countries={countries}
-                loadedAt={data.loadedAt}
-                photoRefs={data.album.photoRefs}
-              />
-            }
-          />
-          <Route
-            path="zeitmaschine"
-            element={
-              <TimeMachine
-                series={data.album.series}
-                notes={data.album.notes}
-              />
-            }
-          />
-          <Route
-            path="backup"
-            element={
-              <section className="panel content-panel">
-                <h2>Backup-Übersicht</h2>
-                <p>
-                  {data.album.series.length} Serien · {data.album.notes.length}{" "}
-                  aktive Scheine · {data.album.photoRefs.length} Fotoseiten
-                  (einschließlich Papierkorb)
-                </p>
-                <p className="muted">
-                  JSON-Backups sind private Downloads der jeweiligen Person.
-                  Hier kannst du nichts importieren oder überschreiben.
-                </p>
-              </section>
-            }
-          />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </AlbumViewer.Provider>
-    </section>
-  );
+  return <AlbumViewer.Provider value={viewer}><PhotoRevision.Provider value={data.loadedAt}><Routes>
+        <Route index element={<Album countries={countries} onboarded={data.album.onboarded} photoRefs={data.album.photoRefs} />}/>
+        <Route path="karte" element={<Atlas countries={countries}/>}/>
+        <Route path="katalog" element={<Catalog series={data.album.series} notes={data.album.notes}/>}/>
+        <Route path="motive" element={<Motivwelten series={data.album.series} notes={data.album.notes}/>}/>
+        <Route path="statistik" element={<Statistics countries={countries} loadedAt={data.loadedAt} photoRefs={data.album.photoRefs}/>}/>
+        <Route path="zeitmaschine" element={<TimeMachine series={data.album.series} notes={data.album.notes}/>}/>
+        <Route path="backup" element={<section className="panel content-panel"><h1>Backup-Übersicht</h1><p>{data.album.series.length} Serien · {data.album.notes.length} aktive Scheine · {data.album.photoRefs.length} Fotoseiten (einschließlich Papierkorb)</p>
+          <p className="muted">JSON-Backups sind private Downloads der jeweiligen Person. Hier kannst du nichts importieren oder überschreiben.</p></section>}/>
+        <Route path="*" element={<section className="panel content-panel"><h1>Seite nicht gefunden</h1><Link to={path}>Zum Album</Link></section>}/>
+      </Routes></PhotoRevision.Provider></AlbumViewer.Provider>;
+  }
+  return <>
+    <div className="admin-reader-indicator">
+      <p role="status"><span className="sr-only">Nur-Lese-</span>Ansicht: <strong>{data?.name || 'Sammlung'}</strong></p>
+      <Link to={root} replace aria-label="Leseansicht beenden und zur Nutzerverwaltung" title="Leseansicht beenden"><span aria-hidden="true">×</span></Link>
+    </div>
+    {renderCollection()}
+  </>;
 }
 function ReaderRoute() {
   const { id } = useParams();

@@ -158,17 +158,17 @@ export function Album({ countries, onboarded, photoRefs, device }: { countries: 
         <h2>{viewer ? 'Sammlung' : 'Meine Sammlung'}</h2>
         <p>{copies} {copies === 1 ? 'Schein' : 'Scheine'}</p>
       </div>
-      {!viewer && <div className="collection-actions">
-        <Link className="btn secondary compact mw-entry" to="/motive"><MotifMark name="symbole" size={17} /> Motive entdecken</Link>
-        <Link className="btn secondary compact" to="/zeitmaschine">Zeitmaschine</Link>
-        <Link className="btn secondary compact" to="/statistik">Statistik</Link>
-        <Link className="btn secondary compact" to="/backup">Backup</Link>
-        <Link className="btn secondary compact album-trash-link" to="/papierkorb" aria-label="Papierkorb" title="Papierkorb">
+      <div className="collection-actions">
+        <Link className="btn secondary compact mw-entry" to={`${viewer?.path ?? ''}/motive`}><MotifMark name="symbole" size={17} /> Motive entdecken</Link>
+        <Link className="btn secondary compact" to={`${viewer?.path ?? ''}/zeitmaschine`}>Zeitmaschine</Link>
+        <Link className="btn secondary compact" to={`${viewer?.path ?? ''}/statistik`}>Statistik</Link>
+        <Link className="btn secondary compact" to={`${viewer?.path ?? ''}/backup`}>Backup</Link>
+        {!viewer && <Link className="btn secondary compact album-trash-link" to="/papierkorb" aria-label="Papierkorb" title="Papierkorb">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
             <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5" />
           </svg>
-        </Link>
-      </div>}
+        </Link>}
+      </div>
     </div>
     {!viewer && device && (device.offline || device.draftCount > 0) && <div className="offline-status album-offline" role="status">
         <span>{device.offline ? 'Offline – vorgemerkte Scheine werden später synchronisiert.' : device.syncIssue ? 'Synchronisierung offen' : 'Wird synchronisiert'}</span>

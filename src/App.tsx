@@ -1,7 +1,7 @@
 import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import type { ReactNode } from 'react';
-import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, matchPath, Navigate, NavLink, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AddEntry } from './components/AddEntry';
 import { AppUpdateNotice } from './components/AppUpdateNotice';
 import { Album, AlbumStatus } from './components/Album';
@@ -88,7 +88,11 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
   const groups = useMemo(() => data ? groupCollection(collectionSeries(data.series, data.notes), data.notes) : [], [data]);
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const help = helpFor(pathname);
+  const reader = profile.workspace === 'open' && !offline ? matchPath('/verwaltung/sammlung/:id/*', pathname) : null;
+  const readerPath = reader?.pathnameBase;
+  const section = readerPath ? pathname.slice(readerPath.length).replace(/\/+$/, '') || '/' : pathname;
+  const albumHref = readerPath ? (section === '/' && pathname.endsWith('/') ? `${readerPath}/` : readerPath) : '/';
+  const help = readerPath ? undefined : helpFor(pathname);
   const standalone = pathname === '/profil' || pathname === '/anmelden' || /^\/verwaltung(?:\/|$)/.test(pathname);
   const main = useRef<HTMLElement>(null);
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
@@ -172,25 +176,25 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
     } catch (err) { setLogoutError(errorText(err)); }
     finally { setLeaving(false); }
   }
-  return <div className="app-shell">
+  return <div className={readerPath ? 'app-shell is-collection-reader' : 'app-shell'}>
     <a className="skip-to-content" href="#inhalt" onClick={event => { event.preventDefault(); main.current?.focus(); }}>Zum Inhalt</a>
     <header className="topbar redesigned-topbar"><div className="shell-width topbar-body">
-      <Link to="/" className="brand"><span className="brand-icon"><Icon name="album" size={22} /></span><span>Banknotenalbum</span></Link>
+      <Link to={albumHref} className="brand"><span className="brand-icon"><Icon name="album" size={22} /></span><span>Banknotenalbum</span></Link>
       <nav aria-label="Hauptnavigation" className="site-nav">
-        <NavLink to="/" end>Album</NavLink>
-        <NavLink to="/karte">Karte</NavLink>
-        <NavLink to="/katalog">Weltkatalog</NavLink>
+        <NavLink to={albumHref} end>Album</NavLink>
+        <NavLink to={`${readerPath ?? ''}/karte`}>Karte</NavLink>
+        <NavLink to={`${readerPath ?? ''}/katalog`}>Weltkatalog</NavLink>
       </nav>
       <div className="topbar-tools">
         {data && help && <PageHelp pathname={pathname} info={help} />}
-        {data && !(profile.workspace && pathname.startsWith('/verwaltung')) && <AddEntry />}
-        <AccountMenu key={pathname} profile={profile} avatarValue={session.user.user_metadata?.[avatarMetadataKey]} leaving={leaving} logout={() => void logout()} />
+        {!readerPath && data && !(profile.workspace && pathname.startsWith('/verwaltung')) && <AddEntry />}
+        {!readerPath && <AccountMenu key={pathname} profile={profile} avatarValue={session.user.user_metadata?.[avatarMetadataKey]} leaving={leaving} logout={() => void logout()} />}
       </div>
     </div></header>
-    <main className={`shell-width app-main${pathname === '/karte' ? ' app-main-atlas' : pathname === '/motive' ? ' mw-container' : ''}`} id="inhalt" ref={main} tabIndex={-1}>
+    <main className={`shell-width app-main${section === '/karte' ? ' app-main-atlas' : section === '/motive' ? ' mw-container' : ''}`} id="inhalt" ref={main} tabIndex={-1}>
       <AppUpdateNotice leaving={leaving} />
       <ErrorMessage text={logoutError} />
-      {(offline||draftCount>0) && !(data && pathname === '/') && <div className="offline-status" role="status"><span>{offline?'Offline · Supabase nicht erreichbar':syncIssue?'Synchronisierung offen':'Wird synchronisiert'}</span>{draftCount>0 && <Link to="/profil">{draftCount} {draftCount===1?'Schein':'Scheine'} in der Warteschlange</Link>}</div>}
+      {!readerPath && (offline||draftCount>0) && !(data && pathname === '/') && <div className="offline-status" role="status"><span>{offline?'Offline · Supabase nicht erreichbar':syncIssue?'Synchronisierung offen':'Wird synchronisiert'}</span>{draftCount>0 && <Link to="/profil">{draftCount} {draftCount===1?'Schein':'Scheine'} in der Warteschlange</Link>}</div>}
       {!standalone && pathname !== '/' && pathname !== '/statistik' && failure && <div className="panel content-panel connection-error"><ErrorMessage text={failure} />
         <button className="btn secondary" type="button" onClick={() => setReload(value => value + 1)}>Erneut versuchen</button>
       </div>}
@@ -221,9 +225,9 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
         <Route path="*" element={standalone || data ? <MissingPage /> : null} />
       </Routes></PhotoRevision.Provider>
     </main>
-    <footer className="shell-width footer site-footer"><Link className="btn quiet compact" to="/feedback">Feedback</Link>
+    {!readerPath && <footer className="shell-width footer site-footer"><Link className="btn quiet compact" to="/feedback">Feedback</Link>
       <button className="btn quiet compact" type="button" disabled={busy} onClick={() => setReload(value => value + 1)}>{busy ? 'Wird aktualisiert …' : 'Sammlung aktualisieren'}</button>
-    </footer>
+    </footer>}
   </div>;
 }
 
