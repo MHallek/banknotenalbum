@@ -63,7 +63,10 @@
 .album-series-head { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; gap:.4rem .85rem; margin-block-end:1rem; }
 .album-series-copy { min-width:0; }
 .album-series-origin, .album-series-line { display:flex; flex-wrap:wrap; align-items:baseline; gap:.15rem .38rem; min-width:0; line-height:1.5; }
-.album-series-origin { margin-block-end:.48rem; }
+.album-series-origin { align-items:center; margin-block-end:.48rem; }
+.album-series-origin > :is(.album-series-country,.album-series-dash,.album-series-currency) {
+  font-size:inherit; line-height:inherit;
+}
 .album-series-origin > *, .album-series-line > * { min-width:0; max-width:100%; overflow-wrap:anywhere; }
 .album-series-origin .album-series-country { display:inline-flex; align-items:center; gap:.35em; color:var(--ink); font:inherit;
   font-size:var(--ba-body); font-weight:740; --flag-size:1em; text-align:start; }
