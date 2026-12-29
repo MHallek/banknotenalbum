@@ -302,7 +302,49 @@ function sideHits(row: Indexed, plan: Plan, theme: ThemeId | '', fuzzy: boolean)
   return value ? { matches: [], value } : undefined;
 }
 
-export function searchMotifs(index: Index, theme: ThemeId | '', query = ''): { matches: Match[]; similar: boolean; hint?: string } {
+// Vorschläge sind bewusst getrennt von Treffern. Es werden keine Bildinhalte abgeleitet.
+const relatedFamilies = [
+  /^(?:lowe|jaguar|tiger|leopard|puma|gepard|panther)(?:n|e|en|s)?$/u,
+  /^(?:auto|automobil|kraftwagen|wagen|oldtimer|bus|lastwagen|lkw|taxi|kutsche|strassenbahn|car|truck)(?:s|e|en)?$/u,
+  /^(?:zug|lokomotive|eisenbahn|dampflok|bahn|train|railway)(?:e|en|s)?$/u,
+] as const;
+function relatedWord(word: string) {
+  const key = german(word);
+  return aliases.get(key) ?? key;
+}
+function thematicSuggestions(eligible: Indexed[], plan: Plan, theme: ThemeId | ''): Match[] {
+  if (plan.unannotated || theme === 'offen') return [];
+  const branches = plan.terms.map(terms => {
+    const broad = terms.map(term => ({ term, topics: term.quoted || topicOf(term.literal) ? [] : searchTopics(term.literal) }));
+    return broad.some(term => term.topics.length) ? broad : [];
+  }).filter(branch => branch.length);
+  if (!branches.length) return [];
+  return eligible.flatMap(row => {
+    let best = 0;
+    let match: MotifSide | undefined;
+    for (const side of row.sides) {
+      if ((plan.side && side.side.side !== plan.side) || (theme && !side.side.tags.includes(theme))) continue;
+      for (const branch of branches) {
+        let value = 0;
+        let relaxed = false;
+        for (const { term, topics } of branch) {
+          const exact = score(row, side, [term], false);
+          if (exact) { value += 40; continue; }
+          const family = relatedFamilies.find(pattern => pattern.test(relatedWord(term.literal)));
+          const close = topics.length > 0 && family && side.text.words.some(word => family.test(relatedWord(word)));
+          if (!close && !topics.some(topic => side.side.tags.includes(topic))) { value = 0; break; }
+          value += close ? 12 : 1;
+          relaxed = true;
+        }
+        if (relaxed && value > best) { best = value; match = side.side; }
+      }
+    }
+    return match ? [{ value: best, entry: { ...row.item, matches: [match] } }] : [];
+  }).sort((a, b) => b.value - a.value || compareLang.compare(a.entry.series.country, b.entry.series.country)
+    || compareLang.compare(a.entry.note.id, b.entry.note.id)).slice(0, 6).map(row => row.entry);
+}
+
+export function searchMotifs(index: Index, theme: ThemeId | '', query = ''): { matches: Match[]; similar: boolean; hint?: string; suggestions?: Match[] } {
   const plan = fromQuery(index, query);
   if (plan.hint) return { matches: [], similar: false, hint: plan.hint };
   const byBounds = plan.from !== 1 || plan.to !== 9999;
@@ -315,7 +357,8 @@ export function searchMotifs(index: Index, theme: ThemeId | '', query = ''): { m
   }).sort((a, b) => b.value - a.value || (plan.input ? (b.entry.note.year ?? 0) - (a.entry.note.year ?? 0)
     || compareLang.compare(a.entry.series.country, b.entry.series.country) || compareLang.compare(a.entry.note.id, b.entry.note.id) : 0));
   const strict = run(false);
-  if (strict.length || !plan.terms.some(terms => terms.some(word => !word.quoted && word.literal.length >= 5))) return { matches: strict.map(x => x.entry), similar: false };
-  const corrected = run(true);
-  return { matches: corrected.map(x => x.entry), similar: corrected.length > 0 };
+  if (strict.length) return { matches: strict.map(x => x.entry), similar: false };
+  const corrected = plan.terms.some(terms => terms.some(word => !word.quoted && word.literal.length >= 5)) ? run(true) : [];
+  if (corrected.length) return { matches: corrected.map(x => x.entry), similar: true };
+  return { matches: [], similar: false, suggestions: thematicSuggestions(eligible, plan, theme) };
 }

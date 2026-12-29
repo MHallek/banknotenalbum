@@ -129,7 +129,7 @@ export function Motivwelten({ series, notes }: { series: Series[]; notes: Note[]
   const displayTheme = theme ?? (annotated ? undefined : themes.find(item => item.id === 'offen'));
   const searchIndex = useMemo(() => indexMotifs(exhibits), [exhibits]);
   const effectiveTheme = displayTheme?.id ?? '';
-  const { matches: show, similar, hint } = useMemo(() => searchMotifs(searchIndex, effectiveTheme, query), [searchIndex, effectiveTheme, query]);
+  const { matches: show, similar, hint, suggestions = [] } = useMemo(() => searchMotifs(searchIndex, effectiveTheme, query), [searchIndex, effectiveTheme, query]);
   const [page, setPage] = useState<{ key: string; limit: number }>();
   const [expanded, setExpanded] = useState(false);
   const [active, setActive] = useState<{ id: string; side?: Side }>();
@@ -139,7 +139,8 @@ export function Motivwelten({ series, notes }: { series: Series[]; notes: Note[]
   const limit = page?.key === key ? page.limit : PER_PAGE;
   const feature = show[0];
   const gallery = show.filter(n => n.note.id !== feature?.note.id);
-  const activeItem = active && show.find(n => n.note.id === active.id);
+  const displayed = show.length ? show : suggestions;
+  const activeItem = active && displayed.find(n => n.note.id === active.id);
   const color = displayTheme?.color ?? '#efc997';
   const entries = themes.filter(item => (counts.get(item.id) ?? 0) > 0 || item.id === selection);
   const quickLimit = annotated ? 2 : 3;
@@ -167,11 +168,6 @@ export function Motivwelten({ series, notes }: { series: Series[]; notes: Note[]
           <input type="search" value={query} maxLength={120} aria-label="Motive und Scheine suchen" placeholder="Motiv, Land oder Druckjahr …"
             onChange={event => update('suche', event.target.value, true)} />
         </div>
-        <details className="mw-search-help">
-          <summary>Suchbeispiele</summary>
-          <div>{['Vögel aus Brasilien', 'Brücken auf der Rückseite', '20 Euro', '1980–1989'].map(example =>
-            <button key={example} type="button" onClick={() => update('suche', example)}>{example}</button>)}</div>
-        </details>
       </div>}
     </div>
     {tags.length > 0 && <label className="mw-personal-tag">Meine Tags <select value={tags.find(t => labelKey(t) === labelKey(tag)) ?? ''} onChange={e => update('tag',e.target.value)}><option value="">Alle Tags</option>{tags.map(t => <option key={t}>{t}</option>)}</select>{tag && <button type="button" className="btn quiet compact" onClick={() => update('tag','')}>Tag zurücksetzen</button>}</label>}
@@ -208,14 +204,19 @@ export function Motivwelten({ series, notes }: { series: Series[]; notes: Note[]
               requestAnimationFrame(() => galleryRef.current?.querySelectorAll<HTMLButtonElement>('.mw-card-open')[nextIndex]?.focus());
             }}>Mehr Scheine anzeigen <span>({gallery.length - limit})</span></button>}
           </section>}
-        </> : <div className="mw-empty"><MotifMark size={35} /><h3>Keine passenden Scheine</h3><p>{hint ?? 'Probiere ein anderes Thema oder kürze deine Suche.'}</p>
+        </> : <><div className="mw-empty"><MotifMark size={35} /><h3>Keine passenden Scheine</h3><p>{hint ?? (suggestions.length ? 'Zu deiner Suche gibt es keine Treffer. Darunter findest du verwandte Motive.' : 'Probiere ein anderes Thema oder kürze deine Suche.')}</p>
           <button type="button" className="mw-shuffle" onClick={() => setParams(new URLSearchParams())}>Filter zurücksetzen</button>
-        </div>}
+        </div>
+          {suggestions.length > 0 && <section className="mw-gallery" aria-label="Verwandte Motive">
+            <h3>Verwandte Motive</h3>
+            <div className="mw-gallery-grid">{suggestions.map(item => <GalleryCard key={item.note.id} item={item} open={open} />)}</div>
+          </section>}
+        </>}
       </div>
     </div> : <div className="mw-empty"><MotifMark size={38} /><h2>{tag ? `Keine Scheine mit „${tag}“` : viewer ? 'Noch keine Motive' : 'Platz für dein erstes Motiv'}</h2><p>{tag ? 'Wähle einen anderen Tag oder setze den Tagfilter zurück.' : viewer ? 'In dieser Sammlung sind noch keine Motive zu sehen.' : 'Lege einen Schein an und ergänze ein Motiv oder wähle eine Ausgabe aus dem Weltkatalog.'}</p>
       {!viewer && <Link to="/neu" className="mw-open">Schein hinzufügen <Icon name="arrow" size={17} /></Link>}
     </div>}
-    {activeItem && <Vitrine series={activeItem.series} notes={show.filter(x => x.series.id === activeItem.series.id).map(x => x.note)}
+    {activeItem && <Vitrine series={activeItem.series} notes={displayed.filter(x => x.series.id === activeItem.series.id).map(x => x.note)}
       startId={activeItem.note.id} startSide={active?.side} close={close} />}
   </div>;
 }
