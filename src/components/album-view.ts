@@ -1,3 +1,4 @@
+import { prepareNoteSearch } from '../lib/banknote-search';
 import { issueArea } from '../lib/atlas';
 import { albumSlots, countryLetter, de } from '../lib/model';
 import type { CountryGroup, Note, SeriesGroup } from '../lib/model';
@@ -16,11 +17,20 @@ export function matchesCountries(countries: readonly CountryGroup[], letter: str
   return countries.filter(row => (!letter || countryLetter(row.label) === letter) && (!country || row.key === country)
     && (!territory || issueArea(row.label).id === territory));
 }
-export function collectionOf(countries: readonly CountryGroup[], search: string, onlyOwned: boolean, onlyIncomplete: boolean, order: SeriesOrder): AlbumCountry[] {
+export function prepareAlbumSearch(countries: readonly CountryGroup[], onlyIncomplete: boolean, year?: number) {
+  return prepareNoteSearch(countries.flatMap(row => row.currencies.flatMap(currency => currency.series
+    .filter(group => !onlyIncomplete || isIncomplete(group))
+    .flatMap(group => group.notes.filter(note => year === undefined || note.year === year)
+      .map(note => ({ note, series: group.series }))))));
+}
+
+export function collectionOf(countries: readonly CountryGroup[], search: string, onlyOwned: boolean, onlyIncomplete: boolean, order: SeriesOrder, hits?: ReadonlySet<string>): AlbumCountry[] {
   const hasSearch = Boolean(search.trim());
   return countries.map(row => ({ ...row, currencies: row.currencies.map(currency => {
     const series = currency.series.filter(item => !onlyIncomplete || isIncomplete(item)).map(group => {
-      const lots = albumSlots(group, search);
+      const lots = hasSearch && hits
+        ? albumSlots({ ...group, series: { ...group.series, expected: [] }, notes: group.notes.filter(note => hits.has(note.id)) })
+        : albumSlots(group, search);
       return { ...group, owned: lots.flatMap(([, copies]) => copies), missing: onlyOwned ? [] : lots.filter(([, copies]) => !copies.length) };
     }).filter(group => (!onlyOwned && !hasSearch) || group.owned.length > 0);
     if (order !== 'standard') series.sort((a, b) => {

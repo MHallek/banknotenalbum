@@ -1,4 +1,6 @@
 import { catalogById, referenceForSeries } from './catalog.ts';
+import type { CatalogEntry } from './catalog.ts';
+import type { Side } from './model.ts';
 import { banknoteProfile } from './catalogProfiles.ts';
 import { depictions } from './motif-depiction-data.ts';
 import { normalizedMotif } from './motif-vocabulary.ts';
@@ -28,6 +30,10 @@ export const catalogMotif: MotifLookup = (series, value, side) => {
   const ref = referenceForSeries(series);
   if (ref && (ref.kind !== 'catalog' || ref.coverage === 'overview' || !ref.values.includes(value))) return undefined;
   const entry = catalogById(ref?.catalogId ?? aliases.get(key(series.country, series.currency, series.name)) ?? null);
+  return catalogMotifForEntry(entry, value, side);
+};
+
+export function catalogMotifForEntry(entry: CatalogEntry | undefined, value: string, side: Side) {
   if (!entry || entry.kind === 'overview' || !entry.expected.includes(value)) return undefined;
   const profile = banknoteProfile(entry.id, value);
   const depiction = depictions.get(entry.id)?.get(value)?.[side];

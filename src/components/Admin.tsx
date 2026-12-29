@@ -15,7 +15,7 @@ import { Statistics, StatisticsStatus } from "./Statistics";
 import { ErrorMessage, Field } from "./ui";
 import "./AdminTable.css";
 import { Catalog } from './Catalog';
-import { Motivwelten } from './Motivwelten';
+import { MotifSearchRedirect } from './MotifSearchRedirect';
 import './AdminCollectionView.css';
 
 const root = "/verwaltung";
@@ -948,7 +948,7 @@ function CollectionReader({ target }: { target: string }) {
         <Route index element={<Album countries={countries} onboarded={data.album.onboarded} photoRefs={data.album.photoRefs} />}/>
         <Route path="karte" element={<Atlas countries={countries}/>}/>
         <Route path="katalog" element={<Catalog series={data.album.series} notes={data.album.notes}/>}/>
-        <Route path="motive" element={<Motivwelten series={data.album.series} notes={data.album.notes}/>}/>
+        <Route path="motive" element={<MotifSearchRedirect to={path} />} />
         <Route path="statistik" element={<Statistics countries={countries} loadedAt={data.loadedAt} photoRefs={data.album.photoRefs}/>}/>
         <Route path="zeitmaschine" element={<TimeMachine series={data.album.series} notes={data.album.notes}/>}/>
         <Route path="backup" element={<section className="panel content-panel"><h1>Backup-Übersicht</h1><p>{data.album.series.length} Serien · {data.album.notes.length} aktive Scheine · {data.album.photoRefs.length} Fotoseiten (einschließlich Papierkorb)</p>

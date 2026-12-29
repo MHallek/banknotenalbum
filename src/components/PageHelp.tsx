@@ -49,11 +49,6 @@ const series = (edit: boolean): Help => ({ title: edit ? 'Serie bearbeiten' : 'N
 export function helpFor(pathname: string): Help | undefined {
   const route = pathname.replace(/\/+$/u, '').toLowerCase() || '/';
   switch (route) {
-    case '/motive': return { title: 'Motivwelten', items: [
-      ['Themen', 'Ein Schein kann zu mehreren Themen passen. Pro Thema zählt jedes deiner Exemplare einmal. Bei zwei passenden Seiten wird eine davon gezeigt.'],
-      ['Woher die Motive kommen', 'Der eigene Motiveintrag hat Vorrang. Ist er leer, nutzt die Galerie einen belegten Katalog-Steckbrief zur eindeutig zugeordneten Ausgabe und der jeweiligen Seite. Die Themen beruhen auf Stichwörtern im Text, nicht auf Bilderkennung.'],
-      ['Fotos', 'Die Galerie zeigt deine eigenen Fotos. Fehlt das Foto der passenden Seite, wird es nicht durch ein Bild der anderen Seite ersetzt.'],
-    ] };
     case '/': return album;
     case '/karte': return atlas;
     case '/katalog': return catalog;

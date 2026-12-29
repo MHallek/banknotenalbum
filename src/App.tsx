@@ -17,7 +17,8 @@ import { Backup } from './components/Backup';
 import { Catalog } from './components/Catalog';
 import { NoteForm } from './components/NoteForm';
 import { SeriesForm } from './components/SeriesForm';
-import { Motivwelten } from './components/Motivwelten';
+import { MotifSearchRedirect } from './components/MotifSearchRedirect';
+import './HeaderNavigation.css';
 import { Feedback } from './components/Feedback';
 import { Statistics, StatisticsStatus } from './components/Statistics';
 import { BackLink, ErrorMessage, Icon, PageTitle } from './components/ui';
@@ -184,6 +185,8 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
         <NavLink to={albumHref} end>Album</NavLink>
         <NavLink to={`${readerPath ?? ''}/karte`}>Karte</NavLink>
         <NavLink to={`${readerPath ?? ''}/katalog`}>Weltkatalog</NavLink>
+        <NavLink to={`${readerPath ?? ''}/zeitmaschine`}>Zeitmaschine</NavLink>
+        <NavLink to={`${readerPath ?? ''}/statistik`}>Statistik</NavLink>
       </nav>
       <div className="topbar-tools">
         {data && help && <PageHelp pathname={pathname} info={help} />}
@@ -191,7 +194,7 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
         {!readerPath && <AccountMenu key={pathname} profile={profile} avatarValue={session.user.user_metadata?.[avatarMetadataKey]} leaving={leaving} logout={() => void logout()} />}
       </div>
     </div></header>
-    <main className={`shell-width app-main${section === '/karte' ? ' app-main-atlas' : section === '/motive' ? ' mw-container' : ''}`} id="inhalt" ref={main} tabIndex={-1}>
+    <main className={`shell-width app-main${section === '/karte' ? ' app-main-atlas' : ''}`} id="inhalt" ref={main} tabIndex={-1}>
       <AppUpdateNotice leaving={leaving} />
       <ErrorMessage text={logoutError} />
       {!readerPath && (offline||draftCount>0) && !(data && pathname === '/') && <div className="offline-status" role="status"><span>{offline?'Offline · Supabase nicht erreichbar':syncIssue?'Synchronisierung offen':'Wird synchronisiert'}</span>{draftCount>0 && <Link to="/profil">{draftCount} {draftCount===1?'Schein':'Scheine'} in der Warteschlange</Link>}</div>}
@@ -200,7 +203,7 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
       </div>}
       {!standalone && pathname !== '/' && pathname !== '/statistik' && !data && busy && <p role="status" className="panel content-panel">Dein Album wird geladen …</p>}
       {!data && pathname === '/statistik' && <StatisticsStatus error={!!failure} retry={() => setReload(value => value + 1)} />}
-      {data && help && pathname !== '/motive' && pathname !== '/statistik' && <h1 className="sr-only">{help.title}</h1>}
+      {data && help && pathname !== '/statistik' && <h1 className="sr-only">{help.title}</h1>}
       {!data && pathname === '/' && <AlbumStatus error={Boolean(failure)} offline={offline} retry={() => setReload(value => value + 1)} />}
       <PhotoRevision.Provider value={data ? (offline ? -(data.revision + 1) : data.revision) : 0}><Routes>
         {data && <>
@@ -212,7 +215,7 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
         <Route path="/schein/:id" element={offline ? <NeedsInternet /> : <EditNote series={data.series} notes={data.notes} revision={data.revision} />} />
         <Route path="/serie/neu" element={offline ? <NeedsInternet /> : <SeriesForm series={data.series} notes={data.notes} />} />
         <Route path="/serie/:id" element={offline ? <NeedsInternet /> : <EditSeries series={data.series} notes={data.notes} />} />
-        <Route path="/motive" element={<Motivwelten series={data.series} notes={data.notes} />} />
+        <Route path="/motive" element={<MotifSearchRedirect to="/" />} />
         <Route path="/feedback" element={offline ? <NeedsInternet /> : <Feedback />} />
         <Route path="/statistik" element={<Statistics countries={groups} loadedAt={data.loadedAt} photoRefs={data.photoRefs} owner={owner} offline={offline} />} />
         <Route path="/zeitmaschine" element={<TimeMachine series={data.series} notes={data.notes} />} />

@@ -6,8 +6,7 @@ import { formatDenomination, sumMetrics } from '../lib/model';
 import type { CountryGroup, Note, Series, Side } from '../lib/model';
 import { issueArea } from '../lib/atlas';
 import { printYear } from '../lib/chronology';
-import { collectionOf, matchesCountries, seriesOrder } from './album-view';
-import { MotifMark } from './Motivwelten';
+import { collectionOf, matchesCountries, prepareAlbumSearch, seriesOrder } from './album-view';
 import { CountryFlag } from './CountryFlag';
 import { CountryFactsDialog } from './CountryFacts';
 import './AlbumSlots.css';
@@ -127,14 +126,15 @@ export function Album({ countries, onboarded, photoRefs, device }: { countries: 
 
   const searching = Boolean(search.trim());
   const relevant = useMemo(() => matchesCountries(countries, letter, country, territory), [countries, letter, country, territory]);
+  const findInAlbum = useMemo(() => prepareAlbumSearch(relevant, incomplete, year), [relevant, incomplete, year]);
   const filtered = useMemo(() => {
-    const filteredGroups = collectionOf(relevant, search, ownedOnly || year !== undefined, incomplete, order);
+    const filteredGroups = collectionOf(relevant, search, ownedOnly || year !== undefined, incomplete, order, searching ? findInAlbum(search) : undefined);
     if (year === undefined) return filteredGroups;
     // Keep the real series progress; filtering a year only limits the shown copies.
     return filteredGroups.map(row => ({ ...row, currencies: row.currencies.map(currency => ({ ...currency,
       series: currency.series.map(group => ({ ...group, owned: group.owned.filter(note => note.year === year) })).filter(group => group.owned.length),
     })).filter(currency => currency.series.length) })).filter(row => row.currencies.length);
-  }, [relevant, search, ownedOnly, year, incomplete, order]);
+  }, [relevant, search, ownedOnly, year, incomplete, order, searching, findInAlbum]);
   const filters: { label: string; clear: Record<string, string> }[] = [
     ...(territory || country || letter ? [{ label: areaLabel ?? activeCountry ?? (letter || 'Kartenauswahl'), clear: { az: '', land: '', gebiet: '' } }] : []),
     ...(searching ? [{ label: `Suche: ${search.trim()}`, clear: { suche: '' } }] : []),
@@ -157,11 +157,6 @@ export function Album({ countries, onboarded, photoRefs, device }: { countries: 
       <div className="collection-heading">
         <h2>{viewer ? 'Sammlung' : 'Meine Sammlung'}</h2>
         <p>{copies} {copies === 1 ? 'Schein' : 'Scheine'}</p>
-      </div>
-      <div className="collection-actions">
-        <Link className="btn secondary compact mw-entry" to={`${viewer?.path ?? ''}/motive`}><MotifMark name="symbole" size={17} /> Motive entdecken</Link>
-        <Link className="btn secondary compact" to={`${viewer?.path ?? ''}/zeitmaschine`}>Zeitmaschine</Link>
-        <Link className="btn secondary compact" to={`${viewer?.path ?? ''}/statistik`}>Statistik</Link>
       </div>
     </div>
     {!viewer && device && (device.offline || device.draftCount > 0) && <div className="offline-status album-offline" role="status">

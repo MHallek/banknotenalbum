@@ -1,3 +1,4 @@
+import { prepareNoteSearch } from '../lib/banknote-search';
 import { useId, useMemo, useState } from 'react';
 import { formatDenomination, labelKey } from '../lib/model';
 import type { Note, Series, SeriesIdentity } from '../lib/model';
@@ -13,7 +14,13 @@ export function SeriesNotePicker({ notes, series, scope, selected, toggle, clear
   const [onlyUnassigned, setOnlyUnassigned] = useState(false);
   const [query, setQuery] = useState('');
   const [limit, setLimit] = useState(30);
-  const choices = useMemo(() => noteChoices(series, notes, scope, onlyUnassigned, query), [series, notes, scope, onlyUnassigned, query]);
+  const candidates = useMemo(() => noteChoices(series, notes, scope, onlyUnassigned, ''), [series, notes, scope, onlyUnassigned]);
+  const findInChoices = useMemo(() => prepareNoteSearch(candidates.map(({ note, from }) => ({ note, series: from }))), [candidates]);
+  const choices = useMemo(() => {
+    if (!query.trim()) return candidates;
+    const hits = findInChoices(query);
+    return candidates.filter(({ note }) => hits.has(note.id));
+  }, [candidates, findInChoices, query]);
   const country = labelKey(scope.country), currency = labelKey(scope.currency);
   return <details className="series-note-picker">
     <summary><span>Vorhandene Scheine zuordnen</span><small>{selected.size ? `${selected.size} ausgewählt` : 'Optional'}</small></summary>

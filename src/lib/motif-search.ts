@@ -394,13 +394,21 @@ function thematicSuggestions(eligible: Indexed[], plan: Plan, theme: ThemeId | '
     || compareLang.compare(a.entry.note.id, b.entry.note.id)).slice(0, 6).map(row => row.entry);
 }
 
+function eligibleMotifs(rows: readonly Indexed[], plan: Plan) {
+  const byBounds = plan.from !== 1 || plan.to !== 9999;
+  return rows.filter(row => (!byBounds || (row.item.note.year != null && row.item.note.year >= plan.from && row.item.note.year <= plan.to))
+    && (!plan.values.length || row.item.note.denomination === plan.values[0])
+    && plan.areas.every(area => row.area.has(area)) && plan.currencies.every(value => currencyMatches(row, value)));
+}
+
+function canCorrect(plan: Plan) {
+  return plan.terms.some(terms => terms.some(word => !word.quoted && (word.typo || word.literal.length >= 5)));
+}
+
 export function searchMotifs(index: Index, theme: ThemeId | '', query = ''): { matches: Match[]; similar: boolean; hint?: string; suggestions?: Match[] } {
   const plan = fromQuery(index, query);
   if (plan.hint) return { matches: [], similar: false, hint: plan.hint };
-  const byBounds = plan.from !== 1 || plan.to !== 9999;
-  const eligible = index.entries.filter(row => (!byBounds || (row.item.note.year != null && row.item.note.year >= plan.from && row.item.note.year <= plan.to))
-    && (!plan.values.length || row.item.note.denomination === plan.values[0])
-    && plan.areas.every(area => row.area.has(area)) && plan.currencies.every(value => currencyMatches(row, value)));
+  const eligible = eligibleMotifs(index.entries, plan);
   const run = (fuzzy: boolean) => eligible.flatMap(row => {
     const hit = sideHits(row, plan, theme, fuzzy);
     return hit ? [{ value: hit.value, entry: { ...row.item, matches: hit.matches } }] : [];
@@ -408,7 +416,32 @@ export function searchMotifs(index: Index, theme: ThemeId | '', query = ''): { m
     || compareLang.compare(a.entry.series.country, b.entry.series.country) || compareLang.compare(a.entry.note.id, b.entry.note.id) : 0));
   const strict = run(false);
   if (strict.length) return { matches: strict.map(x => x.entry), similar: false };
-  const corrected = plan.terms.some(terms => terms.some(word => !word.quoted && (word.typo || word.literal.length >= 5))) ? run(true) : [];
+  const corrected = canCorrect(plan) ? run(true) : [];
   if (corrected.length) return { matches: corrected.map(x => x.entry), similar: true };
   return { matches: [], similar: false, suggestions: thematicSuggestions(eligible, plan, theme) };
+}
+
+/** The existing search boxes keep their layouts; related suggestions are not mixed into hits. */
+export function searchBanknoteIndex(index: Index, query: string, literal: (item: Exhibit) => boolean,
+  inScope: (item: Exhibit) => boolean = () => true): Set<string> {
+  const plan = fromQuery(index, query);
+  const text = normalize(query);
+  const explicit = !!(plan.side || plan.unannotated || (plan.values.length && (plan.currencies.length || plan.areas.length)))
+    || /["„“”]|\b(?:ohne|nicht|ausser|kein(?:e|en)?|beidseitig|vorderseite|r(?:u|ue)ckseite|vorn[e]?|hinten)\b/u.test(text)
+    || /^(?:ab|seit|vor|nach|bis)\s+\d{4}\b/u.test(text.trim())
+    || /(?:\b(?:druckjahr|zwischen)\b|\b\d{4}\s*(?:-|–|—|bis)\s*\d{4}\b|\b\d{4}ern?\b)/u.test(text)
+    || plan.terms.some(branch => branch.some(term => !!term.concept || !!topicOf(term.literal) || searchTopics(term.literal).length > 0));
+  const rows = index.entries.filter(row => inScope(row.item));
+  const ids = new Set<string>();
+  if (!explicit) for (const { item } of rows) { if (literal(item)) ids.add(item.note.id); }
+  if (plan.hint) return ids;
+  const eligible = eligibleMotifs(rows, plan);
+  for (const row of eligible) {
+    if (!ids.has(row.item.note.id) && sideHits(row, plan, '', false)) ids.add(row.item.note.id);
+  }
+  if (ids.size || !canCorrect(plan)) return ids;
+  for (const row of eligible) {
+    if (sideHits(row, plan, '', true)) ids.add(row.item.note.id);
+  }
+  return ids;
 }

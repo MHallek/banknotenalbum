@@ -1,3 +1,4 @@
+import { searchWorldCatalog } from '../lib/catalog-search';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { addCatalogTarget, errorText } from '../lib/db';
@@ -6,7 +7,7 @@ import { de, formatDenomination } from '../lib/model';
 import type { Note, Series } from '../lib/model';
 import {
   catalog, catalogCollectionIndex, catalogKinds, catalogNotePath, catalogRegions,
-  catalogValue, matchingCatalogSeries, referenceFromCatalog, searchCatalog,
+  catalogValue, matchingCatalogSeries, referenceFromCatalog,
 } from '../lib/catalog';
 import type { CatalogEntry } from '../lib/catalog';
 import { albumPath, ErrorMessage, Field, Icon } from './ui';
@@ -132,7 +133,7 @@ export function Catalog({ series, notes }: { series: Series[]; notes: Note[] }) 
   const value = params.get('wert') ?? '';
   const heading = useRef<HTMLHeadingElement>(null);
   const countries = useMemo(() => [...new Set(catalog.filter(row => !region || row.region === region).map(row => row.country))].sort(de.compare), [region]);
-  const visible = useMemo(() => searchCatalog({ query, country, region, kind, value }), [query, country, region, kind, value]);
+  const visible = useMemo(() => searchWorldCatalog({ query, country, region, kind, value }), [query, country, region, kind, value]);
   const index = useMemo(() => catalogCollectionIndex(series), [series]);
   const own = useMemo(() => {
     const out = new Map<string, Map<string, number>>();

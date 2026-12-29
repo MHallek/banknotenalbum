@@ -1,9 +1,10 @@
+import { prepareNoteSearch } from '../lib/banknote-search';
 import { useAlbumViewer } from '../lib/usePhotos';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { collectYears, decadeOf, edgePair, printYear, toggleComparison } from '../lib/chronology';
 import type { Comparison } from '../lib/chronology';
-import { de, formatDenomination, labelKey, matchesNote } from '../lib/model';
+import { de, formatDenomination, labelKey } from '../lib/model';
 import type { Note, Series, Side } from '../lib/model';
 import { usePhotos } from '../lib/usePhotos';
 import { Icon, PhotoImage } from './ui';
@@ -100,7 +101,13 @@ export function TimeMachine({ series, notes }: { series: Series[]; notes: Note[]
   const matches = useMemo(() => entries.filter(item => !country || labelKey(item.series.country) === country), [entries, country]);
   const decades = useMemo(() => [...new Set(matches.flatMap(item => { const decade = decadeOf(item.year); return decade === undefined ? [] : [decade]; }))].sort((a, b) => a - b), [matches]);
   const hasUnknown = matches.some(item => printYear(item.year) === undefined);
-  const visible = useMemo(() => matches.filter(item => matchesDecade(item, period) && (!query.trim() || matchesNote(item, item.series, query))), [matches, period, query]);
+  const candidates = useMemo(() => matches.filter(item => matchesDecade(item, period)), [matches, period]);
+  const findInChronicle = useMemo(() => prepareNoteSearch(candidates.map(note => ({ note, series: note.series }))), [candidates]);
+  const visible = useMemo(() => {
+    if (!query.trim()) return candidates;
+    const hits = findInChronicle(query);
+    return candidates.filter(note => hits.has(note.id));
+  }, [candidates, findInChronicle, query]);
   const [selection, setSelection] = useState<Comparison>(() => edgePair(visible.length ? visible : entries));
   const compareOptions = useMemo<[number | undefined, Option[]][]>(() => collectYears(entries).map(([year, list]) => {
     const totals = new Map<string, number>();
