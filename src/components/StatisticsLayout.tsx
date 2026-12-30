@@ -2,71 +2,50 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import './StatisticsLayout.css';
 
-const defaults = {
-  overview: ['copies', 'progress', 'value', 'goals', 'quality-preview', 'more'],
-  analysis: ['chart', 'ranking', 'insights'],
-  stock: ['coverage', 'inventory', 'open-goals'],
-  quality: ['quality'],
-} as const;
-type Area = keyof typeof defaults;
-type AreaLayout = { order: string[]; hidden: string[] };
-type Layout = Partial<Record<Area, AreaLayout>>;
+const cardIds = ['copies', 'progress', 'value', 'goals', 'more', 'chart', 'ranking', 'insights', 'coverage', 'inventory', 'quality'] as const;
+type CardId = (typeof cardIds)[number];
+type Card = { id: CardId; title: string; content: ReactNode; wide?: boolean; compact?: boolean };
 type IconName = 'edit' | 'grip' | 'earlier' | 'later' | 'trash' | 'check' | 'close';
-type Card = { id: string; title: string; content: ReactNode; wide?: boolean; available?: boolean };
-const storageKey = (owner: string) => `banknotenalbum:statistics-layout:v1:${owner}`;
+const storageKey = (owner: string) => `banknotenalbum:statistics-layout:v2:${owner}`;
 
-function normalize(area: Area, input?: unknown): AreaLayout {
-  const expected: readonly string[] = defaults[area];
-  const source = input && typeof input === 'object' ? input as Partial<AreaLayout> : {};
-  const accepted = (keys: unknown) => Array.isArray(keys)
-    ? [...new Set(keys.filter((id): id is string => typeof id === 'string' && expected.includes(id)))] : [];
-  return { order: [...new Set([...accepted(source.order), ...expected])], hidden: accepted(source.hidden) };
-}
-function readLayout(owner?: string): Layout {
-  if (!owner) return {};
+function readLayout(owner?: string): CardId[] {
+  if (!owner) return [];
   try {
     const data: unknown = JSON.parse(localStorage.getItem(storageKey(owner)) ?? 'null');
-    if (!data || typeof data !== 'object') return {};
-    const result: Layout = {};
-    for (const area of Object.keys(defaults) as Area[]) result[area] = normalize(area, (data as Layout)[area]);
-    return result;
-  } catch { return {}; }
+    if (!Array.isArray(data)) return [];
+    return [...new Set(data.filter((id): id is CardId => typeof id === 'string' && cardIds.some(key => key === id)))];
+  } catch { return []; }
 }
 
 export function useStatisticsLayout(owner?: string) {
   const initial = useMemo(() => readLayout(owner), [owner]);
-  const [committed, setCommitted] = useState<{ owner: string; value: Layout }>();
-  const [draft, setDraft] = useState<{ owner: string; value: Layout }>();
+  const [committed, setCommitted] = useState<{ owner: string; ids: CardId[] }>();
+  const [draft, setDraft] = useState<{ owner: string; ids: CardId[] }>();
   const [error, setError] = useState('');
   const pencil = useRef<HTMLButtonElement>(null);
-  const saved = owner && committed?.owner === owner ? committed.value : initial;
+  // Deliberately do not migrate the old tabs or their layout. An empty list is valid.
+  const saved = owner && committed?.owner === owner ? committed.ids : initial;
   const editing = Boolean(owner && draft?.owner === owner);
-  const current = editing ? draft!.value : saved;
+  const ids = owner ? (editing ? draft!.ids : saved) : [...cardIds];
   useEffect(() => { setDraft(undefined); setCommitted(undefined); setError(''); }, [owner]);
   function stop() {
     setDraft(undefined);
     setError('');
-    requestAnimationFrame(() => pencil.current?.focus());
+    requestAnimationFrame(() => pencil.current?.focus({ preventScroll: true }));
   }
   return {
-    enabled: Boolean(owner), editing, pencil, error,
-    begin() { if (owner && !editing) { setError(''); setDraft({ owner, value: saved }); } },
+    enabled: Boolean(owner), editing, ids, pencil, error,
+    begin() { if (owner && !editing) { setError(''); setDraft({ owner, ids: saved }); } },
     save() {
       if (!owner || !editing) return;
-      try {
-        localStorage.setItem(storageKey(owner), JSON.stringify(current));
-      } catch {
-        setError('Layout konnte auf diesem Gerät nicht gespeichert werden. Deine Änderungen sind noch nicht übernommen.');
-        return;
-      }
-      setCommitted({ owner, value: current });
+      try { localStorage.setItem(storageKey(owner), JSON.stringify(ids)); }
+      catch { setError('Layout konnte auf diesem Gerät nicht gespeichert werden.'); return; }
+      setCommitted({ owner, ids });
       stop();
     },
     cancel: stop,
-    get: (area: Area) => normalize(area, current[area]),
-    change(area: Area, next: AreaLayout) {
-      if (owner && editing) setDraft(previous => previous?.owner === owner
-        ? { owner, value: { ...previous.value, [area]: normalize(area, next) } } : previous);
+    change(next: (ids: CardId[]) => CardId[]) {
+      if (owner && editing) setDraft(previous => previous?.owner === owner ? { owner, ids: next(previous.ids) } : previous);
     },
   };
 }
@@ -103,125 +82,176 @@ export function StatisticsLayoutActions({ editor }: { editor: Editor }) {
   </div>;
 }
 
-type Drag = { id: string; pointer: number; handle: HTMLButtonElement; x: number; y: number; startX: number; startY: number; target?: string; highlighted?: boolean; frame: number };
+type Slot = { id: CardId; left: number; top: number; right: number; bottom: number };
+type Drag = {
+  id: CardId; pointer: number; handle: HTMLButtonElement; shell: HTMLDivElement; body: HTMLDivElement;
+  x: number; y: number; startX: number; startY: number; width: number; height: number;
+  offsetX: number; offsetY: number; slots: Slot[]; active: boolean; frame: number; target?: CardId;
+};
 
-export function StatisticsLayoutGrid({ area, cards, editor, active }: { area: Area; cards: readonly Card[]; editor: Editor; active: boolean }) {
-  const editing = editor.editing && active;
-  const layout = editor.get(area);
+function reorder(order: readonly CardId[], from: CardId, to: CardId): CardId[] {
+  const next = [...order];
+  const origin = next.indexOf(from), target = next.indexOf(to);
+  if (origin >= 0 && target >= 0 && origin !== target) {
+    next.splice(origin, 1);
+    next.splice(target, 0, from);
+  }
+  return next;
+}
+
+export function StatisticsLayoutGrid({ cards, editor }: { cards: readonly Card[]; editor: Editor }) {
   const grid = useRef<HTMLDivElement>(null);
-  const restore = useRef<HTMLDetailsElement>(null);
+  const add = useRef<HTMLDetailsElement>(null);
   const drag = useRef<Drag | null>(null);
-  const [marked, setMarked] = useState<{ from: string; to?: string }>();
+  const nodes = useRef(new Map<CardId, HTMLDivElement>());
+  const [preview, setPreview] = useState<{ from: CardId; to?: CardId }>();
   const [announcement, setAnnouncement] = useState('');
   const byId = new Map(cards.map(card => [card.id, card]));
-  const available = (id: string) => byId.has(id) && byId.get(id)?.available !== false;
-  const visible = layout.order.filter(id => available(id) && !layout.hidden.includes(id));
-  const hidden = layout.order.filter(id => byId.has(id) && layout.hidden.includes(id));
-  function move(from: string, to: string) {
-    if (!editing || from === to || !visible.includes(from) || !visible.includes(to)) return;
-    const order = [...layout.order];
-    const toIndex = order.indexOf(to);
-    order.splice(order.indexOf(from), 1);
-    order.splice(toIndex, 0, from);
-    editor.change(area, { ...layout, order });
-    setAnnouncement(`${byId.get(from)?.title}: Position ${visible.indexOf(to) + 1} von ${visible.length}.`);
+  const visible = editor.ids.filter(id => byId.has(id));
+  const hidden = cards.filter(card => !editor.ids.includes(card.id));
+  const visual = preview?.to ? reorder(visible, preview.from, preview.to) : visible;
+
+  function move(id: CardId, target: CardId, refocus = false) {
+    editor.change(ids => reorder(ids, id, target));
+    setAnnouncement(`${byId.get(id)?.title}: Position ${visible.indexOf(target) + 1} von ${visible.length}.`);
+    if (refocus) requestAnimationFrame(() => nodes.current.get(id)?.querySelector<HTMLButtonElement>('.ins-layout-grip')?.focus({ preventScroll: true }));
   }
   function clearDrag() {
     const item = drag.current;
     drag.current = null;
     if (!item) return;
     cancelAnimationFrame(item.frame);
+    item.shell.classList.remove('is-lifted');
+    item.shell.style.removeProperty('--drag-height');
+    for (const key of ['--drag-x', '--drag-y', '--drag-width']) item.body.style.removeProperty(key);
     if (item.handle.hasPointerCapture(item.pointer)) item.handle.releasePointerCapture(item.pointer);
   }
   useEffect(() => {
-    if (!editing) { clearDrag(); setMarked(undefined); }
-    return clearDrag;
-  }, [editing]);
+    if (!editor.editing) { setPreview(undefined); return; }
+    const abort = () => { if (drag.current) { clearDrag(); setPreview(undefined); } };
+    const key = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && drag.current) { event.preventDefault(); event.stopPropagation(); abort(); }
+    };
+    window.addEventListener('keydown', key, true);
+    window.addEventListener('resize', abort);
+    window.addEventListener('blur', abort);
+    return () => {
+      window.removeEventListener('keydown', key, true);
+      window.removeEventListener('resize', abort);
+      window.removeEventListener('blur', abort);
+      clearDrag();
+    };
+  }, [editor.editing]);
 
-  function findTarget(item: Drag) {
-    const node = document.elementFromPoint(item.x, item.y)?.closest<HTMLElement>('[data-ins-layout-card]');
-    const target = node && node.parentElement === grid.current ? node.dataset.insLayoutCard : undefined;
-    const to = target === item.id ? undefined : target;
-    if (!item.highlighted || to !== item.target) {
-      item.highlighted = true;
-      item.target = to;
-      setMarked(previous => previous?.from === item.id && previous?.to === to ? previous : { from: item.id, to });
-    }
-  }
-  function startDrag(event: ReactPointerEvent<HTMLButtonElement>, id: string) {
-    if (!editing || event.button !== 0 || !event.isPrimary || drag.current) return;
+  function startDrag(event: ReactPointerEvent<HTMLButtonElement>, id: CardId) {
+    const root = grid.current, shell = nodes.current.get(id);
+    const body = shell?.querySelector<HTMLDivElement>('.ins-layout-card-body');
+    if (!editor.editing || !root || !shell || !body || event.button !== 0 || !event.isPrimary || drag.current) return;
     const handle = event.currentTarget;
+    const border = root.getBoundingClientRect(), bounds = body.getBoundingClientRect();
+    const slots = visible.flatMap(slot => {
+      const box = nodes.current.get(slot)?.getBoundingClientRect();
+      return box ? [{ id: slot, left: box.left - border.left, top: box.top - border.top,
+        right: box.right - border.left, bottom: box.bottom - border.top }] : [];
+    });
     handle.setPointerCapture(event.pointerId);
-    drag.current = { id, handle, pointer: event.pointerId, x: event.clientX, y: event.clientY,
-      startX: event.clientX, startY: event.clientY, frame: 0 };
+    drag.current = { id, handle, shell, body, pointer: event.pointerId, x: event.clientX, y: event.clientY,
+      startX: event.clientX, startY: event.clientY, offsetX: event.clientX - bounds.left, offsetY: event.clientY - bounds.top,
+      width: bounds.width, height: shell.getBoundingClientRect().height, slots, active: false, frame: 0 };
+  }
+  function hit(item: Drag): CardId | undefined {
+    const bounds = grid.current?.getBoundingClientRect();
+    if (!bounds) return;
+    const x = item.x - bounds.left, y = item.y - bounds.top;
+    if (x < 0 || y < 0 || x > bounds.width || y > bounds.height) return;
+    // Use slots from the start of the gesture, not cards already moving in the preview.
+    // This prevents oscillation when a neighbouring card changes row or height.
+    let distance = Infinity;
+    let nearest: CardId | undefined;
+    for (const slot of item.slots) {
+      const d = Math.hypot(Math.max(slot.left - x, 0, x - slot.right), Math.max(slot.top - y, 0, y - slot.bottom));
+      if (d < distance) { distance = d; nearest = slot.id; }
+    }
+    return nearest;
+  }
+  function position(item: Drag) {
+    item.body.style.setProperty('--drag-x', `${item.x - item.offsetX}px`);
+    item.body.style.setProperty('--drag-y', `${item.y - item.offsetY}px`);
+    const target = hit(item);
+    if (target !== item.target) { item.target = target; setPreview({ from: item.id, to: target }); }
+  }
+  function track(item: Drag) {
+    if (drag.current !== item) return;
+    const edge = Math.min(70, window.innerHeight / 6);
+    const delta = item.y < edge ? item.y - edge : Math.max(0, item.y - (window.innerHeight - edge));
+    if (delta) window.scrollBy({ top: Math.sign(delta) * Math.min(16, Math.ceil(Math.abs(delta) / 5)), behavior: 'instant' });
+    position(item);
+    item.frame = requestAnimationFrame(() => track(item));
   }
   function dragMove(event: ReactPointerEvent<HTMLButtonElement>) {
     const item = drag.current;
     if (!item || item.pointer !== event.pointerId) return;
     item.x = event.clientX; item.y = event.clientY;
-    if (!item.frame && Math.hypot(item.x - item.startX, item.y - item.startY) < 5) return;
-    findTarget(item);
-    if (!item.frame) {
-      const scroll = () => {
-        if (drag.current !== item) return;
-        const step = item.y < 70 ? -Math.ceil(Math.max(0, 70 - item.y) / 6)
-          : item.y > window.innerHeight - 110 ? Math.ceil((item.y - (window.innerHeight - 110)) / 7) : 0;
-        if (step) { window.scrollBy(0, step); findTarget(item); }
-        item.frame = requestAnimationFrame(scroll);
-      };
-      item.frame = requestAnimationFrame(scroll);
-    }
+    if (item.active) return;
+    if (Math.hypot(item.x - item.startX, item.y - item.startY) < 5) return;
+    item.active = true;
+    item.shell.style.setProperty('--drag-height', `${item.height}px`);
+    item.body.style.setProperty('--drag-width', `${item.width}px`);
+    item.shell.classList.add('is-lifted');
+    setPreview({ from: item.id });
+    track(item);
   }
-  function endDrag(event: ReactPointerEvent<HTMLButtonElement>, commit: boolean) {
+  function endDrag(event: ReactPointerEvent<HTMLButtonElement>, drop: boolean) {
     const item = drag.current;
     if (!item || item.pointer !== event.pointerId) return;
-    const target = item.target;
-    clearDrag();
-    setMarked(undefined);
-    if (commit && target) move(item.id, target);
+    item.x = event.clientX; item.y = event.clientY;
+    const target = drop && item.active ? hit(item) : undefined;
+    clearDrag(); setPreview(undefined);
+    if (target && target !== item.id) move(item.id, target, true);
   }
-  function hide(id: string) {
-    editor.change(area, { ...layout, hidden: [...layout.hidden, id] });
-    setAnnouncement(`${byId.get(id)?.title} ausgeblendet.`);
-    requestAnimationFrame(() => restore.current?.querySelector('summary')?.focus({ preventScroll: true }));
-  }
+
   return <>
-    <div className={`ins-layout-grid ins-layout-${area}`} ref={grid}>
+    {editor.editing && <details ref={add} className="ins-layout-restore ins-screen" open>
+      <summary>Karten hinzufügen{hidden.length ? ` (${hidden.length})` : ''}</summary>
+      <div className="ins-layout-restore-list">
+        {hidden.length ? hidden.map(card => <button type="button" className="ins-button" key={card.id} onClick={() => {
+          editor.change(ids => ids.includes(card.id) ? ids : [...ids, card.id]);
+          setAnnouncement(`${card.title} hinzugefügt.`);
+          requestAnimationFrame(() => add.current?.querySelector('summary')?.focus({ preventScroll: true }));
+        }}>+ {card.title}</button>) : <span>Alle Karten sind eingeblendet.</span>}
+      </div>
+    </details>}
+    {!visible.length && !editor.editing && <div className="ins-layout-empty">
+      <p>Bitte konfiguriere deine Statistik.</p>
+      <button type="button" className="ins-button" onClick={editor.begin}>Statistik konfigurieren</button>
+    </div>}
+    <div ref={grid} className="ins-layout-grid">
       {visible.map((id, index) => {
         const card = byId.get(id)!;
-        return <div key={id} data-ins-layout-card={id} className={`ins-layout-card${card.wide ? ' ins-layout-wide' : ''}${marked?.from === id ? ' is-dragging' : ''}${marked?.to === id ? ' is-drop-target' : ''}`}>
-          {editing && <div className="ins-layout-tools ins-screen" role="group" aria-label={`${card.title} anordnen`}>
-            <button className="ins-layout-icon ins-layout-grip" type="button" tabIndex={-1} aria-label={`${card.title} ziehen`} title="Zum Verschieben ziehen"
-              onPointerDown={event => startDrag(event, id)} onPointerMove={dragMove} onPointerUp={event => endDrag(event, true)}
-              onPointerCancel={event => endDrag(event, false)} onLostPointerCapture={event => endDrag(event, false)}><LayoutIcon name="grip"/></button>
-            <span>{card.title}</span>
-            <button className="ins-layout-icon" type="button" aria-label={`${card.title} weiter nach vorn`} title="Weiter nach vorn"
-              aria-disabled={!index} onClick={() => { if (index) move(id, visible[index - 1]); }}><LayoutIcon name="earlier"/></button>
-            <button className="ins-layout-icon" type="button" aria-label={`${card.title} weiter nach hinten`} title="Weiter nach hinten"
-              aria-disabled={index === visible.length - 1} onClick={() => { if (index + 1 < visible.length) move(id, visible[index + 1]); }}><LayoutIcon name="later"/></button>
-            <button className="ins-layout-icon ins-layout-trash" type="button" aria-label={`${card.title} ausblenden`} title="Karte ausblenden"
-              onClick={() => hide(id)}><LayoutIcon name="trash"/></button>
-          </div>}
-          {card.content}
+        return <div key={id} ref={node => { if (node) nodes.current.set(id, node); else nodes.current.delete(id); }}
+          data-ins-layout-card={id} style={preview ? { order: visual.indexOf(id) } : undefined}
+          className={`ins-layout-card${card.wide ? ' ins-layout-wide' : card.compact ? ' ins-layout-compact' : ''}`}>
+          <div className="ins-layout-card-body">
+            {editor.editing && <div className="ins-layout-tools ins-screen">
+              <button className="ins-layout-icon ins-layout-grip" type="button" aria-label={`${card.title} ziehen`} title="Karte ziehen" draggable={false}
+                onPointerDown={event => startDrag(event, id)} onPointerMove={dragMove} onPointerUp={event => endDrag(event, true)}
+                onPointerCancel={event => endDrag(event, false)} onLostPointerCapture={event => endDrag(event, false)}><LayoutIcon name="grip"/></button>
+              <span>{card.title}</span>
+              <button className="ins-layout-icon" type="button" aria-label={`${card.title} weiter nach vorn`} title="Weiter nach vorn"
+                aria-disabled={!index} onClick={() => { if (index) move(id, visible[index - 1], true); }}><LayoutIcon name="earlier"/></button>
+              <button className="ins-layout-icon" type="button" aria-label={`${card.title} weiter nach hinten`} title="Weiter nach hinten"
+                aria-disabled={index === visible.length - 1} onClick={() => { if (index + 1 < visible.length) move(id, visible[index + 1], true); }}><LayoutIcon name="later"/></button>
+              <button className="ins-layout-icon ins-layout-trash" type="button" aria-label={`${card.title} ausblenden`} title="Karte ausblenden"
+                onClick={() => {
+                  editor.change(ids => ids.filter(key => key !== id)); setAnnouncement(`${card.title} ausgeblendet.`);
+                  requestAnimationFrame(() => add.current?.querySelector('summary')?.focus({ preventScroll: true }));
+                }}><LayoutIcon name="trash"/></button>
+            </div>}
+            <div className="ins-layout-content">{card.content}</div>
+          </div>
         </div>;
       })}
     </div>
-    {active && !visible.length && <p className="ins-layout-empty ins-muted">{hidden.length ? 'In diesem Bereich sind Karten ausgeblendet.' : 'Für diese Auswahl sind keine Karten verfügbar.'}</p>}
-    {editing && <>
-      <details ref={restore} className="ins-layout-restore ins-screen">
-        <summary>Karten einblenden{hidden.length ? ` (${hidden.length})` : ''}</summary>
-        <div className="ins-layout-restore-list">
-          {hidden.map(id => <button type="button" className="ins-button" key={id} onClick={() => {
-            editor.change(area, { ...layout, hidden: layout.hidden.filter(key => key !== id) });
-            setAnnouncement(`${byId.get(id)?.title} eingeblendet.`);
-            requestAnimationFrame(() => restore.current?.querySelector('summary')?.focus({ preventScroll: true }));
-          }}>{byId.get(id)?.title}</button>)}
-          <button type="button" className="ins-button" onClick={() => {
-            editor.change(area, normalize(area)); setAnnouncement('Standardlayout für diesen Bereich wiederhergestellt.');
-          }}>Standard für diesen Bereich</button>
-        </div>
-      </details>
-      <span className="sr-only" role="status">{announcement}</span>
-    </>}
+    {editor.editing && <span className="sr-only" role="status">{announcement}</span>}
   </>;
 }

@@ -1,5 +1,5 @@
 import { StatisticsLayoutActions, StatisticsLayoutGrid, StatisticsLayoutPencil, useStatisticsLayout } from './StatisticsLayout';
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { analytics, bucketLabel, distribution, emptyScope, newNotePath, nextScope, percent, scoped, selectedNotes } from '../lib/analytics';
 import type { Bin, Bucket, DataRow, Facet, Facets, Scope } from '../lib/analytics';
@@ -17,14 +17,11 @@ import { CollectionInsights } from './CollectionInsights';
 import { Vitrine } from './Vitrine';
 import './Statistics.css';
 
-const stamp = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
 const compactMoney = new Intl.NumberFormat('de-DE', { notation: 'compact', style: 'currency', currency: 'EUR', maximumFractionDigits: 1 });
 const decimalYear = new Intl.NumberFormat('de-DE', { useGrouping: false, maximumFractionDigits: 1 });
 const facetLabels: Record<Facet, string> = { decade: 'Druckjahr', condition: 'Zustand', value: 'Schätzwert' };
 const keys = Object.keys(facetLabels) as Facet[];
 const qualityKeys = Object.keys(qualityLabels) as Quality[];
-const sections = [['overview', 'Übersicht'], ['analysis', 'Auswertungen'], ['stock', 'Sammlungsbestand'], ['quality', 'Datenqualität']] as const;
-type StatsTab = (typeof sections)[number][0];
 const chartOptions: readonly [Facet, string][] = [['decade', 'Druckjahre'], ['condition', 'Erhaltungszustand'], ['value', 'Schätzwert']];
 const issueTitle: Record<Quality, string> = { year: 'Druckjahr fehlt', condition: 'Zustand fehlt', value: 'Schätzwert fehlt', photo: 'Foto fehlt' };
 const pointer = '(hover: hover) and (pointer: fine)';
@@ -74,7 +71,7 @@ export function StatisticsStatus({ error, retry }: { error?: boolean; retry?: ()
   return <div className="ins-page" aria-busy={!error}>
     <div className="ins-toolbar"><h1 className="ins-title">Statistik</h1></div>
     {error ? <section className="ins-surface ins-empty" role="alert"><h2>Statistik konnte nicht geladen werden</h2><p>Prüfe deine Verbindung und versuche es erneut.</p><button type="button" className="ins-button" onClick={retry}>Erneut versuchen</button></section>
-      : <><p role="status" className="sr-only">Statistik wird geladen …</p><div className="ins-shimmer ins-sk-filter" aria-hidden="true"/><div className="ins-shimmer ins-sk-tabs" aria-hidden="true"/><div className="ins-kpis" aria-hidden="true">{[0, 1, 2].map(n => <div className="ins-kpi ins-shimmer" key={n}/>)}</div><div className="ins-surface ins-shimmer ins-sk-goals" aria-hidden="true"/></>}
+      : <><p role="status" className="sr-only">Statistik wird geladen …</p><div className="ins-shimmer ins-sk-filter" aria-hidden="true"/><div className="ins-kpis" aria-hidden="true">{[0, 1, 2].map(n => <div className="ins-kpi ins-shimmer" key={n}/>)}</div><div className="ins-surface ins-shimmer ins-sk-goals" aria-hidden="true"/></>}
   </div>;
 }
 
@@ -87,13 +84,9 @@ export function Statistics({ countries, loadedAt, photoRefs, owner, offline = fa
   const [rawScope, setScope] = useState<Scope>(emptyScope);
   const [facets, setFacets] = useState<Facets>({});
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [tab, setTab] = useState<StatsTab>('overview');
   const [chart, setChart] = useState<Facet>('decade');
   const [allGoals, setAllGoals] = useState(false);
-  const [goalsRevision, setGoalsRevision] = useState(0);
-  const tabsId = useId();
-  const tabButtons = useRef<(HTMLButtonElement | null)[]>([]);
-  const goalsTarget = useRef<HTMLDivElement>(null);
+  const visibleCards = layoutEditor.ids.length > 0;
   const [shortcuts, setShortcuts] = useState(true);
   const [qualityView, setQualityView] = useState<Quality>();
   const [destination, setDestination] = useState<Destination>();
@@ -108,7 +101,8 @@ export function Statistics({ countries, loadedAt, photoRefs, owner, offline = fa
   const data = useMemo(() => scope.country || keys.some(key => facets[key] !== undefined) ? analytics(countries, scope, facets) : global, [countries, scope, facets, global]);
   const notes = useMemo(() => selectedNotes(data.notes, facets), [data.notes, facets]);
   const groupIndex = useMemo(() => new Map(data.groups.map(group => [group.series.id, group])), [data.groups]);
-  const bins = useMemo(() => tab === 'analysis' ? distribution(selectedNotes(data.notes, facets, chart), chart) : [], [data.notes, facets, chart, tab]);
+  const chartVisible = layoutEditor.ids.includes('chart');
+  const bins = useMemo(() => chartVisible ? distribution(selectedNotes(data.notes, facets, chart), chart) : [], [data.notes, facets, chart, chartVisible]);
   const chartTitle = chartOptions.find(([key]) => key === chart)?.[1] ?? 'Druckjahre';
   const quality = useMemo(() => dataQuality(notes, photoRefs), [notes, photoRefs]);
   const issues = qualityKeys.reduce((sum, key) => sum + quality[key].length, 0);
@@ -133,20 +127,13 @@ export function Statistics({ countries, loadedAt, photoRefs, owner, offline = fa
   const filterNames = [...hierarchy.flatMap(item => item ? [item.label] : []), ...facetKeys.map(key => bucketLabel(key, facets[key]!))];
   const reset = () => { setScope(emptyScope); setFacets({}); setQualityView(undefined); };
   function pick(kind: Facet, value: Bucket) { setFacets(state => ({ ...state, [kind]: state[kind] === value ? undefined : value })); }
-  function drill(key: string) { setScope(nextScope(scope, key)); goTo('stock'); }
-  function panelProps(key: StatsTab) {
-    return { className: 'ins-view', id: `${tabsId}-${key}-panel`, role: 'tabpanel', tabIndex: 0, hidden: tab !== key, 'aria-labelledby': `${tabsId}-${key}-tab` };
-  }
-  function goTo(key: StatsTab, focusGoals = false) {
-    setTab(key);
-    window.requestAnimationFrame(() => {
-      const target = (focusGoals ? goalsTarget.current : null) ?? document.getElementById(`${tabsId}-${key}-panel`);
-      target?.focus();
-    });
+  function drill(key: string) {
+    setScope(nextScope(scope, key));
+    requestAnimationFrame(() => document.getElementById('ins-inventory-card')?.focus());
   }
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (!countries.length || e.defaultPrevented || e.repeat || e.metaKey || e.altKey || e.ctrlKey || e.shiftKey
+      if (!visibleCards || layoutEditor.editing || e.defaultPrevented || e.repeat || e.metaKey || e.altKey || e.ctrlKey || e.shiftKey
         || document.querySelector('dialog[open]')) return;
       const key = e.key.toLowerCase();
       const target = e.target instanceof Element ? e.target : null;
@@ -162,7 +149,7 @@ export function Statistics({ countries, loadedAt, photoRefs, owner, offline = fa
     }
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [activeCount, filtersOpen, countries.length, shortcuts]);
+  }, [activeCount, filtersOpen, layoutEditor.editing, shortcuts, visibleCards]);
 
   function seriesLink(id: string) { return `${viewer?.path ?? ''}${albumPath(id)}`; }
   const openNote: OpenNote = (note, pool) => {
@@ -204,20 +191,18 @@ export function Statistics({ countries, loadedAt, photoRefs, owner, offline = fa
     const trigger = qualityView ? qualityTriggers.current[qualityView] : undefined;
     setQualityView(undefined);
     if (trigger) trigger.focus();
-    else document.getElementById(`${tabsId}-quality-panel`)?.focus();
+    else document.getElementById('ins-quality-card')?.focus();
   }
-  const noAlbum = !countries.length;
-  const canShowChanges = !readOnly && !offline && !activeCount && visit?.stored;
   return <><div className={`ins-page ins-report${layoutEditor.editing ? ' ins-layout-editing' : ''}`}>
     <div className="ins-toolbar">
       <div className="ins-titleline">
-        <div className="ins-layout-heading">{readOnly ? <h2 className="ins-title">Statistik</h2> : <h1 className="ins-title">Statistik</h1>}{!noAlbum && <StatisticsLayoutPencil editor={layoutEditor}/>}</div>
-        <p className="ins-stamp">{offline ? 'Offline-Stand' : 'Datenstand'} · <time dateTime={new Date(loadedAt).toISOString()}>{stamp.format(loadedAt)}</time></p>
+        <div className="ins-layout-heading">{readOnly ? <h2 className="ins-title">Statistik</h2> : <h1 className="ins-title">Statistik</h1>}<StatisticsLayoutPencil editor={layoutEditor}/></div>
       </div>
-      {!readOnly && !noAlbum && <div className="ins-actions ins-screen"><button type="button" className="ins-button" onClick={printView} title="Den aktuellen Statistikbereich als PDF speichern">Ansicht exportieren</button></div>}
+      {visibleCards && !layoutEditor.editing && <div className="ins-actions ins-screen">
+        {!readOnly && <button type="button" className="ins-button" onClick={printView} title="Die aktuelle Statistik als PDF speichern">Ansicht exportieren</button>}
+      </div>}
     </div>
-    {noAlbum ? <section className="ins-surface ins-empty"><h2>Das Album ist noch leer</h2><p>Mit dem ersten Schein oder Sammelziel entsteht hier deine Auswertung.</p>
-      {!readOnly && <div className="ins-actions"><Link className="ins-button" to="/neu">Ersten Schein hinzufügen</Link>{!offline && <Link className="ins-button" to="/serie/neu">Sammelziel anlegen</Link>}</div>}</section> : <>
+    {visibleCards && <>
       <section className={`ins-filter ins-screen${filtersOpen ? ' is-open' : ''}`} aria-label="Filter und Auswahl">
         <div className="ins-line ins-filter-top">
           <button type="button" className="ins-button ins-filter-toggle" ref={filterTrigger} aria-expanded={filtersOpen} aria-controls="ins-filter-options" onClick={() => setFiltersOpen(!filtersOpen)}>Filter{activeCount > 0 && <span className="ins-badge" aria-label={`${activeCount} aktiv`}>{activeCount}</span>} <span className="ins-chevron" aria-hidden="true"/></button>
@@ -239,46 +224,27 @@ export function Statistics({ countries, loadedAt, photoRefs, owner, offline = fa
           </details>
         </div>
       </section>
-      <p className="ins-print-only">{sections.find(([key]) => key === tab)?.[1]} · {filterNames.length ? `Filter: ${filterNames.join(' · ')}` : 'Gesamte Sammlung'} · {fmt(matched.copies)} von {fmt(metrics.copies)} Exemplaren im gewählten Bereich</p>
-      <div className="ins-section-tabs ins-screen" role="tablist" aria-label="Statistikbereiche">
-        {sections.map(([key, label], index) => <button key={key} ref={node => { tabButtons.current[index] = node; }}
-          id={`${tabsId}-${key}-tab`} type="button" role="tab" aria-selected={tab === key} tabIndex={tab === key ? 0 : -1}
-          aria-controls={`${tabsId}-${key}-panel`} onClick={() => setTab(key)} onKeyDown={event => {
-            const next = event.key === 'ArrowRight' ? (index + 1) % sections.length : event.key === 'ArrowLeft' ? (index + sections.length - 1) % sections.length
-              : event.key === 'Home' ? 0 : event.key === 'End' ? sections.length - 1 : undefined;
-            if (next === undefined) return;
-            event.preventDefault();
-            tabButtons.current[next]?.focus();
-          }}>{label}</button>)}
-      </div>
+      <p className="ins-print-only">{filterNames.length ? `Filter: ${filterNames.join(' · ')}` : 'Gesamte Sammlung'} · {fmt(matched.copies)} von {fmt(metrics.copies)} Exemplaren im gewählten Bereich</p>
       {!matched.copies && <div className="ins-empty-inline"><p>{facetKeys.length ? 'Keine Exemplare passen zu allen Filtern.' : 'In diesem Bereich sind noch keine Scheine eingetragen.'}</p>{facetKeys.length ? <button type="button" className="ins-button ins-screen" onClick={() => setFacets({})}>Diagrammfilter zurücksetzen</button> : !readOnly && <Link className="ins-button ins-screen" to={series ? `/neu?${new URLSearchParams({ serie: series.id })}` : '/neu'}>Ersten Schein hinzufügen</Link>}</div>}
-      <div {...panelProps('overview')}>
-        <section className="ins-overview" aria-label="Auf einen Blick">
-        <StatisticsLayoutGrid area="overview" active={tab === 'overview'} editor={layoutEditor} cards={[
-          { id: "copies", title: "Scheine", content: (<>
+    </>}
+    <StatisticsLayoutGrid editor={layoutEditor} cards={[
+          { id: "copies", title: "Scheine", compact: true, content: (<>
 <dl className="ins-kpi"><dt>Scheine</dt><dd className="ins-kpi-num">{fmt(matched.copies)}</dd>{last && <dd><Delta value={current.copies - last.copies}/></dd>}</dl>
           </>) },
-          { id: "progress", title: "Fortschritt", content: (<>
+          { id: "progress", title: "Fortschritt", compact: true, content: (<>
 <dl className="ins-kpi"><dt>Fortschritt</dt><dd className="ins-kpi-num">{goalPercent === undefined ? '–' : `${fmt(goalPercent)} %`}</dd>
               <dd className="ins-muted">{metrics.total ? `${fmt(metrics.owned)} / ${fmt(metrics.total)} Nennwerte` : 'Kein Sammelziel'}</dd>
               {deltaPct !== undefined && <dd><Delta value={deltaPct} unit="points"/></dd>}</dl>
           </>) },
-          { id: "value", title: "Schätzwert", content: (<>
+          { id: "value", title: "Schätzwert", compact: true, content: (<>
 <dl className="ins-kpi"><dt>Schätzwert</dt><dd className="ins-kpi-num">{matched.valued ? <Money cents={matched.cents}/> : '–'}</dd>
               <dd className="ins-muted">{matched.valued ? `${fmt(matched.valued)} von ${fmt(matched.copies)} bewertet` : 'Keine Bewertung'}</dd>
               {deltaMoney !== undefined && <dd><Delta value={deltaMoney} unit="money"/></dd>}</dl>
           </>) },
-          { id: "goals", title: "Sammelziele", wide: true, content: (<>
-<Goals groups={data.groups} complete={data.complete} targets={data.targets} readOnly={readOnly || offline} seriesLink={seriesLink}
-          preview onSeeAll={() => { setAllGoals(true); setGoalsRevision(value => value + 1); goTo('stock', true); }}/>
-          </>) },
-          { id: "quality-preview", title: "Datenqualität", available: hasNotes, content: (<>
-{hasNotes && <section className="ins-surface ins-quality-preview" aria-label="Datenqualität">
-          <div className="ins-line"><SectionHead title="Datenqualität" text={issues ? `${fmt(issues)} ${issues === 1 ? 'Hinweis' : 'Hinweise'}` : 'Alles vollständig erfasst.'}/>
-            <button className="ins-text ins-screen" type="button" onClick={() => goTo('quality')}>Daten prüfen <span aria-hidden="true">→</span></button></div>
-          {issues > 0 && <ul className="ins-quality-preview-list">{qualityKeys.map(key => quality[key].length > 0 && <li key={key}>{issueTitle[key]} <strong>{fmt(quality[key].length)}</strong></li>)}</ul>}
-        </section>}
-          </>) },
+          { id: "goals", title: "Sammelziele", wide: true, content: (
+            <Goals groups={data.groups} complete={data.complete} targets={data.targets} readOnly={readOnly || offline}
+              seriesLink={seriesLink} showAll={allGoals} onToggleAll={() => setAllGoals(value => !value)}/>
+          ) },
           { id: "more", title: "Weitere Kennzahlen", content: (<>
 <details className="ins-surface ins-more ins-further"><summary>Weitere Kennzahlen</summary>
           <dl className="ins-further-grid">
@@ -288,21 +254,15 @@ export function Statistics({ countries, loadedAt, photoRefs, owner, offline = fa
           </dl>
         </details>
           </>) },
-        ]}/>
-        {canShowChanges && <p className="ins-muted ins-visit-caption">{last ? `Vergleich zum letzten Besuch am ${stamp.format(last.at)} · auf diesem Gerät.` : 'Erster Stand gespeichert · nur auf diesem Gerät.'}</p>}
-        </section>
-      </div>
-      <div {...panelProps('analysis')}>
-        <StatisticsLayoutGrid area="analysis" active={tab === 'analysis'} editor={layoutEditor} cards={[
           { id: "chart", title: "Verteilung deiner Sammlung", content: (<>
-{tab === 'analysis' && <section className="ins-surface" aria-label="Verteilung deiner Sammlung">
+<section className="ins-surface" aria-label="Verteilung deiner Sammlung">
           <SectionHead title="Verteilung deiner Sammlung" text="Wähle einen Balken, um die Exemplare zu filtern. Der Pfeil öffnet passende Ansichten."/>
           <div className="ins-segments ins-screen ins-chart-switch" role="group" aria-label="Diagramm auswählen">{chartOptions.map(([key, label]) =>
             <button key={key} type="button" aria-pressed={key === chart} onClick={() => setChart(key)}>{label}</button>)}</div>
           <section className="ins-chart ins-chart-current" aria-label={chartTitle}><h3>{chartTitle}</h3>
             <Bins key={`${chart}:${scope.country}:${scope.currency}:${scope.series}`} bins={bins} kind={chart} active={facets[chart]} choose={value => pick(chart, value)} open={bin => openBin(chart, bin)}/>
           </section>
-        </section>}
+        </section>
           </>) },
           { id: "ranking", title: "Ranglisten", content: (<>
 <section className="ins-surface" aria-label="Ranglisten"><SectionHead title="Ranglisten" text="Die fünf stärksten Positionen nach Anzahl oder Schätzwert."/>
@@ -310,34 +270,20 @@ export function Statistics({ countries, loadedAt, photoRefs, owner, offline = fa
         </section>
           </>) },
           { id: "insights", title: "Erkenntnisse", wide: true, content: (<>
-{tab === 'analysis' && <CollectionInsights notes={notes} groupIndex={groupIndex} openNote={openNote}/>}
+<CollectionInsights notes={notes} groupIndex={groupIndex} openNote={openNote}/>
           </>) },
-        ]}/>
-      </div>
-      <div {...panelProps('stock')}>
-        <StatisticsLayoutGrid area="stock" active={tab === 'stock'} editor={layoutEditor} cards={[
-          { id: "coverage", title: "Katalogabdeckung", available: Boolean(coverage.total), content: (<>
-{!!coverage.total && <section className="ins-surface ins-catalog" aria-label="Katalogabdeckung"><div><h2>Katalogabdeckung{catalogArea ? ` · ${catalogArea}` : ''}</h2>
+          { id: "coverage", title: "Katalogabdeckung", content: (<>
+{coverage.total ? <section className="ins-surface ins-catalog" aria-label="Katalogabdeckung"><div><h2>Katalogabdeckung{catalogArea ? ` · ${catalogArea}` : ''}</h2>
           <p><strong>{fmt(coverage.owned)} / {fmt(coverage.total)}</strong> erfasste Nennwerte im Album</p><p className="ins-muted">Je Ausgabe gezählt{catalogArea ? ' · für das ganze Ausgabegebiet' : ' · für die gesamte Sammlung'}.</p></div>
           <progress max={coverage.total} value={coverage.owned} aria-label="Abdeckung bekannter Katalognennwerte"/>
           {!readOnly && <Link className="ins-button ins-screen" to={catalogArea ? `/katalog?${new URLSearchParams({ land: catalogArea })}` : '/katalog'}>Weltkatalog öffnen <span aria-hidden="true">↗</span></Link>}
-        </section>}
+        </section> : <section className="ins-surface"><SectionHead title="Katalogabdeckung" text="Für dieses Ausgabegebiet sind keine Katalognennwerte erfasst."/></section>}
           </>) },
           { id: "inventory", title: "Bestandstabelle", wide: true, content: (<>
-<RowsTable key={JSON.stringify([scope, facets])} rows={data.rows} level={level} drill={drill} open={openRow} readOnly={readOnly} seriesLink={seriesLink}/>
+<div id="ins-inventory-card" tabIndex={-1} aria-label="Bestandstabelle"><RowsTable key={JSON.stringify([scope, facets])} rows={data.rows} level={level} drill={drill} open={openRow} readOnly={readOnly} seriesLink={seriesLink}/></div>
           </>) },
-          { id: "open-goals", title: "Offene Sammelziele", content: (<>
-<div ref={goalsTarget} tabIndex={-1} className="ins-goals-target" aria-label="Offene Sammelziele">
-          <Goals key={goalsRevision} groups={data.groups} complete={data.complete} targets={data.targets} readOnly={readOnly || offline} seriesLink={seriesLink}
-            showAll={allGoals} onToggleAll={() => setAllGoals(value => !value)}/>
-        </div>
-          </>) },
-        ]}/>
-      </div>
-      <div {...panelProps('quality')}>
-        <StatisticsLayoutGrid area="quality" active={tab === 'quality'} editor={layoutEditor} cards={[
           { id: "quality", title: "Datenqualität", wide: true, content: (<>
-<section className="ins-surface" aria-label="Datenqualität">
+<section className="ins-surface" id="ins-quality-card" tabIndex={-1} aria-label="Datenqualität">
           <SectionHead title="Datenqualität" text={!hasNotes ? 'In dieser Auswahl gibt es keine Scheine zu prüfen.' : issues
             ? `${fmt(affected)} ${affected === 1 ? 'Schein hat' : 'Scheine haben'} fehlende Angaben. Ein Schein kann in mehreren Gruppen auftauchen.`
             : 'Alles vollständig erfasst – super.'}/>
@@ -349,12 +295,13 @@ export function Statistics({ countries, loadedAt, photoRefs, owner, offline = fa
               }}><span>{issueTitle[key]}</span><strong>{fmt(quality[key].length)}</strong><span className="ins-screen" aria-hidden="true">↓</span></button>
           </li>)}</ul>}
         </section>
-        {tab === 'quality' && qualityView && <div id="ins-quality-results"><QualityResults key={qualityView} kind={qualityView} notes={quality[qualityView]} groupIndex={groupIndex} openNote={openNote} close={closeQuality}/></div>}
+        {qualityView && <div id="ins-quality-results"><QualityResults key={qualityView} kind={qualityView} notes={quality[qualityView]} groupIndex={groupIndex} openNote={openNote} close={closeQuality}/></div>}
           </>) },
-        ]}/>
-      </div>
-      <p className="ins-footnote">Pro Serie zählt jeder Soll-Nennwert einmal. Zustand, Druckjahr und Schätzwert filtern Exemplare, nicht den Zielstand. Null Euro zählt als Bewertung. Die Katalogabdeckung ist ein Abgleich mit dem integrierten Katalog, keine weltweite Vollständigkeit.</p>
-    </>}
+    ]}/>
+    {visibleCards && !layoutEditor.editing && <details className="ins-layout-info ins-screen">
+      <summary>ⓘ Berechnungsgrundlagen</summary>
+      <p>Pro Serie zählt jeder Soll-Nennwert einmal. Zustand, Druckjahr und Schätzwert filtern Exemplare, nicht den Zielstand. Null Euro zählt als Bewertung. Die Katalogabdeckung ist ein Abgleich mit dem integrierten Katalog, keine weltweite Vollständigkeit.</p>
+    </details>}
     <StatisticsLayoutActions editor={layoutEditor}/>
     {destination && <DestinationMenu target={destination} close={() => setDestination(undefined)} groupIndex={groupIndex} openNote={openNote}/>}
   </div>
