@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { analytics, bucketLabel, distribution, emptyScope, newNotePath, nextScope, percent, scoped, selectedNotes } from '../lib/analytics';
 import type { Bin, Bucket, DataRow, Facet, Facets, Scope } from '../lib/analytics';
-import { issueArea } from '../lib/atlas';
+import { atlasCatalogPath, issueArea } from '../lib/atlas';
 import type { PhotoRef } from '../lib/collection-tools';
 import { formatEur, labelKey } from '../lib/model';
 import type { CountryGroup, Note, SeriesGroup } from '../lib/model';
@@ -276,7 +276,7 @@ export function Statistics({ countries, loadedAt, photoRefs, owner, offline = fa
 {coverage.total ? <section className="ins-surface ins-catalog" aria-label="Katalogabdeckung"><div><h2>Katalogabdeckung{catalogArea ? ` · ${catalogArea}` : ''}</h2>
           <p><strong>{fmt(coverage.owned)} / {fmt(coverage.total)}</strong> erfasste Nennwerte im Album</p><p className="ins-muted">Je Ausgabe gezählt{catalogArea ? ' · für das ganze Ausgabegebiet' : ' · für die gesamte Sammlung'}.</p></div>
           <progress max={coverage.total} value={coverage.owned} aria-label="Abdeckung bekannter Katalognennwerte"/>
-          {!readOnly && <Link className="ins-button ins-screen" to={catalogArea ? `/katalog?${new URLSearchParams({ land: catalogArea })}` : '/katalog'}>Weltkatalog öffnen <span aria-hidden="true">↗</span></Link>}
+          {!readOnly && <Link className="ins-button ins-screen" to={atlasCatalogPath(catalogArea)}>Ausgaben auf der Karte <span aria-hidden="true">↗</span></Link>}
         </section> : <section className="ins-surface"><SectionHead title="Katalogabdeckung" text="Für dieses Ausgabegebiet sind keine Katalognennwerte erfasst."/></section>}
           </>) },
           { id: "inventory", title: "Bestandstabelle", wide: true, content: (<>

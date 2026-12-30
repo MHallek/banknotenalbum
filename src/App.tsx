@@ -15,7 +15,7 @@ import { signOutAndClearDevice } from './lib/account';
 import type { Profile as AccountProfile } from './lib/account';
 import { TimeMachine } from './components/TimeMachine';
 import { Backup } from './components/Backup';
-import { Catalog } from './components/Catalog';
+import { CatalogRedirect } from './components/Catalog';
 import { NoteForm } from './components/NoteForm';
 import { SeriesForm } from './components/SeriesForm';
 import { MotifSearchRedirect } from './components/MotifSearchRedirect';
@@ -38,7 +38,7 @@ import type { LiveSeries, Note, Series } from './lib/model';
 const Admin = lazy(() => import('./components/Admin'));
 
 const secondaryNavigation = [
-  ['/katalog', 'Weltkatalog'], ['/zeitmaschine', 'Zeitmaschine'], ['/statistik', 'Statistik'],
+  ['/zeitmaschine', 'Zeitmaschine'], ['/statistik', 'Statistik'],
 ] as const;
 
 // Keep the existing accessible page headings independent of the navigation.
@@ -281,8 +281,8 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
       <PhotoRevision.Provider value={data ? (offline ? -(data.revision + 1) : data.revision) : 0}><Routes>
         {data && <>
         <Route path="/" element={<Album countries={groups} onboarded={data.onboarded} photoRefs={data.photoRefs} device={{ offline, draftCount, syncIssue }} />} />
-        <Route path="/karte" element={<Atlas countries={groups} />} />
-        <Route path="/katalog" element={<Catalog series={data.series} notes={data.notes} />} />
+        <Route path="/karte" element={<Atlas countries={groups} series={data.series} notes={data.notes} />} />
+        <Route path="/katalog" element={<CatalogRedirect to="/karte" />} />
         <Route path="/hinzufuegen" element={<Navigate to="/" replace />} />
         <Route path="/neu" element={<NewNote series={data.series} />} />
         <Route path="/schein/:id" element={offline ? <NeedsInternet /> : <EditNote series={data.series} notes={data.notes} revision={data.revision} />} />

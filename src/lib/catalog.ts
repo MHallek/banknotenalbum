@@ -42,14 +42,14 @@ export function catalogValue(raw: string) {
     return decimal(deGrouped ? cleaned.replace(/\./g, '') : cleaned);
   } catch { return undefined; }
 }
-export function searchCatalog({ query = '', region = '', country = '', kind = '', value = '' }: {
-  query?: string; region?: string; country?: string; kind?: string; value?: string;
+export function searchCatalog({ query = '', region = '', country = '', countries, kind = '', value = '' }: {
+  query?: string; region?: string; country?: string; countries?: ReadonlySet<string>; kind?: string; value?: string;
 }) {
   const tokens = searchKey(query).split(' ').filter(Boolean);
   const amount = value.trim() ? catalogValue(value) : undefined;
   if (value.trim() && !amount) return [];
   return catalog.filter(row => (!region || row.region === region) && (!country || row.country === country || row.aliases?.includes(country))
-    && (!kind || row.kind === kind) && (!amount || row.expected.includes(amount))
+    && (!countries || countries.has(row.country)) && (!kind || row.kind === kind) && (!amount || row.expected.includes(amount))
     && matchesWords(row));
 
   function matchesWords(row: CatalogEntry) {

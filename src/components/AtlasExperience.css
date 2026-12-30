@@ -9,6 +9,7 @@
   --map-selected: #e8bd72;
 }
 .atlas-page .atlas-stage {
+  container-type: inline-size;
   border: 1px solid var(--line, #33455a);
   border-radius: var(--ba-card-radius, 16px);
   background: var(--map-water);
@@ -67,7 +68,7 @@
 .atlas-page .atlas-legend i { flex: none; width: 8px; height: 8px; background: var(--map-jade-low); }
 .atlas-page .atlas-legend i:nth-child(2) { background: var(--map-jade-mid); }
 .atlas-page .atlas-legend i:nth-child(3) { background: var(--map-jade-high); }
-@media (max-width: 560px) {
+@container (max-width: 32rem) {
   .atlas-page .atlas-map-footer { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "legend controls"; gap: 0 6px; padding-inline: 8px; }
   .atlas-page .atlas-map-footer:has(> .atlas-focus) { grid-template-areas: "legend controls" "focus focus"; }
   .atlas-page .atlas-map-footer > .atlas-focus { justify-self: end; }
@@ -75,8 +76,6 @@
 .atlas-page .atlas-hover-card { border-color: #526b83; background: #18273a; }
 .atlas-page .atlas-detail, .atlas-page .atlas-sidebar { min-width: 0; }
 .atlas-page .atlas-detail-head .country-inline { gap: .45rem; }
-.atlas-page .atlas-lands button { min-height: 44px; }
-.atlas-page .atlas-lands button[aria-pressed='true'] { color: #f5f8ff; background: #23364a; border-color: #698ba3; }
 .atlas-page .atlas-previews { grid-template-columns: repeat(auto-fill, minmax(min(100%, 185px), 1fr)); gap: 10px; }
 .atlas-page .atlas-preview {
   display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0;

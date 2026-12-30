@@ -14,7 +14,7 @@ import { TimeMachine } from "./TimeMachine";
 import { Statistics, StatisticsStatus } from "./Statistics";
 import { ErrorMessage, Field } from "./ui";
 import "./AdminTable.css";
-import { Catalog } from './Catalog';
+import { CatalogRedirect } from './Catalog';
 import { MotifSearchRedirect } from './MotifSearchRedirect';
 import './AdminCollectionView.css';
 
@@ -946,8 +946,8 @@ function CollectionReader({ target }: { target: string }) {
     );
   return <AlbumViewer.Provider value={viewer}><PhotoRevision.Provider value={data.loadedAt}><Routes>
         <Route index element={<Album countries={countries} onboarded={data.album.onboarded} photoRefs={data.album.photoRefs} />}/>
-        <Route path="karte" element={<Atlas countries={countries}/>}/>
-        <Route path="katalog" element={<Catalog series={data.album.series} notes={data.album.notes}/>}/>
+        <Route path="karte" element={<Atlas countries={countries} series={data.album.series} notes={data.album.notes} />}/>
+        <Route path="katalog" element={<CatalogRedirect to={`${path}/karte`} />}/>
         <Route path="motive" element={<MotifSearchRedirect to={path} />} />
         <Route path="statistik" element={<Statistics countries={countries} loadedAt={data.loadedAt} photoRefs={data.album.photoRefs}/>}/>
         <Route path="zeitmaschine" element={<TimeMachine series={data.album.series} notes={data.album.notes}/>}/>

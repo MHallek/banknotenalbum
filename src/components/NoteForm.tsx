@@ -1,3 +1,4 @@
+import { atlasCatalogPath } from '../lib/atlas';
 import { useMemo, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -130,8 +131,8 @@ export function NoteForm({ series, note, initialSeries, catalogEntry, preset = '
     finally { setBusy(false); }
   }
   return <>
-    {catalogEntry ? <Link className="btn quiet compact" to="/katalog">← Zum Weltkatalog</Link> : <BackLink id={initialSeries?.id} />}
-    {catalogEntry && <p className="inline-message">Aus dem Weltkatalog vorausgefüllt. Erst „Schein speichern“ legt dein Exemplar an.</p>}
+    {catalogEntry ? <Link className="btn quiet compact" to={atlasCatalogPath(catalogEntry.country)}>← Zu den Ausgaben</Link> : <BackLink id={initialSeries?.id} />}
+    {catalogEntry && <p className="inline-message">Aus den Banknotenausgaben vorausgefüllt. Erst „Schein speichern“ legt dein Exemplar an.</p>}
     {note && revision !== undefined && <NoteDetails note={note} revision={revision} />}
     <form onSubmit={submit} className="form-stack">
       <fieldset disabled={busy} className="panel form-panel">
@@ -177,7 +178,7 @@ export function NoteForm({ series, note, initialSeries, catalogEntry, preset = '
       <ErrorMessage text={error} />
       <div className="form-actions">
         <button type="submit" className="btn primary" disabled={busy || pending > 0}>{busy ? 'Wird gespeichert …' : 'Schein speichern'}</button>
-        <Link to={catalogEntry ? '/katalog' : albumPath(initialSeries?.id)} className="btn secondary">Abbrechen</Link>
+        <Link to={catalogEntry ? atlasCatalogPath(catalogEntry.country) : albumPath(initialSeries?.id)} className="btn secondary">Abbrechen</Link>
         {note && <button type="button" className="btn danger" disabled={busy || pending > 0} onClick={() => void remove()}>In den Papierkorb</button>}
       </div>
     </form>

@@ -63,8 +63,8 @@
   .app-main .page-title .eyebrow { margin-block-end: var(--ba-row-gap); color: var(--muted); }
 
   /* Kartentitel, Gruppen und Bildunterschriften haben dieselbe ruhige Stufe. */
-  .album-series-line h3, .catalog-grid .catalog-card h2, .ins-page :is(h2,h3):not(.ins-title),
-  .tm-archive .tm-section-head h2, .atlas-layout :is(.atlas-detail-head,.atlas-sidebar-head) h2,
+  .album-series-line h3, .catalog-grid .catalog-card h3, .ins-page :is(h2,h3):not(.ins-title),
+  .tm-archive .tm-section-head h2, .atlas-page :is(.atlas-detail-head,.atlas-sidebar-head) h2,
   .account-overview-group > h2, .note-poster-bar h2, .app-main .mw-results-head h2,
   .app-main .mw-caption h2, .app-main .form-panel legend, .country-index h2,
   .app-main :is(.content-panel,.restore-panel) > h2,

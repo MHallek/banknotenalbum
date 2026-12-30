@@ -149,15 +149,10 @@ progress::-moz-progress-bar { background:linear-gradient(90deg,#58c0a8,#99e5d2);
 .app-main-atlas { width:min(1680px, calc(100% - 2 * clamp(24px, 4vw, 72px))); }
 .atlas-header { justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; }
 .atlas-tools { display:flex; flex-wrap:wrap; gap:6px; }
-.atlas-layout { display:block; }
 .atlas-map { flex:initial; min-height:0; display:block; }
 .atlas-svg { height:auto; }
-.atlas-below { display:grid; grid-template-columns:minmax(0,1fr) minmax(260px, .46fr); align-items:start; gap:14px; margin-top:14px; }
-.atlas-below .atlas-detail, .atlas-below .atlas-empty { margin:0; }
-.atlas-below .atlas-lands { max-height:365px; }
 @media (max-width:790px) {
   .app-main-atlas { width:calc(100% - 2 * clamp(18px, 4.8vw, 32px)); }
-  .atlas-below { grid-template-columns:minmax(0,1fr); }
   .atlas-below.show-map .atlas-sidebar { display:none; }
   .atlas-below.show-list .atlas-sidebar { grid-row:1; }
   .atlas-metrics { min-width:min(100%,300px); }

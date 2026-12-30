@@ -5,7 +5,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { errorText, startEmpty } from '../lib/db';
 import { formatDenomination, sumMetrics } from '../lib/model';
 import type { CountryGroup, Note, Series, Side } from '../lib/model';
-import { issueArea } from '../lib/atlas';
+import { atlasCatalogPath, issueArea } from '../lib/atlas';
 import { printYear } from '../lib/chronology';
 import { collectionOf, matchesCountries, prepareAlbumSearch, seriesOrder } from './album-view';
 import { CountryFlag } from './CountryFlag';
@@ -166,9 +166,9 @@ export function Album({ countries, onboarded, photoRefs, device }: { countries: 
       {!countries.length ? <section className="panel empty-state">
       <span className="empty-icon"><Icon name="album" size={30} /></span>
       <h2>{onboarded ? 'Noch keine Banknoten' : 'Dein Album ist noch leer'}</h2>
-      <p>{viewer ? 'In dieser Sammlung sind noch keine Banknoten.' : onboarded ? 'Lege einen Schein an oder definiere zuerst die Nominale einer Serie.' : 'Schlag deine Scheine im Weltkatalog nach oder starte mit einem eigenen Eintrag. Der Katalog zählt nicht als Besitz.'}</p>
+      <p>{viewer ? 'In dieser Sammlung sind noch keine Banknoten.' : onboarded ? 'Lege einen Schein an oder definiere zuerst die Nominale einer Serie.' : 'Schlag deine Scheine auf der Karte nach oder starte mit einem eigenen Eintrag. Der Katalog zählt nicht als Besitz.'}</p>
       {!viewer && <div className="flex flex-wrap justify-center gap-2">
-        <Link className="btn secondary" to="/katalog">Im Weltkatalog stöbern</Link>
+        <Link className="btn secondary" to={atlasCatalogPath()}>Banknotenausgaben entdecken</Link>
         {!onboarded && !device?.offline && <button className="btn quiet" disabled={busy} data-app-update-block={busy ? true : undefined} onClick={() => void setup(() => withAppUpdateBlock(startEmpty))}>Leer starten</button>}
       </div>}
       <ErrorMessage text={error} />

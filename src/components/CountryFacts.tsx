@@ -15,7 +15,7 @@ export function CountryHistory({ areaId, compact = false }: { areaId: string; co
   </div>;
 }
 
-export function CountryFactsDialog({ country, close }: { country: string; close: () => void }) {
+export function CountryFactsDialog({ country, areaId, close }: { country: string; areaId?: string; close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const outside = useRef<number | null>(null);
   const backdropClick = useRef(false);
@@ -51,6 +51,6 @@ export function CountryFactsDialog({ country, close }: { country: string; close:
     <header><h2 id={title} className="country-inline"><CountryFlag country={area.label} />{area.label}</h2>
       <button className="btn quiet compact" type="button" onClick={close} aria-label="Länderinfo schließen"><span aria-hidden="true">×</span></button>
     </header>
-    <CountryHistory areaId={area.id} />
+    <CountryHistory areaId={areaId ?? area.id} />
   </dialog>;
 }

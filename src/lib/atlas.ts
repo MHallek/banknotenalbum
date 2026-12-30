@@ -165,3 +165,8 @@ export function initialAtlasCamera(areas: readonly Pick<AtlasArea, 'code' | 'loc
 }
 
 export function albumAreaPath(id: string) { return `/?${new URLSearchParams({ gebiet: id })}`; }
+
+/** The map is the entry point for the catalog, including historical issuers. */
+export function atlasCatalogPath(country?: string) {
+  return `/karte?${new URLSearchParams(country ? { gebiet: issueArea(country).id } : { alle: '1' })}`;
+}

@@ -1,26 +1,22 @@
 import { withAppUpdateBlock } from '../lib/app-update-guard';
 import { searchWorldCatalog } from '../lib/catalog-search';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { addCatalogTarget, errorText } from '../lib/db';
 import { useAlbumViewer } from '../lib/usePhotos';
-import { de, formatDenomination } from '../lib/model';
+import { formatDenomination } from '../lib/model';
 import type { Note, Series } from '../lib/model';
 import {
-  catalog, catalogCollectionIndex, catalogKinds, catalogNotePath, catalogRegions,
-  catalogValue, matchingCatalogSeries, referenceFromCatalog,
+  catalogCollectionIndex, catalogKinds, catalogNotePath, matchingCatalogSeries, referenceFromCatalog,
 } from '../lib/catalog';
 import type { CatalogEntry } from '../lib/catalog';
-import { albumPath, ErrorMessage, Field, Icon } from './ui';
+import { albumPath, ErrorMessage, Icon } from './ui';
 import { banknoteProfile } from '../lib/catalogProfiles';
 import { CountryFlag } from './CountryFlag';
-import { CountryFactsDialog } from './CountryFacts';
 import './Catalog.css';
 
 const PAGE_SIZE = 15;
 const integer = new Intl.NumberFormat('de-DE');
-const kindEntries = Object.entries(catalogKinds);
-type Filter = 'q' | 'region' | 'land' | 'art' | 'wert';
 
 function ProfileDialog({ entry, value, existing, copies, close }: { entry: CatalogEntry; value: string; existing?: Series; copies: number; close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -77,7 +73,7 @@ function ProfileDialog({ entry, value, existing, copies, close }: { entry: Catal
   </dialog>;
 }
 
-function CatalogCard({ entry, existing, copies, openCountry }: { entry: CatalogEntry; existing?: Series; copies?: ReadonlyMap<string, number>; openCountry: (country: string) => void }) {
+function CatalogCard({ entry, existing, copies, openCountry }: { entry: CatalogEntry; existing?: Series; copies?: ReadonlyMap<string, number>; openCountry?: (country: string) => void }) {
   const viewer = useAlbumViewer();
   const [selectedValue, setSelectedValue] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -94,8 +90,8 @@ function CatalogCard({ entry, existing, copies, openCountry }: { entry: CatalogE
     finally { setSaving(false); }
   }
   return <article className="panel catalog-card">
-    <div className="catalog-card-meta"><button className="country-inline country-facts-trigger" type="button" aria-haspopup="dialog" aria-label={`Länderinfo: ${entry.country}`} onClick={() => openCountry(entry.country)}><CountryFlag country={entry.country} />{entry.country}</button>{entry.code && <span className="catalog-code">{entry.code}</span>}</div>
-    <h2>{entry.name}</h2>
+    <div className="catalog-card-meta">{openCountry ? <button className="country-inline catalog-area-link" type="button" aria-label={`Ausgabegebiet öffnen: ${entry.country}`} onClick={() => openCountry(entry.country)}><CountryFlag country={entry.country} />{entry.country}</button> : <span className="country-inline"><CountryFlag country={entry.country} />{entry.country}</span>}{entry.code && <span className="catalog-code">{entry.code}</span>}</div>
+    <h3>{entry.name}</h3>
     <p className="catalog-card-sub">{entry.currency} · {catalogKinds[entry.kind]}</p>
     <ul className="catalog-values" aria-label={`Nennwerte: ${entry.name}`}>
       {entry.expected.map(value => {
@@ -124,17 +120,18 @@ function CatalogCard({ entry, existing, copies, openCountry }: { entry: CatalogE
   </article>;
 }
 
-export function Catalog({ series, notes }: { series: Series[]; notes: Note[] }) {
-  const [infoCountry, setInfoCountry] = useState<string>();
-  const [params, setParams] = useSearchParams();
-  const query = params.get('q') ?? '';
-  const region = params.get('region') ?? '';
-  const country = params.get('land') ?? '';
-  const kind = params.get('art') ?? '';
-  const value = params.get('wert') ?? '';
+/** Preserve old catalog bookmarks (also inside a read-only album). */
+export function CatalogRedirect({ to }: { to: string }) {
+  const { search, hash } = useLocation();
+  return <Navigate replace to={{ pathname: to, search: search || '?alle=1', hash }} />;
+}
+
+export function CatalogResults({ series, notes, filters, areaLabel, requested, onPage, openCountry, invalidAmount }: {
+  series: Series[]; notes: Note[]; filters: Parameters<typeof searchWorldCatalog>[0]; areaLabel?: string;
+  requested: number; onPage: (page: number) => void; openCountry?: (country: string) => void; invalidAmount: boolean;
+}) {
   const heading = useRef<HTMLHeadingElement>(null);
-  const countries = useMemo(() => [...new Set(catalog.filter(row => !region || row.region === region).map(row => row.country))].sort(de.compare), [region]);
-  const visible = useMemo(() => searchWorldCatalog({ query, country, region, kind, value }), [query, country, region, kind, value]);
+  const visible = useMemo(() => searchWorldCatalog(filters), [filters]);
   const index = useMemo(() => catalogCollectionIndex(series), [series]);
   const own = useMemo(() => {
     const out = new Map<string, Map<string, number>>();
@@ -145,61 +142,30 @@ export function Catalog({ series, notes }: { series: Series[]; notes: Note[] }) 
     return out;
   }, [notes]);
   const lastPage = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
-  const requested = Number(params.get('seite') ?? 1);
   const page = Number.isSafeInteger(requested) ? Math.max(1, Math.min(lastPage, requested)) : 1;
-  const validAmount = !value.trim() || Boolean(catalogValue(value));
-  function filter(key: Filter, nextValue: string) {
-    const next = new URLSearchParams(params);
-    next.delete('steckbrief');
-    if (nextValue) next.set(key, nextValue); else next.delete(key);
-    if (key === 'region') next.delete('land');
-    next.delete('seite');
-    setParams(next, { replace: true });
-  }
   function paginate(nextPage: number) {
-    const next = new URLSearchParams(params);
-    next.delete('steckbrief');
-    if (nextPage > 1) next.set('seite', String(nextPage)); else next.delete('seite');
-    setParams(next, { replace: true });
-    heading.current?.focus();
+    onPage(nextPage);
+    heading.current?.focus({ preventScroll: true });
     heading.current?.scrollIntoView({ block: 'start' });
   }
-  return <>
-    <section className="panel catalog-filters" aria-label="Weltkatalog filtern">
-      <div className="fields-grid">
-        <Field label="Land, Währung, Serie oder Motiv suchen"><input type="search" value={query} maxLength={100}
-          onChange={event => filter('q', event.target.value)} placeholder="z. B. Japan, BBK3 oder Hokusai" /></Field>
-        <Field label="Nennwert"><input inputMode="decimal" value={value} maxLength={30}
-          onChange={event => filter('wert', event.target.value)} aria-invalid={!validAmount} placeholder="z. B. 20 oder 0,5" /></Field>
-        <Field label="Kontinent"><select value={region} onChange={event => filter('region', event.target.value)}>
-          <option value="">Alle Kontinente</option>{catalogRegions.map(row => <option key={row}>{row}</option>)}
-        </select></Field>
-        <Field label="Land oder Ausgabegebiet"><select value={country} onChange={event => filter('land', event.target.value)}>
-          <option value="">Alle Gebiete</option>{countries.map(row => <option key={row}>{row}</option>)}
-        </select></Field>
-        <Field label="Art der Ausgabe"><select value={kind} onChange={event => filter('art', event.target.value)}>
-          <option value="">Alle Arten</option>{kindEntries.map(([key, label]) => <option value={key} key={key}>{label}</option>)}
-        </select></Field>
-      </div>
-      {Boolean(query || region || country || kind || value) && <div className="catalog-filter-actions">
-        <button className="btn quiet compact" type="button" onClick={() => setParams({}, { replace: true })}>Filter zurücksetzen</button>
-      </div>}
-    </section>
-    <section aria-labelledby="catalog-results">
-      <h2 id="catalog-results" className="catalog-results-heading" tabIndex={-1} ref={heading} aria-live="polite">{integer.format(visible.length)} {visible.length === 1 ? 'Eintrag' : 'Einträge'}</h2>
-      {!visible.length && <p className="panel content-panel">{validAmount ? 'Keine passenden Ausgaben. Such mit einem anderen Begriff oder prüfe den Nennwert.' : 'Gib als Nennwert eine positive Zahl ein, z. B. 20 oder 0,5.'}</p>}
-      <div className="catalog-grid">
-        {visible.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map(entry => {
-          const existing = matchingCatalogSeries(entry, index);
-          return <CatalogCard key={entry.id} entry={entry} existing={existing} copies={existing ? own.get(existing.id) : undefined} openCountry={setInfoCountry} />;
-        })}
-      </div>
-      {lastPage > 1 && <nav className="catalog-pager" aria-label="Katalogseiten">
-        <button className="btn secondary compact" type="button" disabled={page === 1} onClick={() => paginate(page - 1)}>‹ Zurück</button>
-        <span aria-live="polite">Seite {page} / {lastPage}</span>
-        <button className="btn secondary compact" type="button" disabled={page === lastPage} onClick={() => paginate(page + 1)}>Weiter ›</button>
-      </nav>}
-    </section>
-    {infoCountry && <CountryFactsDialog country={infoCountry} close={() => setInfoCountry(undefined)} />}
-  </>;
+  return <section className="atlas-catalog-results" aria-labelledby="catalog-results">
+    <div className="atlas-catalog-heading">
+      <h2 id="catalog-results" className="catalog-results-heading" tabIndex={-1} ref={heading}>{areaLabel ? `Ausgaben · ${areaLabel}` : 'Banknotenausgaben'}</h2>
+      <span className="atlas-count" role="status">{integer.format(visible.length)} {visible.length === 1 ? 'Eintrag' : 'Einträge'}</span>
+    </div>
+    {!visible.length && <p className="panel content-panel">{invalidAmount ? 'Gib als Nennwert eine positive Zahl ein, z. B. 20 oder 0,5.' :
+      areaLabel && !filters.query && !filters.region && !filters.kind && !filters.value ? 'Für dieses Ausgabegebiet sind noch keine Katalogausgaben erfasst.' :
+        'Keine passenden Ausgaben. Prüfe den Suchbegriff oder die Filter.'}</p>}
+    <div className="catalog-grid">
+      {visible.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map(entry => {
+        const existing = matchingCatalogSeries(entry, index);
+        return <CatalogCard key={entry.id} entry={entry} existing={existing} copies={existing ? own.get(existing.id) : undefined} openCountry={openCountry} />;
+      })}
+    </div>
+    {lastPage > 1 && <nav className="catalog-pager" aria-label="Seiten der Banknotenausgaben">
+      <button className="btn secondary compact" type="button" disabled={page === 1} onClick={() => paginate(page - 1)}>‹ Zurück</button>
+      <span aria-live="polite">Seite {page} / {lastPage}</span>
+      <button className="btn secondary compact" type="button" disabled={page === lastPage} onClick={() => paginate(page + 1)}>Weiter ›</button>
+    </nav>}
+  </section>;
 }
