@@ -176,7 +176,6 @@ export function TimeMachine({ series, notes }: { series: Series[]; notes: Note[]
             {visible.filter(item => printYear(item.year) !== undefined).length > 1 && <button className="tm-action" type="button" onClick={() => setSelection(edgePair(visible))}>Ältester &amp; jüngster</button>}
           </div>
         </div>
-        <p className="tm-compare-hint">3D-Modelle drehen sich beim Ziehen gemeinsam. Ein Klick oder Tipp öffnet die Vitrine.</p>
         <div className="tm-specimens">
           <CompareCard position={0} item={left} other={actual[1]} groups={compareOptions} rotation={rotation} rotate={setRotation} change={id => change(0, id)} open={setExhibit}/>
           <CompareCard position={1} item={right} other={actual[0]} groups={compareOptions} rotation={rotation} rotate={setRotation} change={id => change(1, id)} open={setExhibit}/>
