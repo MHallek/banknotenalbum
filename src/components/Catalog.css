@@ -35,7 +35,7 @@
 .bank-profile-detail { margin-top:.85rem; }
 .bank-profile-reference { color:var(--muted); font-size:var(--ba-small); margin-top:.85rem; }
 .bank-profile-reference a { color:var(--accent); text-decoration:underline; text-underline-offset:.17em; overflow-wrap:anywhere; }
-.bank-profile-actions { display:flex; margin-top:1rem; border-top:1px solid var(--line); padding-top:.85rem; }
+.bank-profile-actions { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:1rem; border-top:1px solid var(--line); padding-top:.85rem; }
 @media(max-width:540px) {
   .bank-profile { width:calc(100% - 20px); }
   .bank-profile-actions .btn { width:100%; }

@@ -423,7 +423,7 @@ export function searchMotifs(index: Index, theme: ThemeId | '', query = ''): { m
 
 /** The existing search boxes keep their layouts; related suggestions are not mixed into hits. */
 export function searchBanknoteIndex(index: Index, query: string, literal: (item: Exhibit) => boolean,
-  inScope: (item: Exhibit) => boolean = () => true): Set<string> {
+  inScope: (item: Exhibit) => boolean = () => true, motifHits?: Set<string>): Set<string> {
   const plan = fromQuery(index, query);
   const text = normalize(query);
   const explicit = !!(plan.side || plan.unannotated || (plan.values.length && (plan.currencies.length || plan.areas.length)))
@@ -436,12 +436,19 @@ export function searchBanknoteIndex(index: Index, query: string, literal: (item:
   if (!explicit) for (const { item } of rows) { if (literal(item)) ids.add(item.note.id); }
   if (plan.hint) return ids;
   const eligible = eligibleMotifs(rows, plan);
-  for (const row of eligible) {
-    if (!ids.has(row.item.note.id) && sideHits(row, plan, '', false)) ids.add(row.item.note.id);
+  function addMatches(fuzzy: boolean) {
+    for (const row of eligible) {
+      const id = row.item.note.id;
+      if (!motifHits && ids.has(id)) continue;
+      const hit = sideHits(row, plan, '', fuzzy);
+      if (!hit) continue;
+      ids.add(id);
+      if (motifHits && row.sides.some(side => hit.matches.includes(side.side) && plan.terms.some(terms =>
+        score(row, side, terms, fuzzy, !!plan.side) > 0 && terms.some((term, index) =>
+          sideWordScore(side, term, !term.concept && index === terms.length - 1, fuzzy) > 0)))) motifHits.add(id);
+    }
   }
-  if (ids.size || !canCorrect(plan)) return ids;
-  for (const row of eligible) {
-    if (sideHits(row, plan, '', true)) ids.add(row.item.note.id);
-  }
+  addMatches(false);
+  if (!ids.size && canCorrect(plan)) addMatches(true);
   return ids;
 }

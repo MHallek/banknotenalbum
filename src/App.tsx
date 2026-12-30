@@ -7,7 +7,6 @@ import { AddEntry } from './components/AddEntry';
 import { AppUpdateNotice } from './components/AppUpdateNotice';
 import { Album, AlbumStatus } from './components/Album';
 import { AlbumTrash } from './components/AlbumTrash';
-import { Atlas } from './components/Atlas';
 import { AuthGate } from './components/AuthGate';
 import { AccountMenu, AccountMenuLinks, Profile } from './components/Profile';
 import { avatarMetadataKey } from './components/AccountAvatar';
@@ -45,7 +44,6 @@ const secondaryNavigation = [
 function sectionHeading(pathname: string) {
   const path = pathname.replace(/\/+$/u, '').toLowerCase() || '/';
   if (path === '/') return 'Album';
-  if (path === '/karte') return 'Karte';
   const secondary = secondaryNavigation.find(([route]) => route === path);
   if (secondary && path !== '/statistik') return secondary[1];
   if (path === '/backup') return 'Backup';
@@ -89,7 +87,6 @@ function AlbumHeader({ albumHref, readerPath, section, navigationKey, showAdd, m
     </Link>
     <nav aria-label="Hauptnavigation" className="site-nav">
       <NavLink to={albumHref} end>Album</NavLink>
-      <NavLink to={`${prefix}/karte`}>Karte</NavLink>
       {secondaryNavigation.map(([path, label]) => <NavLink key={path} className="header-desktop-link" to={`${prefix}${path}`}>{label}</NavLink>)}
     </nav>
     <div className="header-overflow" ref={overflow} onKeyDown={event => {
@@ -267,7 +264,7 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
       {showAdd && <div className="header-desktop-add"><AddEntry /></div>}
       {!readerPath && <AccountMenu key={pathname} profile={profile} avatarValue={session.user.user_metadata?.[avatarMetadataKey]} leaving={leaving} logout={() => void logout()} />}
     </AlbumHeader>
-    <main className={`shell-width app-main${section === '/karte' ? ' app-main-atlas' : ''}`} id="inhalt" ref={main} tabIndex={-1}>
+    <main className="shell-width app-main" id="inhalt" ref={main} tabIndex={-1}>
       <AppUpdateNotice leaving={leaving} />
       <ErrorMessage text={logoutError} />
       {!readerPath && (offline||draftCount>0) && !(data && pathname === '/') && <div className="offline-status" role="status"><span>{offline?'Offline · Supabase nicht erreichbar':syncIssue?'Synchronisierung offen':'Wird synchronisiert'}</span>{draftCount>0 && <Link to="/profil">{draftCount} {draftCount===1?'Schein':'Scheine'} in der Warteschlange</Link>}</div>}
@@ -281,8 +278,8 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
       <PhotoRevision.Provider value={data ? (offline ? -(data.revision + 1) : data.revision) : 0}><Routes>
         {data && <>
         <Route path="/" element={<Album countries={groups} onboarded={data.onboarded} photoRefs={data.photoRefs} device={{ offline, draftCount, syncIssue }} />} />
-        <Route path="/karte" element={<Atlas countries={groups} series={data.series} notes={data.notes} />} />
-        <Route path="/katalog" element={<CatalogRedirect to="/karte" />} />
+        <Route path="/karte" element={<CatalogRedirect to="/" />} />
+        <Route path="/katalog" element={<CatalogRedirect to="/" />} />
         <Route path="/hinzufuegen" element={<Navigate to="/" replace />} />
         <Route path="/neu" element={<NewNote series={data.series} />} />
         <Route path="/schein/:id" element={offline ? <NeedsInternet /> : <EditNote series={data.series} notes={data.notes} revision={data.revision} />} />

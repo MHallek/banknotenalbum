@@ -1,28 +1,35 @@
-import { withAppUpdateBlock } from '../lib/app-update-guard';
-import { searchWorldCatalog } from '../lib/catalog-search';
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { addCatalogTarget, errorText } from '../lib/db';
+import { withAppUpdateBlock } from '../lib/app-update-guard';
 import { useAlbumViewer } from '../lib/usePhotos';
 import { formatDenomination } from '../lib/model';
-import type { Note, Series } from '../lib/model';
-import {
-  catalogCollectionIndex, catalogKinds, catalogNotePath, matchingCatalogSeries, referenceFromCatalog,
-} from '../lib/catalog';
+import type { Series } from '../lib/model';
+import { catalogNotePath, referenceFromCatalog } from '../lib/catalog';
 import type { CatalogEntry } from '../lib/catalog';
-import { albumPath, ErrorMessage, Icon } from './ui';
+import { issueArea } from '../lib/atlas';
+import { ErrorMessage } from './ui';
 import { banknoteProfile } from '../lib/catalogProfiles';
 import { CountryFlag } from './CountryFlag';
 import './Catalog.css';
 
-const PAGE_SIZE = 15;
-const integer = new Intl.NumberFormat('de-DE');
-
-function ProfileDialog({ entry, value, existing, copies, close }: { entry: CatalogEntry; value: string; existing?: Series; copies: number; close: () => void }) {
+export function ProfileDialog({ entry, value, existing, copies, close }: { entry: CatalogEntry; value: string; existing?: Series; copies: number; close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const dismiss = useRef<HTMLButtonElement>(null);
   const titleId = useId();
   const viewer = useAlbumViewer();
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState('');
+  async function addTarget() {
+    if (viewer || existing || saved || saving) return;
+    setSaving(true); setError('');
+    try {
+      await withAppUpdateBlock(() => addCatalogTarget(entry, entry.expected, referenceFromCatalog(entry)));
+      setSaved(true);
+    } catch (err) { setError(errorText(err)); }
+    finally { setSaving(false); }
+  }
   const data = banknoteProfile(entry.id, value);
   const name = `${formatDenomination(value)} ${entry.code || entry.currency}`;
   useEffect(() => {
@@ -67,105 +74,33 @@ function ProfileDialog({ entry, value, existing, copies, close }: { entry: Catal
         </> : <>
           <p className="bank-profile-reference"><a href={entry.source} target="_blank" rel="noopener noreferrer">Quelle zum Katalogeintrag ↗</a></p>
         </>}
+        {saved && <p role="status" className="catalog-saved">Sammelziel gespeichert. Es wurden keine Scheine eingetragen.</p>}
+        <ErrorMessage text={error} />
       </div>
-      {!viewer && <footer className="bank-profile-actions"><Link className="btn primary" to={catalogNotePath(entry, value)} onClick={closeDialog}>Schein ins Album eintragen</Link></footer>}
+      {!viewer && <footer className="bank-profile-actions">
+        {!existing && <button className="btn secondary" type="button" disabled={saving || saved} onClick={() => void addTarget()}>
+          {saving ? 'Wird gespeichert …' : 'Als Sammelziel übernehmen'}
+        </button>}
+        {existing && !existing.expected.length && <Link className="btn secondary" to={`/serie/${existing.id}?${new URLSearchParams({ katalog: entry.id })}`} onClick={closeDialog}>Soll-Nennwerte vorschlagen</Link>}
+        <Link className="btn primary" to={catalogNotePath(entry, value)} onClick={closeDialog}>Schein ins Album eintragen</Link>
+      </footer>}
     </div>
   </dialog>;
 }
 
-function CatalogCard({ entry, existing, copies, openCountry }: { entry: CatalogEntry; existing?: Series; copies?: ReadonlyMap<string, number>; openCountry?: (country: string) => void }) {
-  const viewer = useAlbumViewer();
-  const [selectedValue, setSelectedValue] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
-  const [notice, setNotice] = useState('');
-  const [error, setError] = useState('');
-  const owned = entry.expected.filter(value => copies?.has(value)).length;
-  async function add() {
-    if (viewer || saving || existing || notice) return;
-    setSaving(true); setError('');
-    try {
-      await withAppUpdateBlock(() => addCatalogTarget(entry, entry.expected, referenceFromCatalog(entry)));
-      setNotice('Sammelziel gespeichert. Es wurden keine Scheine eingetragen.');
-    } catch (err) { setError(errorText(err)); }
-    finally { setSaving(false); }
-  }
-  return <article className="panel catalog-card">
-    <div className="catalog-card-meta">{openCountry ? <button className="country-inline catalog-area-link" type="button" aria-label={`Ausgabegebiet öffnen: ${entry.country}`} onClick={() => openCountry(entry.country)}><CountryFlag country={entry.country} />{entry.country}</button> : <span className="country-inline"><CountryFlag country={entry.country} />{entry.country}</span>}{entry.code && <span className="catalog-code">{entry.code}</span>}</div>
-    <h3>{entry.name}</h3>
-    <p className="catalog-card-sub">{entry.currency} · {catalogKinds[entry.kind]}</p>
-    <ul className="catalog-values" aria-label={`Nennwerte: ${entry.name}`}>
-      {entry.expected.map(value => {
-        const ownedValue = copies?.has(value);
-        return <li key={value}><button type="button" aria-haspopup="dialog" onClick={() => setSelectedValue(value)}
-          className={`catalog-value${ownedValue ? ' is-owned' : ''}`}
-          aria-label={`${formatDenomination(value)} ${entry.code || entry.currency}${ownedValue ? ' · im Album' : ''}`}>
-          {ownedValue && <span aria-hidden="true">✓</span>}{formatDenomination(value)}
-        </button></li>;
-      })}
-    </ul>
-    <div className="catalog-card-actions">
-      {existing ? <><Link className="btn secondary compact" to={`${viewer?.path ?? ''}${albumPath(existing.id)}`}>Im Album öffnen</Link>
-        <p className="muted text-sm">{owned} / {entry.expected.length} Katalogwerte eingetragen</p></>
-        : !viewer && <button className="btn secondary compact" type="button" disabled={saving || Boolean(notice)} onClick={() => void add()}>
-          <Icon name="plus" size={16} /> {saving ? 'Wird gespeichert …' : 'Als Sammelziel übernehmen'}
-        </button>}
-      {!viewer && existing && !existing.expected.length && <Link className="btn quiet compact"
-        to={`/serie/${existing.id}?${new URLSearchParams({ katalog: entry.id })}`}>Soll-Nennwerte vorschlagen</Link>}
-      <a className="catalog-source text-sm" href={entry.source} target="_blank" rel="noopener noreferrer"
-        aria-label={`Quelle zu ${entry.name} (öffnet in neuem Tab)`}>Quelle ↗</a>
-    </div>
-    {notice && <p role="status" className="catalog-saved text-sm">{notice}</p>}
-    <ErrorMessage text={error} />
-    {selectedValue !== null && <ProfileDialog entry={entry} value={selectedValue} existing={existing} copies={copies?.get(selectedValue) ?? 0} close={() => setSelectedValue(null)} />}
-  </article>;
-}
-
-/** Preserve old catalog bookmarks (also inside a read-only album). */
 export function CatalogRedirect({ to }: { to: string }) {
   const { search, hash } = useLocation();
-  return <Navigate replace to={{ pathname: to, search: search || '?alle=1', hash }} />;
-}
-
-export function CatalogResults({ series, notes, filters, areaLabel, requested, onPage, openCountry, invalidAmount }: {
-  series: Series[]; notes: Note[]; filters: Parameters<typeof searchWorldCatalog>[0]; areaLabel?: string;
-  requested: number; onPage: (page: number) => void; openCountry?: (country: string) => void; invalidAmount: boolean;
-}) {
-  const heading = useRef<HTMLHeadingElement>(null);
-  const visible = useMemo(() => searchWorldCatalog(filters), [filters]);
-  const index = useMemo(() => catalogCollectionIndex(series), [series]);
-  const own = useMemo(() => {
-    const out = new Map<string, Map<string, number>>();
-    for (const note of notes) {
-      const values = out.get(note.seriesId) ?? new Map<string, number>();
-      values.set(note.denomination, (values.get(note.denomination) ?? 0) + 1); out.set(note.seriesId, values);
-    }
-    return out;
-  }, [notes]);
-  const lastPage = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
-  const page = Number.isSafeInteger(requested) ? Math.max(1, Math.min(lastPage, requested)) : 1;
-  function paginate(nextPage: number) {
-    onPage(nextPage);
-    heading.current?.focus({ preventScroll: true });
-    heading.current?.scrollIntoView({ block: 'start' });
+  const old = new URLSearchParams(search);
+  const next = new URLSearchParams();
+  const query = old.get('suche') || old.get('q');
+  if (query) next.set('suche', query);
+  const land = old.get('land');
+  const area = old.get('gebiet') || (land ? issueArea(land).id : '');
+  if (area) next.set('gebiet', area);
+  for (const key of ['region', 'art', 'wert']) {
+    const value = old.get(key);
+    if (value) next.set(key, value);
   }
-  return <section className="atlas-catalog-results" aria-labelledby="catalog-results">
-    <div className="atlas-catalog-heading">
-      <h2 id="catalog-results" className="catalog-results-heading" tabIndex={-1} ref={heading}>{areaLabel ? `Ausgaben · ${areaLabel}` : 'Banknotenausgaben'}</h2>
-      <span className="atlas-count" role="status">{integer.format(visible.length)} {visible.length === 1 ? 'Eintrag' : 'Einträge'}</span>
-    </div>
-    {!visible.length && <p className="panel content-panel">{invalidAmount ? 'Gib als Nennwert eine positive Zahl ein, z. B. 20 oder 0,5.' :
-      areaLabel && !filters.query && !filters.region && !filters.kind && !filters.value ? 'Für dieses Ausgabegebiet sind noch keine Katalogausgaben erfasst.' :
-        'Keine passenden Ausgaben. Prüfe den Suchbegriff oder die Filter.'}</p>}
-    <div className="catalog-grid">
-      {visible.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map(entry => {
-        const existing = matchingCatalogSeries(entry, index);
-        return <CatalogCard key={entry.id} entry={entry} existing={existing} copies={existing ? own.get(existing.id) : undefined} openCountry={openCountry} />;
-      })}
-    </div>
-    {lastPage > 1 && <nav className="catalog-pager" aria-label="Seiten der Banknotenausgaben">
-      <button className="btn secondary compact" type="button" disabled={page === 1} onClick={() => paginate(page - 1)}>‹ Zurück</button>
-      <span aria-live="polite">Seite {page} / {lastPage}</span>
-      <button className="btn secondary compact" type="button" disabled={page === lastPage} onClick={() => paginate(page + 1)}>Weiter ›</button>
-    </nav>}
-  </section>;
+  if (old.get('alle') === '1') next.set('ansicht', 'alle');
+  return <Navigate replace to={{ pathname: to, search: next.toString() ? `?${next}` : '', hash }} />;
 }

@@ -6,11 +6,11 @@ import type { Series } from '../lib/model';
 import { Icon } from './ui';
 import './AddEntry.css';
 
-function PickerDialog({ dialog, title, children }: {
-  dialog: Ref<HTMLDialogElement>; title: string; children: ReactNode;
+function PickerDialog({ dialog, title, children, onClose }: {
+  dialog: Ref<HTMLDialogElement>; title: string; children: ReactNode; onClose?: () => void;
 }) {
   const titleId = useId();
-  return <dialog ref={dialog} className="entry-popover" aria-labelledby={titleId}
+  return <dialog ref={dialog} className="entry-popover" aria-labelledby={titleId} onClose={onClose}
     onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
     <div className="entry-popover-body">
       <header className="entry-popover-head">
@@ -46,6 +46,37 @@ export function AddEntry() {
           <span><strong>Neue Serie</strong><small>Ein Sammelziel anlegen oder Scheine zuordnen</small></span>
           <span aria-hidden="true">›</span>
         </Link>
+      </div>
+    </PickerDialog>, document.body)}
+  </>;
+}
+
+export function EditAlbumSeries({ series, isUnassigned }: { series: Series; isUnassigned: boolean }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
+  useLayoutEffect(() => {
+    const element = dialog.current;
+    if (open && element && !element.open) element.showModal();
+  }, [open]);
+  const close = () => dialog.current?.close();
+  const query = new URLSearchParams({ serie: series.id });
+  return <>
+    <button className="btn quiet compact album-edit-button" type="button" aria-haspopup="dialog"
+      aria-label={`${series.name} bearbeiten`} title="Bearbeiten" onClick={() => setOpen(true)}>
+      <Icon name="edit" size={18} />
+    </button>
+    {open && createPortal(<PickerDialog dialog={dialog} title="Bearbeiten" onClose={() => setOpen(false)}>
+      <div className="entry-options">
+        <Link className="entry-option" to={`/neu?${query}`} onClick={close}>
+          <span className="entry-option-mark"><Icon name="banknote" size={21} /></span>
+          <span><strong>Neuer Schein</strong><small>Ein Exemplar in dieser Serie erfassen</small></span>
+          <span aria-hidden="true">›</span>
+        </Link>
+        {!isUnassigned && <Link className="entry-option" to={`/serie/${series.id}`} onClick={close}>
+          <span className="entry-option-mark"><Icon name="album" size={21} /></span>
+          <span><strong>Serie bearbeiten</strong><small>Sammelziel ändern oder Scheine zuordnen</small></span>
+          <span aria-hidden="true">›</span>
+        </Link>}
       </div>
     </PickerDialog>, document.body)}
   </>;

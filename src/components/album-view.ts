@@ -1,7 +1,9 @@
 import { prepareNoteSearch } from '../lib/banknote-search';
 import { issueArea } from '../lib/atlas';
-import { albumSlots, countryLetter, de } from '../lib/model';
-import type { CountryGroup, Note, SeriesGroup } from '../lib/model';
+import { catalog, catalogById, catalogCollectionIndex, catalogValue, matchingCatalogSeries, referenceForSeries, referenceFromCatalog } from '../lib/catalog';
+import type { CatalogEntry } from '../lib/catalog';
+import { albumSlots, countryLetter, de, groupCollection } from '../lib/model';
+import type { CountryGroup, Note, Series, SeriesGroup } from '../lib/model';
 
 export type AlbumSeries = SeriesGroup & { owned: Note[]; missing: Array<[string, Note[]]> };
 export type AlbumCountry = Omit<CountryGroup, 'currencies'> & {
@@ -17,22 +19,80 @@ export function matchesCountries(countries: readonly CountryGroup[], letter: str
   return countries.filter(row => (!letter || countryLetter(row.label) === letter) && (!country || row.key === country)
     && (!territory || issueArea(row.label).id === territory));
 }
-export function prepareAlbumSearch(countries: readonly CountryGroup[], onlyIncomplete: boolean, year?: number) {
-  return prepareNoteSearch(countries.flatMap(row => row.currencies.flatMap(currency => currency.series
-    .filter(group => !onlyIncomplete || isIncomplete(group))
-    .flatMap(group => group.notes.filter(note => year === undefined || note.year === year)
-      .map(note => ({ note, series: group.series }))))));
+export type CatalogSlot = { entry: CatalogEntry; value: string; existing?: Series };
+const emptySlots: ReadonlyMap<string, CatalogSlot> = new Map();
+
+export function albumScope(countries: CountryGroup[], showAll: boolean) {
+  if (!showAll) return { countries, catalogSlots: emptySlots };
+  const realGroups = countries.flatMap(row => row.currencies.flatMap(currency => currency.series));
+  const realById = new Map(realGroups.map(group => [group.series.id, group]));
+  const series = realGroups.map(group => group.series);
+  const notes = realGroups.flatMap(group => group.notes);
+  const index = catalogCollectionIndex(series);
+  const owned = new Map<string, Set<string>>();
+  for (const group of realGroups) {
+    const ref = referenceForSeries(group.series);
+    if (ref?.kind !== 'catalog') continue;
+    const values = owned.get(ref.catalogId) ?? new Set<string>();
+    for (const note of group.notes) values.add(note.denomination);
+    owned.set(ref.catalogId, values);
+  }
+  const catalogSlots = new Map<string, CatalogSlot>();
+  for (const entry of catalog) {
+    const existing = matchingCatalogSeries(entry, index);
+    const ownedValues = owned.get(entry.id) ?? new Set(realById.get(existing?.id ?? '')?.notes.map(note => note.denomination));
+    const missing = entry.expected.filter(value => !ownedValues.has(value));
+    if (!missing.length) continue;
+    const id = existing && issueArea(existing.country).id === issueArea(entry.country).id ? existing.id : `catalog:${entry.id}`;
+    if (id !== existing?.id) series.push({ ...entry, id, key: id, archive: { reference: referenceFromCatalog(entry) } });
+    for (const value of missing) {
+      const noteId = `catalog:${entry.id}:${value}`;
+      notes.push({ id: noteId, seriesId: id, denomination: value });
+      catalogSlots.set(noteId, { entry, value, existing });
+    }
+  }
+  return {
+    countries: groupCollection(series, notes).map(row => ({ ...row, currencies: row.currencies.map(currency => ({ ...currency,
+      series: currency.series.map(group => ({ ...group,
+        metrics: realById.get(group.series.id)?.metrics ?? { ...group.metrics, copies: 0, owned: 0 },
+      })),
+    })) })),
+    catalogSlots,
+  };
 }
 
-export function collectionOf(countries: readonly CountryGroup[], search: string, onlyOwned: boolean, onlyIncomplete: boolean, order: SeriesOrder, hits?: ReadonlySet<string>): AlbumCountry[] {
+export function albumAreaLabel(countries: readonly CountryGroup[], id: string) {
+  return countries.map(row => issueArea(row.label)).find(area => area.id === id)?.label;
+}
+
+export function albumCandidates(countries: readonly CountryGroup[], catalogSlots: ReadonlyMap<string, CatalogSlot>,
+  { region, kind, value, incomplete, year }: { region: string; kind: string; value: string; incomplete: boolean; year?: number }) {
+  const amount = value.trim() ? catalogValue(value) : undefined;
+  return countries.flatMap(row => row.currencies.flatMap(currency => currency.series
+    .filter(group => !incomplete || (!group.series.id.startsWith('catalog:') && isIncomplete(group)))
+    .flatMap(group => {
+      const ref = referenceForSeries(group.series);
+      const catalogEntry = ref?.kind === 'catalog' ? catalogById(ref.catalogId) : undefined;
+      return group.notes.flatMap(note => {
+        const entry = catalogSlots.get(note.id)?.entry ?? catalogEntry;
+        if ((year !== undefined && note.year !== year) || (value.trim() && note.denomination !== amount)
+          || (region && entry?.region !== region) || (kind && entry?.kind !== kind)) return [];
+        return [{ note, series: group.series, entry }];
+      });
+    })));
+}
+
+export { prepareNoteSearch };
+
+export function collectionOf(countries: readonly CountryGroup[], search: string, onlyOwned: boolean, onlyIncomplete: boolean, order: SeriesOrder, hits?: ReadonlySet<string>, includeEmpty = false): AlbumCountry[] {
   const hasSearch = Boolean(search.trim());
   return countries.map(row => ({ ...row, currencies: row.currencies.map(currency => {
-    const series = currency.series.filter(item => !onlyIncomplete || isIncomplete(item)).map(group => {
-      const lots = hasSearch && hits
-        ? albumSlots({ ...group, series: { ...group.series, expected: [] }, notes: group.notes.filter(note => hits.has(note.id)) })
+    const series = currency.series.filter(item => !onlyIncomplete || (!item.series.id.startsWith('catalog:') && isIncomplete(item))).map(group => {
+      const lots = hits
+        ? albumSlots({ ...group, series: includeEmpty && !hasSearch ? group.series : { ...group.series, expected: [] }, notes: group.notes.filter(note => hits.has(note.id)) })
         : albumSlots(group, search);
       return { ...group, owned: lots.flatMap(([, copies]) => copies), missing: onlyOwned ? [] : lots.filter(([, copies]) => !copies.length) };
-    }).filter(group => (!onlyOwned && !hasSearch) || group.owned.length > 0);
+    }).filter(group => includeEmpty || group.owned.length > 0);
     if (order !== 'standard') series.sort((a, b) => {
       const am = a.metrics, bm = b.metrics;
       if (order === 'fortschritt') {

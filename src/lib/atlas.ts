@@ -168,5 +168,5 @@ export function albumAreaPath(id: string) { return `/?${new URLSearchParams({ ge
 
 /** The map is the entry point for the catalog, including historical issuers. */
 export function atlasCatalogPath(country?: string) {
-  return `/karte?${new URLSearchParams(country ? { gebiet: issueArea(country).id } : { alle: '1' })}`;
+  return country ? `/?${new URLSearchParams({ gebiet: issueArea(country).id })}` : '/';
 }

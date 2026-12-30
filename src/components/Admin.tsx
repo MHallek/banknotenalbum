@@ -9,7 +9,6 @@ import { groupCollection } from "../lib/model";
 import { collectionSeries } from "../lib/series-assignment";
 import { supabase } from "../lib/supabase";
 import { Album } from "./Album";
-import { Atlas } from "./Atlas";
 import { TimeMachine } from "./TimeMachine";
 import { Statistics, StatisticsStatus } from "./Statistics";
 import { ErrorMessage, Field } from "./ui";
@@ -946,8 +945,8 @@ function CollectionReader({ target }: { target: string }) {
     );
   return <AlbumViewer.Provider value={viewer}><PhotoRevision.Provider value={data.loadedAt}><Routes>
         <Route index element={<Album countries={countries} onboarded={data.album.onboarded} photoRefs={data.album.photoRefs} />}/>
-        <Route path="karte" element={<Atlas countries={countries} series={data.album.series} notes={data.album.notes} />}/>
-        <Route path="katalog" element={<CatalogRedirect to={`${path}/karte`} />}/>
+        <Route path="karte" element={<CatalogRedirect to={path} />}/>
+        <Route path="katalog" element={<CatalogRedirect to={path} />}/>
         <Route path="motive" element={<MotifSearchRedirect to={path} />} />
         <Route path="statistik" element={<Statistics countries={countries} loadedAt={data.loadedAt} photoRefs={data.album.photoRefs}/>}/>
         <Route path="zeitmaschine" element={<TimeMachine series={data.album.series} notes={data.album.notes}/>}/>

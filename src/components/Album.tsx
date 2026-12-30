@@ -1,13 +1,20 @@
 import { withAppUpdateBlock } from '../lib/app-update-guard';
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useAlbumViewer, usePhotos, useThumbnail } from '../lib/usePhotos';
 import { Link, useSearchParams } from 'react-router-dom';
 import { errorText, startEmpty } from '../lib/db';
-import { formatDenomination, sumMetrics } from '../lib/model';
+import { formatDenomination } from '../lib/model';
 import type { CountryGroup, Note, Series, Side } from '../lib/model';
-import { atlasCatalogPath, issueArea } from '../lib/atlas';
+import { atlasAreas, issueArea } from '../lib/atlas';
 import { printYear } from '../lib/chronology';
-import { collectionOf, matchesCountries, prepareAlbumSearch, seriesOrder } from './album-view';
+import { albumAreaLabel, albumCandidates, albumScope, collectionOf, matchesCountries, prepareNoteSearch, seriesOrder } from './album-view';
+import type { CatalogSlot } from './album-view';
+import { AlbumMap, atlasSelection } from './Atlas';
+import { EditAlbumSeries } from './AddEntry';
+import { ProfileDialog } from './Catalog';
+import { catalogKinds, catalogRegions, catalogValue } from '../lib/catalog';
+import type { CatalogKind } from '../lib/catalog';
+import { banknoteProfile } from '../lib/catalogProfiles';
 import { CountryFlag } from './CountryFlag';
 import { CountryFactsDialog } from './CountryFacts';
 import './AlbumSlots.css';
@@ -21,8 +28,10 @@ import { isUnassigned } from '../lib/series-assignment';
 import { Vitrine } from './Vitrine';
 import { ErrorMessage, Icon, PhotoImage } from './ui';
 
-const filterKeys = ['az', 'land', 'gebiet', 'suche', 'ansicht', 'luecken', 'sort', 'jahr'] as const;
+const filterKeys = ['az', 'land', 'gebiet', 'suche', 'ansicht', 'luecken', 'sort', 'jahr', 'region', 'art', 'wert'] as const;
 const reset = Object.fromEntries(filterKeys.map(key => [key, '']));
+const emptyMatches: ReadonlySet<string> = new Set();
+const seriesBatch = 30;
 type AlbumOffline = { offline: boolean; draftCount: number; syncIssue: boolean };
 
 export function AlbumStatus({ error, offline = false, retry }: { error: boolean; offline?: boolean; retry: () => void }) {
@@ -64,6 +73,19 @@ function NoteCard({ note, currency, open }: { note: Note; currency: string; open
     </span>
   </button>;
 }
+function CatalogNoteCard({ slot, open }: { slot: CatalogSlot; open: () => void }) {
+  const { entry, value } = slot;
+  const profile = banknoteProfile(entry.id, value);
+  return <button type="button" className="note-card owned-card album-catalog-card" aria-haspopup="dialog"
+    aria-label={`${formatDenomination(value)} ${entry.currency} · nicht im Album – Steckbrief ansehen`} onClick={open}>
+    <span className="note-art album-catalog-art"><Icon name="banknote" size={26} /></span>
+    <span className="note-body">
+      <span className="note-value"><strong>{formatDenomination(value)}</strong></span>
+      <span className="note-detail">{profile?.front || profile?.back || 'Nicht im Album'}</span>
+    </span>
+  </button>;
+}
+
 function MissingCard({ series, value }: { series: Series; value: string }) {
   const viewer = useAlbumViewer();
   const query = new URLSearchParams({ serie: series.id, nennwert: value });
@@ -90,7 +112,14 @@ export function Album({ countries, onboarded, photoRefs, device }: { countries: 
   const country = params.get('land') ?? '';
   const territory = params.get('gebiet') ?? '';
   const search = params.get('suche') ?? '';
-  const ownedOnly = params.get('ansicht') === 'vorhanden';
+  const showAll = params.get('ansicht') === 'alle';
+  const region = params.get('region') ?? '';
+  const kind = params.get('art') ?? '';
+  const value = params.get('wert') ?? '';
+  const invalidValue = Boolean(value.trim() && !catalogValue(value));
+  const [profile, setProfile] = useState<CatalogSlot>();
+  const [limit, setLimit] = useState({ key: '', count: seriesBatch });
+  const searchInput = useRef<HTMLInputElement>(null);
   const incomplete = params.get('luecken') === 'ja';
   const order = seriesOrder(params.get('sort'));
   const year = printYear(Number(params.get('jahr')));
@@ -106,8 +135,17 @@ export function Album({ countries, onboarded, photoRefs, device }: { countries: 
   const target = params.get('serie');
   const [moreFilters, setMoreFilters] = useState(false);
   const filterOptions = useId();
-  const areaLabel = territory ? countries.map(row => issueArea(row.label)).find(area => area.id === territory)?.label : undefined;
-  const activeCountry = country ? countries.find(row => row.key === country)?.label : undefined;
+  const scope = useMemo(() => albumScope(countries, showAll), [countries, showAll]);
+  const indexCountries = useMemo(() => showAll ? scope.countries : countries.filter(row => row.metrics.copies > 0), [scope, showAll, countries]);
+  const mapAreas = useMemo(() => atlasAreas(countries), [countries]);
+  const activeCountry = country ? indexCountries.find(row => row.key === country)?.label : undefined;
+  const selectedId = territory || (activeCountry ? issueArea(activeCountry).id : '');
+  const selectedArea = useMemo(() => mapAreas.find(area => area.id === selectedId) ?? atlasSelection(selectedId), [mapAreas, selectedId]);
+  const areaLabel = territory ? selectedArea?.label ?? albumAreaLabel(scope.countries, territory) : undefined;
+  function focusSearch() {
+    searchInput.current?.focus({ preventScroll: true });
+    searchInput.current?.scrollIntoView({ block: 'center' });
+  }
   function updateFilters(values: Record<string, string>, replace = false) {
     const next = new URLSearchParams(params);
     next.delete('serie');
@@ -124,68 +162,70 @@ export function Album({ countries, onboarded, photoRefs, device }: { countries: 
     try { await action(); } catch (err) { setError(errorText(err)); } finally { setBusy(false); }
   }
 
+  const deferredSearch = useDeferredValue(search);
   const searching = Boolean(search.trim());
-  const relevant = useMemo(() => matchesCountries(countries, letter, country, territory), [countries, letter, country, territory]);
-  const findInAlbum = useMemo(() => prepareAlbumSearch(relevant, incomplete, year), [relevant, incomplete, year]);
-  const filtered = useMemo(() => {
-    const filteredGroups = collectionOf(relevant, search, ownedOnly || year !== undefined, incomplete, order, searching ? findInAlbum(search) : undefined);
-    if (year === undefined) return filteredGroups;
-    // Keep the real series progress; filtering a year only limits the shown copies.
-    return filteredGroups.map(row => ({ ...row, currencies: row.currencies.map(currency => ({ ...currency,
-      series: currency.series.map(group => ({ ...group, owned: group.owned.filter(note => note.year === year) })).filter(group => group.owned.length),
-    })).filter(currency => currency.series.length) })).filter(row => row.currencies.length);
-  }, [relevant, search, ownedOnly, year, incomplete, order, searching, findInAlbum]);
+  const searchingResults = Boolean(deferredSearch.trim());
+  const relevant = useMemo(() => matchesCountries(scope.countries, letter, country, territory), [scope, letter, country, territory]);
+  const candidates = useMemo(() => albumCandidates(scope.countries, scope.catalogSlots, { region, kind, value, incomplete, year }),
+    [scope, region, kind, value, incomplete, year]);
+  const findInAlbum = useMemo(() => prepareNoteSearch(candidates), [candidates]);
+  const results = useMemo(() => {
+    const motifs = new Set<string>();
+    const hits = findInAlbum(deferredSearch, motifs);
+    const areas = new Set<string>();
+    if (motifs.size > 1) for (const { note, series, entry } of candidates) {
+      if (!motifs.has(note.id)) continue;
+      const area = issueArea(scope.catalogSlots.has(note.id) ? entry?.country ?? series.country : series.country);
+      if (area.code && atlasSelection(area.id)) areas.add(area.id);
+    }
+    return { hits, matches: areas.size > 1 ? areas : emptyMatches };
+  }, [candidates, deferredSearch, findInAlbum, scope]);
+  const includeEmpty = showAll && !searchingResults && !region && !kind && !value.trim() && year === undefined;
+  const filtered = useMemo(() => collectionOf(relevant, deferredSearch, !includeEmpty, incomplete, order, results.hits, includeEmpty),
+    [relevant, deferredSearch, incomplete, includeEmpty, order, results]);
+  const seriesRows = useMemo(() => filtered.flatMap(row => row.currencies.flatMap(currency => currency.series.map(group => ({ row, currency, group })))), [filtered]);
+  const limitKey = params.toString();
+  const visibleCount = limit.key === limitKey ? limit.count : seriesBatch;
+  const shownSeries = showAll ? seriesRows.slice(0, visibleCount) : seriesRows;
   const filters: { label: string; clear: Record<string, string> }[] = [
     ...(territory || country || letter ? [{ label: areaLabel ?? activeCountry ?? (letter || 'Kartenauswahl'), clear: { az: '', land: '', gebiet: '' } }] : []),
     ...(searching ? [{ label: `Suche: ${search.trim()}`, clear: { suche: '' } }] : []),
-    ...(ownedOnly ? [{ label: 'Nur vorhandene Scheine', clear: { ansicht: '' } }] : []),
+    ...(region ? [{ label: region, clear: { region: '' } }] : []),
+    ...(kind ? [{ label: catalogKinds[kind as CatalogKind] ?? kind, clear: { art: '' } }] : []),
+    ...(value ? [{ label: `Nennwert: ${value}`, clear: { wert: '' } }] : []),
     ...(incomplete ? [{ label: 'Unvollständige Serien', clear: { luecken: '' } }] : []),
     ...(order !== 'standard' ? [{ label: `Sortierung: ${order === 'luecken' ? 'Lücken' : order === 'name' ? 'Name' : 'Fortschritt'}`, clear: { sort: '' } }] : []),
   ];
   const yearActive = year !== undefined;
-  const hasFilters = yearActive || filters.length > 0;
-  const showCount = searching || yearActive;
-  const vitrineGroup = vitrine && !vitrine.tour ? filtered.flatMap(row => row.currencies.flatMap(currency => currency.series))
-    .find(group => group.series.id === vitrine.seriesId) : undefined;
+  const hasFilters = showAll || yearActive || filters.length > 0;
+  const showCount = searching || yearActive || Boolean(region || kind || value);
+  const vitrineGroup = vitrine && !vitrine.tour ? seriesRows.find(({ group }) => group.series.id === vitrine.seriesId)?.group : undefined;
+  const vitrineNotes = vitrineGroup?.owned.filter(note => !scope.catalogSlots.has(note.id));
   const resultCount = filtered.reduce((count, row) => count + row.currencies.reduce((sum, currency) =>
     sum + currency.series.reduce((total, group) => total + group.owned.length, 0), 0), 0);
 
-  const copies = sumMetrics(countries).copies;
   return <>
     <div className="album-page album-calm">
-    <div className="collection-toolbar">
-      <div className="collection-heading">
-        <h2>{viewer ? 'Sammlung' : 'Meine Sammlung'}</h2>
-        <p>{copies} {copies === 1 ? 'Schein' : 'Scheine'}</p>
-      </div>
-    </div>
+    <AlbumMap areas={mapAreas} selected={selectedArea} matches={searching ? results.matches : emptyMatches} search={focusSearch}
+      pick={area => updateFilters({ az: '', land: '', gebiet: area.id === selectedId ? '' : area.id })} />
     {!viewer && device && (device.offline || device.draftCount > 0) && <div className="offline-status album-offline" role="status">
         <span>{device.offline ? 'Offline – vorgemerkte Scheine werden später synchronisiert.' : device.syncIssue ? 'Synchronisierung offen' : 'Wird synchronisiert'}</span>
         <Link to="/profil?bereich=warteschlange">{device.draftCount ? `${device.draftCount} in der ` : ''}Warteschlange</Link>
       </div>}
-      {!countries.length ? <section className="panel empty-state">
-      <span className="empty-icon"><Icon name="album" size={30} /></span>
-      <h2>{onboarded ? 'Noch keine Banknoten' : 'Dein Album ist noch leer'}</h2>
-      <p>{viewer ? 'In dieser Sammlung sind noch keine Banknoten.' : onboarded ? 'Lege einen Schein an oder definiere zuerst die Nominale einer Serie.' : 'Schlag deine Scheine auf der Karte nach oder starte mit einem eigenen Eintrag. Der Katalog zählt nicht als Besitz.'}</p>
-      {!viewer && <div className="flex flex-wrap justify-center gap-2">
-        <Link className="btn secondary" to={atlasCatalogPath()}>Banknotenausgaben entdecken</Link>
-        {!onboarded && !device?.offline && <button className="btn quiet" disabled={busy} data-app-update-block={busy ? true : undefined} onClick={() => void setup(() => withAppUpdateBlock(startEmpty))}>Leer starten</button>}
-      </div>}
-      <ErrorMessage text={error} />
-    </section> : <div className="album-layout">
+    <div className="album-layout">
       <div className="album-filters album-filter-sidebar">
         <div className="album-toolbar-filters">
           <div className="album-search-line">
             <label className="search-field">
               <Icon name="search" />
-              <input type="search" aria-label="Banknoten durchsuchen" value={search} onChange={event => updateFilters({ suche: event.target.value }, true)} placeholder="Scheine durchsuchen" />
+              <input ref={searchInput} type="search" aria-label="Banknoten durchsuchen" value={search} onChange={event => updateFilters({ suche: event.target.value }, true)} placeholder="Scheine durchsuchen" />
             </label>
             <button className="btn secondary compact album-filter-toggle" type="button" aria-expanded={moreFilters}
               aria-controls={filterOptions} onClick={() => setMoreFilters(value => !value)}>Filter</button>
           </div>
+          <button type="button" className="album-toggle album-scope-toggle" aria-pressed={showAll}
+            onClick={() => updateFilters({ ansicht: showAll ? '' : 'alle' })}>Alle anzeigen</button>
           <div className={`album-filter-options${moreFilters ? ' is-open' : ''}`} id={filterOptions}>
-            <button type="button" className="album-toggle" aria-pressed={ownedOnly}
-              onClick={() => updateFilters({ ansicht: ownedOnly ? '' : 'vorhanden' })}>Nur vorhandene</button>
             <button type="button" className="album-toggle" aria-pressed={incomplete}
               onClick={() => updateFilters({ luecken: incomplete ? '' : 'ja' })}>Unvollständige Serien</button>
             <label className="album-sort"><span className="sr-only">Serien sortieren</span><select value={order}
@@ -193,6 +233,19 @@ export function Album({ countries, onboarded, photoRefs, device }: { countries: 
               <option value="standard">Sortierung: Standard</option><option value="fortschritt">Fortschritt</option>
               <option value="luecken">Größte Lücken</option><option value="name">Name</option>
             </select></label>
+            <details className="album-extra-filters" open={region || kind || value ? true : undefined}>
+              <summary>Weitere Filter</summary>
+              <label className="album-sort"><span className="sr-only">Region</span><select value={region}
+                onChange={event => updateFilters({ region: event.target.value })}>
+                <option value="">Alle Regionen</option>{catalogRegions.map(item => <option key={item}>{item}</option>)}
+              </select></label>
+              <label className="album-sort"><span className="sr-only">Ausgabeart</span><select value={kind}
+                onChange={event => updateFilters({ art: event.target.value })}>
+                <option value="">Alle Ausgabearten</option>{Object.entries(catalogKinds).map(([id, label]) => <option value={id} key={id}>{label}</option>)}
+              </select></label>
+              <label className="search-field"><span className="sr-only">Nennwert</span><input type="text" inputMode="decimal" value={value}
+                aria-invalid={invalidValue} placeholder="Nennwert" onChange={event => updateFilters({ wert: event.target.value }, true)} /></label>
+            </details>
             {years.length > 0 && <div className="album-year-bar">
               <div className="album-year-copy">
                 {years.length > 1 ? <label htmlFor={yearInput}>Druckjahr</label> : <span>Druckjahr</span>}
@@ -233,20 +286,30 @@ export function Album({ countries, onboarded, photoRefs, device }: { countries: 
           </div>}
         </div>
         <details className="album-filter-disclosure"><summary>Land wählen <span aria-hidden="true">⌄</span></summary>
-          <CountryIndex countries={countries} letter={letter} country={country || (territory && relevant.length === 1 ? relevant[0].key : territory)}
+          <CountryIndex countries={indexCountries} letter={letter} country={country} territory={territory}
             selectLetter={value => updateFilters({ az: value, land: '', gebiet: '' })}
-            selectCountry={value => updateFilters({ land: value === country ? '' : value, gebiet: '' })} />
+            selectCountry={value => updateFilters({ land: value, gebiet: '' })} />
         </details>
-        <div className="album-index-desktop"><CountryIndex countries={countries} letter={letter} country={country || (territory && relevant.length === 1 ? relevant[0].key : territory)}
+        <div className="album-index-desktop"><CountryIndex countries={indexCountries} letter={letter} country={country} territory={territory}
           selectLetter={value => updateFilters({ az: value, land: '', gebiet: '' })}
-          selectCountry={value => updateFilters({ land: value === country ? '' : value, gebiet: '' })} /></div>
+          selectCountry={value => updateFilters({ land: value, gebiet: '' })} /></div>
       </div>
       <div className="album-content">
-        {!filtered.length && <section className="panel empty-state"><h2>Keine passenden Scheine</h2><p>Versuche es mit einem anderen Suchbegriff oder setze die Filter zurück.</p>
+        {!mapAreas.length && !hasFilters ? <section className="panel empty-state">
+          <span className="empty-icon"><Icon name="album" size={30} /></span>
+          <h2>{onboarded ? 'Noch keine Banknoten' : 'Dein Album ist noch leer'}</h2>
+          <p>{viewer ? 'In dieser Sammlung sind noch keine Banknoten.' : onboarded ? 'Lege einen Schein an oder definiere zuerst die Nominale einer Serie.' : 'Lege einen eigenen Schein an oder stöbere in den verfügbaren Ausgaben.'}</p>
+          {!viewer && <div className="flex flex-wrap justify-center gap-2">
+            <Link className="btn secondary" to="/neu">Neuer Schein</Link>
+            {!onboarded && !device?.offline && <button className="btn quiet" disabled={busy} data-app-update-block={busy ? true : undefined} onClick={() => void setup(() => withAppUpdateBlock(startEmpty))}>Leer starten</button>}
+          </div>}
+          <ErrorMessage text={error} />
+        </section> : !filtered.length && <section className="panel empty-state"><h2>Keine passenden Scheine</h2><p>{invalidValue ? 'Gib als Nennwert eine positive Zahl ein, z. B. 20 oder 0,5.' : 'Versuche es mit einem anderen Suchbegriff oder setze die Filter zurück.'}</p>
           <button className="btn secondary" type="button" onClick={() => updateFilters(reset)}>Filter zurücksetzen</button></section>}
         {!!filtered.length && <div className="album-series-region">
           <div className="album-series-grid">
-            {filtered.flatMap(row => row.currencies.flatMap(currency => currency.series.map(group => {
+            {shownSeries.map(({ row, currency, group }) => {
+              const catalogOnly = group.series.id.startsWith('catalog:');
               const unassigned = isUnassigned(group.series);
               const { owned, missing } = group;
               return <section className="panel series-panel album-series-tile" key={group.series.id} id={`serie-${group.series.id}`}>
@@ -262,34 +325,40 @@ export function Album({ countries, onboarded, photoRefs, device }: { countries: 
                     </div>
                     <div className="album-series-line">
                       <h3>{group.series.name}</h3>
-                      {unassigned ? <span className="album-series-count">Noch nicht einsortiert</span> : group.metrics.total > 0 &&
+                      {catalogOnly ? <span className="album-series-count">Nicht im Album</span> : unassigned ? <span className="album-series-count">Noch nicht einsortiert</span> : group.metrics.total > 0 &&
                         <span className="album-series-count"><span aria-hidden="true">{group.metrics.owned}/{group.metrics.total}</span>
                           <span className="sr-only">{group.metrics.owned} von {group.metrics.total} Nennwerten vorhanden</span></span>}
                     </div>
                   </div>
-                  {!viewer && <div className="album-series-actions">
-                    {!unassigned && <Link className="btn quiet compact" to={`/serie/${group.series.id}`}>Serie bearbeiten</Link>}
-                    <Link className="btn secondary compact" to={`/neu?serie=${group.series.id}`}><Icon name="plus" size={17} /> Schein</Link>
+                  {!viewer && !catalogOnly && <div className="album-series-actions">
+                    <EditAlbumSeries series={group.series} isUnassigned={unassigned} />
                   </div>}
                 </div>
                 {owned.length || missing.length ? <div className="album-series-slots"><div className="note-grid">
-                  {owned.map(note => <NoteCard key={note.id} note={note} currency={group.series.currency}
-                    open={() => setVitrine({ seriesId: group.series.id, startId: note.id })} />)}
+                  {owned.map(note => {
+                    const slot = scope.catalogSlots.get(note.id);
+                    return slot ? <CatalogNoteCard key={note.id} slot={slot} open={() => setProfile(slot)} />
+                      : <NoteCard key={note.id} note={note} currency={group.series.currency}
+                        open={() => setVitrine({ seriesId: group.series.id, startId: note.id })} />;
+                  })}
                   {missing.length > 0 && <div className="album-missing-grid">{missing.map(([value]) =>
                     <MissingCard key={value} series={group.series} value={value} />)}</div>}
                 </div></div>
                   : <p className="series-empty">Noch keine Scheine.{!viewer && ' Unter „Serie bearbeiten“ kannst du ein Sammelziel festlegen.'}</p>}
               </section>;
-            })))}
+            })}
           </div>
+          {shownSeries.length < seriesRows.length && <button type="button" className="btn secondary album-show-more"
+            onClick={() => setLimit({ key: limitKey, count: visibleCount + seriesBatch })}>Mehr anzeigen</button>}
         </div>}
       </div>
-    </div>}
     </div>
+    </div>
+    {profile && <ProfileDialog {...profile} copies={0} close={() => setProfile(undefined)} />}
     {infoCountry && <CountryFactsDialog country={infoCountry} close={() => setInfoCountry(undefined)} />}
     <CollectionPoster entries={poster} open={(entry, startSide, sequence) => setVitrine({ startId: entry.note.id, startSide, tour: sequence })} />
     {vitrine?.tour ? <Vitrine tour={vitrine.tour} startId={vitrine.startId} startSide={vitrine.startSide} close={() => setVitrine(null)} />
-      : vitrine && vitrineGroup?.owned.some(note => note.id === vitrine.startId) && <Vitrine series={vitrineGroup.series}
-        notes={vitrineGroup.owned} startId={vitrine.startId} close={() => setVitrine(null)} />}
+      : vitrine && vitrineGroup && vitrineNotes?.some(note => note.id === vitrine.startId) && <Vitrine series={vitrineGroup.series}
+        notes={vitrineNotes} startId={vitrine.startId} close={() => setVitrine(null)} />}
   </>;
 }

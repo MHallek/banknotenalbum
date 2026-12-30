@@ -160,3 +160,21 @@
   .album-calm .album-filter-sidebar .album-year-scale { grid-column: 1 / -1; grid-row: 2; }
   .album-calm .album-filter-sidebar .album-all-years { grid-column: 2; grid-row: 1; }
 }
+
+.album-page .album-atlas { min-width: 0; margin-block-end: var(--ba-section-gap, var(--album-series-gap)); }
+.album-atlas .album-atlas-actions { grid-area: legend; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .7rem; min-width: 0; }
+.album-atlas .album-atlas-search { min-height: 44px; }
+.album-atlas .album-atlas-matches { display: inline-flex; gap: .35rem; align-items: center; }
+.album-atlas .album-atlas-matches i { width: .62rem; height: .62rem; border-radius: 2px; background: #ad83e3; }
+.atlas-page .atlas-territory.atlas-match { fill: #ad83e3; stroke: #dcc3ff; stroke-opacity: 1; }
+.atlas-page .atlas-territory.atlas-match.atlas-selected { stroke: #fff0b1; stroke-width: 1.9; }
+.album-calm .album-scope-toggle { justify-self: start; text-align: start; }
+.album-calm .album-extra-filters { grid-column: 1 / -1; min-width: 0; font-size: var(--ba-small); }
+.album-extra-filters summary { min-height: 40px; padding: .65rem .5rem; cursor: pointer; }
+.album-extra-filters > :not(summary) { display: block; margin-block-start: .3rem; }
+.album-extra-filters select, .album-extra-filters input { width: 100%; min-width: 0; }
+.album-series-actions .album-edit-button { min-width: 44px; min-height: 44px; justify-content: center; }
+.album-catalog-card .album-catalog-art { display: grid; place-items: center; color: var(--muted); background: var(--recess); }
+.album-catalog-card .note-detail { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.album-show-more { margin-block-start: var(--album-series-gap); }
+@media print { .album-page .album-atlas, .album-show-more { display: none; } }

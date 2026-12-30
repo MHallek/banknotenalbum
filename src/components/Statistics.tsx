@@ -164,7 +164,7 @@ export function Statistics({ countries, loadedAt, photoRefs, owner, offline = fa
     if (targetFacets.decade !== undefined) time.set('dekade', String(targetFacets.decade));
     const links = [{ label: 'Zeitmaschine', to: `${prefix}/zeitmaschine${time.size ? `?${time}` : ''}` }];
     const area = region ? new URLSearchParams({ gebiet: issueArea(region.label).id }) : undefined;
-    links.push({ label: 'Weltkarte', to: `${prefix}/karte${area ? `?${area}` : ''}` });
+    links.push({ label: 'Weltkarte', to: `${prefix || '/'}${area ? `?${area}` : ''}` });
     const album = new URLSearchParams();
     if (targetScope.series || groups.length === 1) album.set('serie', targetScope.series || groups[0].series.id);
     if (!album.has('serie') && region) album.set('land', region.key);
