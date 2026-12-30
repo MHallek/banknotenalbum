@@ -162,7 +162,7 @@
 }
 
 .album-page .album-atlas { grid-column: 1 / -1; min-width: 0; }
-.album-map-tools { display: contents; }
+.album-map-tools, .album-filter-controls { display: contents; }
 .album-calm .album-map-toggle { display: none; }
 .album-calm .album-search-submit { flex: none; min-width: 44px; min-height: 44px; justify-content: center; padding-inline: 0; }
 .album-calm .album-search-line .search-field { padding-inline: .55rem; }
@@ -174,7 +174,54 @@
   .album-map-toggle > svg:last-child { margin-inline-start: auto; }
   .album-map-toggle[aria-expanded="true"] > svg:last-child { transform: rotate(180deg); }
   .album-map-tools { display: none; }
-  .album-map-tools.is-open { display: grid; gap: var(--ba-section-gap); min-width: 0; }
+  .album-map-tools.is-open { display: grid; grid-template-columns: minmax(0, 1fr); gap: .65rem; min-width: 0; }
+  .album-calm .album-map-tools .album-filter-sidebar { gap: .55rem; }
+  .album-calm .album-map-tools .album-toolbar-filters { gap: .45rem; padding: .55rem; }
+  .album-calm .album-map-tools .album-search-line,
+  .album-calm .album-map-tools .album-filter-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .45rem;
+  }
+  .album-calm .album-map-tools .album-filter-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .album-calm .album-map-tools .album-search-line input { font-size: max(1rem, var(--ba-body)); }
+  .album-calm .album-map-tools :is(.album-scope-toggle,.album-filter-toggle) {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+  }
+  .album-calm .album-map-tools .album-filter-options.is-open {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .4rem;
+    padding-block-start: .45rem;
+    border-block-start: 1px solid var(--line);
+  }
+  .album-calm .album-map-tools .album-filter-options :is(.album-sort select,.album-toggle) {
+    width: 100%;
+    min-height: 44px;
+    text-align: start;
+  }
+  .album-calm .album-map-tools .album-extra-filters > summary { min-height: 44px; }
+  .album-calm .album-map-tools .album-extra-filters > :not(summary) { margin-block-start: .4rem; }
+  .album-calm .album-map-tools .album-year-bar {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .45rem;
+    padding: .45rem 0 0;
+    margin-top: 0;
+  }
+  .album-calm .album-map-tools .album-year-scale,
+  .album-calm .album-map-tools .album-all-years { grid-area: auto; }
+  .album-calm .album-map-tools .album-year-bar .btn { min-height: 44px; justify-self: start; }
+  .album-calm .album-map-tools .album-year-scale input { min-height: 44px; }
+  .album-calm .album-map-tools .album-filter-reserved,
+  .album-calm .album-map-tools .album-year-actions:not(:has(button:not(:disabled))),
+  .album-calm .album-map-tools .album-match-status:empty,
+  .album-calm .album-map-tools .album-year-feedback:not(:has(button:not(:disabled), .album-match-status:not(:empty))) { display: none; }
+  .album-calm .album-map-tools .album-year-feedback { display: grid; gap: .25rem; }
+  .album-calm .album-map-tools .album-filter-disclosure .country-list { grid-template-columns: minmax(0, 1fr); }
+  .album-calm .album-map-tools .album-filter-disclosure .country-button { min-height: 44px; }
+  .album-calm .album-map-tools .country-index-name { min-width: 0; overflow-wrap: anywhere; }
 }
 .album-atlas .album-atlas-matches { display: inline-flex; gap: .35rem; align-items: center; }
 .album-atlas .album-atlas-matches i { width: .62rem; height: .62rem; border-radius: 2px; background: #ad83e3; }

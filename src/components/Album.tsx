@@ -229,11 +229,13 @@ export function Album({ countries, onboarded, photoRefs, device }: { countries: 
               <input type="search" aria-label="Banknoten durchsuchen" value={search} onChange={event => updateFilters({ suche: event.target.value }, true)} placeholder="Scheine durchsuchen" />
             </label>
             <button className="btn secondary compact album-search-submit" type="submit" aria-label="Suchen" title="Suchen"><Icon name="search" size={18} /></button>
+          </form>
+          <div className="album-filter-controls">
+            <button type="button" className="album-toggle album-scope-toggle" aria-pressed={showAll}
+              onClick={() => updateFilters({ ansicht: showAll ? '' : 'alle' })}>Alle anzeigen</button>
             <button className="btn secondary compact album-filter-toggle" type="button" aria-expanded={moreFilters}
               aria-controls={filterOptions} onClick={() => setMoreFilters(value => !value)}>Filter</button>
-          </form>
-          <button type="button" className="album-toggle album-scope-toggle" aria-pressed={showAll}
-            onClick={() => updateFilters({ ansicht: showAll ? '' : 'alle' })}>Alle anzeigen</button>
+          </div>
           <div className={`album-filter-options${moreFilters ? ' is-open' : ''}`} id={filterOptions}>
             <button type="button" className="album-toggle" aria-pressed={incomplete}
               onClick={() => updateFilters({ luecken: incomplete ? '' : 'ja' })}>Unvollständige Serien</button>
