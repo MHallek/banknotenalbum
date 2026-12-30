@@ -27,3 +27,31 @@
   .app-update-actions { justify-content: flex-start; }
 }
 @media print { .app-update { display: none; } }
+
+/* Pflichtupdate: nativer Dialog, damit die Oberfläche dahinter nicht bedienbar ist. */
+.app-update-required:not([open]) { display: none; }
+.app-update-required[open] {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  inline-size: min(32rem, calc(100% - 2rem));
+  max-block-size: calc(100% - 2rem);
+  margin: auto;
+  padding: clamp(.85rem, 4vw, 1.3rem);
+  grid-template-columns: minmax(0, 1fr);
+  gap: .8rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--panel, #172434);
+  color: var(--text, #f2f5fa);
+  border-color: var(--line, #46546a);
+}
+.app-update-required::backdrop { background: rgb(5 12 23 / 78%); }
+.app-update-required .app-update-copy { gap: .45rem; }
+.app-update-required h2 { margin: 0; font-size: var(--ba-title, 1.375rem); line-height: 1.25; }
+.app-update-required p { margin: 0; }
+.app-update-required .app-update-history { max-block-size: min(36vh, 15rem); }
+.app-update-required .app-update-actions { justify-content: flex-start; }
+.app-update-required .app-update-actions button { min-block-size: 44px; }
+.app-update-required button[aria-disabled="true"] { opacity: .72; cursor: wait; }
+@media print { .app-update-required[open] { display: none; } }

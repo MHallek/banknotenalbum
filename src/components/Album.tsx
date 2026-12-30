@@ -1,3 +1,4 @@
+import { withAppUpdateBlock } from '../lib/app-update-guard';
 import { useEffect, useId, useMemo, useState } from 'react';
 import { useAlbumViewer, usePhotos, useThumbnail } from '../lib/usePhotos';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -169,7 +170,7 @@ export function Album({ countries, onboarded, photoRefs, device }: { countries: 
       <p>{viewer ? 'In dieser Sammlung sind noch keine Banknoten.' : onboarded ? 'Lege einen Schein an oder definiere zuerst die Nominale einer Serie.' : 'Schlag deine Scheine im Weltkatalog nach oder starte mit einem eigenen Eintrag. Der Katalog zählt nicht als Besitz.'}</p>
       {!viewer && <div className="flex flex-wrap justify-center gap-2">
         <Link className="btn secondary" to="/katalog">Im Weltkatalog stöbern</Link>
-        {!onboarded && !device?.offline && <button className="btn quiet" disabled={busy} data-app-update-block={busy ? true : undefined} onClick={() => void setup(startEmpty)}>Leer starten</button>}
+        {!onboarded && !device?.offline && <button className="btn quiet" disabled={busy} data-app-update-block={busy ? true : undefined} onClick={() => void setup(() => withAppUpdateBlock(startEmpty))}>Leer starten</button>}
       </div>}
       <ErrorMessage text={error} />
     </section> : <div className="album-layout">

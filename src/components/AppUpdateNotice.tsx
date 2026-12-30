@@ -1,12 +1,13 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useLocation } from 'react-router-dom';
 import { activateAppUpdate, appUpdateRelease, subscribeToAppUpdate } from '../lib/offline-shell';
 import { launchedReleaseNotes, markReleaseNotesOffered, mergeReleaseChanges, pendingReleaseNotes } from '../lib/release-notes';
 import type { ReleaseChanges } from '../lib/release-notes';
+import { updateBlocked, watchUpdateIdle } from '../lib/app-update-guard';
 import './AppUpdateNotice.css';
 
 // Keep edits, crop dialogs and account/backup actions safe: reload only from browsing screens.
-const browsing = new Set(['/', '/karte', '/statistik', '/zeitmaschine', '/motive', '/katalog']);
+const browsing = new Set(['/', '/karte', '/statistik', '/zeitmaschine', '/katalog']);
 
 function Changes({ changes }: { changes: ReleaseChanges }) {
   return <div className="app-update-history" tabIndex={0} role="region" aria-label="Änderungen nach Version">
@@ -18,95 +19,111 @@ function Changes({ changes }: { changes: ReleaseChanges }) {
   </div>;
 }
 
-export function AppUpdateNotice({ leaving }: { leaving: boolean }) {
-  const { pathname } = useLocation();
-  const allowed = browsing.has(pathname) && !leaving;
-  const release = useSyncExternalStore(subscribeToAppUpdate, appUpdateRelease);
-  const version = release?.version;
-  const [dismissed, setDismissed] = useState<string>();
-  const [busy, setBusy] = useState(false);
+function RequiredUpdate({ changes, version, busy, onBusyChange }: {
+  changes?: ReleaseChanges; version: string; busy: boolean; onBusyChange: (busy: boolean) => void;
+}) {
+  const modal = useRef<HTMLDialogElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const started = useRef(false);
   const [error, setError] = useState('');
-  const button = useRef<HTMLButtonElement>(null);
+  const titleId = useId();
+  const helpId = useId();
 
-  const banner = useRef<HTMLElement>(null);
-  const [launched, setLaunched] = useState<Awaited<ReturnType<typeof launchedReleaseNotes>>>();
-  const pending = useMemo(() => pendingReleaseNotes(release), [release]);
-  const showPending = Boolean(version && version !== dismissed);
-  const combined = useMemo(() => mergeReleaseChanges(launched, pending), [launched, pending]);
+  useLayoutEffect(() => {
+    const node = modal.current;
+    if (!node || document.hidden || updateBlocked()) return;
+    node.showModal();
+    heading.current?.focus({ preventScroll: true });
+    return () => { if (node.open) node.close(); };
+  }, []);
 
-  useEffect(() => {
-    if (!allowed || showPending) return;
-    let alive = true;
-    function canShow() {
-      const candidate = appUpdateRelease()?.version;
-      return alive && !document.hidden && (!candidate || candidate === dismissed);
-    }
-    function check() {
-      if (canShow()) void launchedReleaseNotes(canShow).then(result => { if (alive && result) setLaunched(result); });
-    }
-    check();
-    document.addEventListener('visibilitychange', check);
-    return () => { alive = false; document.removeEventListener('visibilitychange', check); };
-  }, [allowed, showPending, dismissed]);
-
-  useEffect(() => {
-    const list = banner.current?.querySelector('.app-update-history');
-    if (!list || !version || !showPending || !pending || !('IntersectionObserver' in window)) return;
-    // A scrollable history is not automatically marked read; clicking Update
-    // acknowledges the whole list. For a fully visible list, also cover silent installs.
-    const build = version;
-    let visible = false;
-    const through = pending.entries.at(-1)?.id;
-    function mark() {
-      if (visible && !document.hidden && list && list.scrollHeight <= list.clientHeight + 1) void markReleaseNotesOffered(build, through);
-    }
-    const observer = new IntersectionObserver(([entry]) => { visible = Boolean(entry?.isIntersecting && entry.intersectionRatio >= .99); mark(); }, { threshold: .99 });
-    observer.observe(list);
-    document.addEventListener('visibilitychange', mark);
-    return () => { observer.disconnect(); document.removeEventListener('visibilitychange', mark); };
-  }, [version, showPending, pending]);
-
-  if (!showPending) {
-    if (!launched || !allowed) return null;
-    return <aside className="app-update" data-phase="installed" aria-label="Was ist neu?">
-      <div className="app-update-copy" role="status">
-        <strong>Banknotenalbum aktualisiert</strong>
-        <Changes changes={launched} />
-      </div>
-      <div className="app-update-actions">
-        <button className="btn secondary compact" type="button" onClick={() => setLaunched(undefined)}>Alles klar</button>
-      </div>
-    </aside>;
-  }
-
-  function safe() { return !document.querySelector('dialog[open], [data-app-update-block]'); }
   async function update() {
-    if (!version || busy || !allowed) return;
-    if (!safe()) { setError('Schließe den offenen Dialog oder warte, bis der Vorgang fertig ist.'); return; }
-    const currentUrl = location.href;
-    const originButton = button.current;
-    setBusy(true); setError('');
+    const node = modal.current;
+    if (!node?.open || document.hidden || updateBlocked() || busy || started.current) return;
+    const url = window.location.href;
+    const stillSafe = () => node.isConnected && node.open && window.location.href === url && !document.hidden && !updateBlocked();
+    started.current = true;
+    let reloading = false;
+    onBusyChange(true); setError('');
     try {
       await activateAppUpdate(version);
-      if (combined) await markReleaseNotesOffered(version, combined.entries.at(-1)?.id);
-      // Only reload the tab in which the button was pressed. Recheck after the async activation.
-      if (location.href === currentUrl && originButton?.isConnected && safe()) location.reload();
-      else setError('Die neue Version ist bereit. Lade sie, sobald du mit deiner aktuellen Aktion fertig bist.');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Das Update konnte nicht geladen werden.');
-    } finally { setBusy(false); }
+      if (!stillSafe()) return;
+      if (changes) await markReleaseNotesOffered(version, changes.entries.at(-1)?.id);
+      if (stillSafe()) {
+        window.location.reload();
+        reloading = true;
+      }
+    } catch {
+      // A failed activation is not an acknowledgement; leave a retry in place.
+      setError('Das Update konnte nicht übernommen werden. Bitte versuche es erneut.');
+    } finally {
+      if (!reloading) {
+        started.current = false;
+        onBusyChange(false);
+      }
+    }
   }
 
-  return <aside ref={banner} className="app-update" data-phase="ready" aria-label="App-Update">
+  return <dialog ref={modal} className="app-update app-update-required" data-phase="ready" data-app-update-ui data-app-update-required
+    aria-labelledby={titleId} aria-describedby={helpId} onCancel={event => event.preventDefault()}>
+    <div className="app-update-copy">
+      <h2 id={titleId} ref={heading} tabIndex={-1}>Neue Version verfügbar</h2>
+      <p id={helpId}>Aktualisiere das Banknotenalbum, um fortzufahren.</p>
+      {changes && <Changes changes={changes} />}
+    </div>
+    {error && <small className="app-update-error" role="alert">{error}</small>}
+    <div className="app-update-actions">
+      <button className="btn primary compact" type="button" aria-disabled={busy} onClick={() => void update()}>
+        {busy ? 'Wird aktualisiert …' : error ? 'Erneut versuchen' : 'Jetzt aktualisieren'}
+      </button>
+    </div>
+  </dialog>;
+}
+
+export function AppUpdateNotice({ leaving }: { leaving: boolean }) {
+  const { pathname } = useLocation();
+  const allowed = browsing.has(pathname.replace(/\/+$/, '') || '/') && !leaving;
+  const release = useSyncExternalStore(subscribeToAppUpdate, appUpdateRelease);
+  // During handover the waiting worker can temporarily disappear from the store.
+  // Keep the selected release and modal stable until activation/reload is resolved.
+  const [activating, setActivating] = useState<typeof release>();
+  const offer = activating ?? release;
+  const version = offer?.version;
+  const [idle, setIdle] = useState(false);
+  const mounted = useRef(false);
+  const [launched, setLaunched] = useState<Awaited<ReturnType<typeof launchedReleaseNotes>>>();
+  const pending = useMemo(() => pendingReleaseNotes(offer), [offer]);
+  const combined = useMemo(() => mergeReleaseChanges(launched, pending), [launched, pending]);
+
+  useLayoutEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!allowed) { setIdle(false); return; }
+    return watchUpdateIdle(setIdle);
+  }, [allowed]);
+
+  useEffect(() => {
+    if (!allowed || !idle || version) return;
+    let active = true;
+    const canShow = () => active && !document.hidden && !updateBlocked() && !appUpdateRelease();
+    if (canShow()) void launchedReleaseNotes(canShow).then(result => { if (mounted.current && result) setLaunched(result); });
+    return () => { active = false; };
+  }, [allowed, idle, version]);
+
+  if (!allowed || !idle) return null;
+  if (version) return <RequiredUpdate key={version} changes={combined} version={version} busy={Boolean(activating)}
+    onBusyChange={busy => setActivating(busy ? offer : undefined)} />;
+  if (!launched) return null;
+  return <aside className="app-update" data-phase="installed" data-app-update-ui aria-label="Was ist neu?">
     <div className="app-update-copy" role="status">
-      <strong>Neue Version verfügbar</strong>
-      {combined && <Changes changes={combined} />}
-      {!allowed && <small>Beende zuerst deine Aktion und wechsle ins Album.</small>}
+      <strong>Banknotenalbum aktualisiert</strong>
+      <Changes changes={launched} />
     </div>
     <div className="app-update-actions">
-      <button className="btn quiet compact" type="button" disabled={busy} onClick={() => { setError(''); setDismissed(version); setLaunched(undefined); }}>Später</button>
-      <button ref={button} className="btn primary compact" type="button" disabled={busy || !allowed} onClick={() => void update()}>{busy ? 'Wird aktualisiert …' : 'Jetzt aktualisieren'}</button>
+      <button className="btn secondary compact" type="button" onClick={() => setLaunched(undefined)}>Alles klar</button>
     </div>
-    {error && <small className="app-update-error" role="status">{error}</small>}
   </aside>;
 }

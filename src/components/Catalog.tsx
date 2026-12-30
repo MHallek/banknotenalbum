@@ -1,3 +1,4 @@
+import { withAppUpdateBlock } from '../lib/app-update-guard';
 import { searchWorldCatalog } from '../lib/catalog-search';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -87,7 +88,7 @@ function CatalogCard({ entry, existing, copies, openCountry }: { entry: CatalogE
     if (viewer || saving || existing || notice) return;
     setSaving(true); setError('');
     try {
-      await addCatalogTarget(entry, entry.expected, referenceFromCatalog(entry));
+      await withAppUpdateBlock(() => addCatalogTarget(entry, entry.expected, referenceFromCatalog(entry)));
       setNotice('Sammelziel gespeichert. Es wurden keine Scheine eingetragen.');
     } catch (err) { setError(errorText(err)); }
     finally { setSaving(false); }

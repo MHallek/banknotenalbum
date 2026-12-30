@@ -1,3 +1,4 @@
+import { appUpdateModalOpen, withAppUpdateBlock } from './lib/app-update-guard';
 import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import type { ReactNode } from 'react';
@@ -150,8 +151,8 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
       if (!active || sending || document.hidden) return;
       sending=true;
       try {
-        if (await counts() && navigator.onLine) {
-          await flushDrafts(owner);
+        if (await counts() && navigator.onLine && !appUpdateModalOpen()) {
+          await withAppUpdateBlock(() => flushDrafts(owner));
           if (active) setSyncIssue(false);
         }
       } catch { if (active) setSyncIssue(true); }
