@@ -161,9 +161,21 @@
   .album-calm .album-filter-sidebar .album-all-years { grid-column: 2; grid-row: 1; }
 }
 
-.album-page .album-atlas { min-width: 0; margin-block-end: var(--ba-section-gap, var(--album-series-gap)); }
+.album-page .album-atlas { grid-column: 1 / -1; min-width: 0; }
+.album-map-tools { display: contents; }
+.album-calm .album-map-toggle { display: none; }
+.album-calm .album-search-submit { flex: none; min-width: 44px; min-height: 44px; justify-content: center; padding-inline: 0; }
+.album-calm .album-search-line .search-field { padding-inline: .55rem; }
+.album-calm .album-content { scroll-margin-block-start: 1rem; }
 .album-atlas .album-atlas-actions { grid-area: legend; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .7rem; min-width: 0; }
-.album-atlas .album-atlas-search { min-height: 44px; }
+@media screen and (max-width: 839.98px) {
+  .album-calm .album-map-toggle { display: flex; min-height: 44px; align-items: center; justify-content: start; gap: .55rem; text-align: start; }
+  .album-map-toggle > small { color: var(--muted); }
+  .album-map-toggle > svg:last-child { margin-inline-start: auto; }
+  .album-map-toggle[aria-expanded="true"] > svg:last-child { transform: rotate(180deg); }
+  .album-map-tools { display: none; }
+  .album-map-tools.is-open { display: grid; gap: var(--ba-section-gap); min-width: 0; }
+}
 .album-atlas .album-atlas-matches { display: inline-flex; gap: .35rem; align-items: center; }
 .album-atlas .album-atlas-matches i { width: .62rem; height: .62rem; border-radius: 2px; background: #ad83e3; }
 .atlas-page .atlas-territory.atlas-match { fill: #ad83e3; stroke: #dcc3ff; stroke-opacity: 1; }

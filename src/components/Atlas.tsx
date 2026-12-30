@@ -1,10 +1,9 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent } from 'react';
-import { atlasMapArea, mapCamera, overview, worldGrid, worldPolys, WORLD_HEIGHT, WORLD_WIDTH } from '../lib/atlas';
+import { atlasMapArea, initialAtlasCamera, mapCamera, overview, worldGrid, worldPolys, WORLD_HEIGHT, WORLD_WIDTH } from '../lib/atlas';
 import type { AtlasArea, Camera } from '../lib/atlas';
 import { useAtlasGestures } from '../lib/useAtlasGestures';
 import { CountryFlag } from './CountryFlag';
-import { Icon } from './ui';
 import './Atlas.css';
 import './AtlasExperience.css';
 
@@ -37,13 +36,30 @@ const MapTerritories = memo(function MapTerritories({ byCode, selectedId, matche
   });
 });
 
-export function AlbumMap({ areas, selected, matches = noMatches, pick, search }: {
+export function AlbumMap({ areas, selected, matches = noMatches, pick }: {
   areas: AtlasArea[]; selected?: AtlasArea; matches?: ReadonlySet<string>;
-  pick: (area: AtlasArea) => void; search: () => void;
+  pick: (area: AtlasArea) => void;
 }) {
   const [camera, setCamera] = useState<Camera>(overview);
   const [hover, setHover] = useState<{ area: AtlasArea; align: 'left' | 'right' } | null>(null);
   const map = useRef<HTMLDivElement>(null);
+  const initialCameraSet = useRef(false);
+  useLayoutEffect(() => {
+    const stage = map.current;
+    if (!stage || initialCameraSet.current) return;
+    function setFirstFrame(width: number) {
+      if (width <= 0 || initialCameraSet.current) return false;
+      initialCameraSet.current = true;
+      setCamera(initialAtlasCamera(areas, width));
+      return true;
+    }
+    if (setFirstFrame(stage.getBoundingClientRect().width)) return;
+    const observer = new ResizeObserver(() => {
+      if (setFirstFrame(stage.getBoundingClientRect().width)) observer.disconnect();
+    });
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, [areas]);
   const leaveTimer = useRef<number | undefined>(undefined);
   const clearLeave = useCallback(() => { window.clearTimeout(leaveTimer.current); }, []);
   function dismissHover() { clearLeave(); setHover(null); }
@@ -103,7 +119,6 @@ export function AlbumMap({ areas, selected, matches = noMatches, pick, search }:
     </div>
     <div className="atlas-map-footer">
       <div className="album-atlas-actions">
-        <button type="button" className="btn secondary compact album-atlas-search" onClick={search}><Icon name="search" size={16} /> Suchen</button>
         {matches.size > 1 && <span className="album-atlas-matches"><i aria-hidden="true" /> Motivtreffer</span>}
         {!matches.size && <span className="atlas-legend"><i /><i /><i /> <span>Mehr Scheine</span></span>}
       </div>

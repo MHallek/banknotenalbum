@@ -9,7 +9,7 @@ import { atlasAreas, issueArea } from '../lib/atlas';
 import { printYear } from '../lib/chronology';
 import { albumAreaLabel, albumCandidates, albumScope, collectionOf, matchesCountries, prepareNoteSearch, seriesOrder } from './album-view';
 import type { CatalogSlot } from './album-view';
-import { AlbumMap, atlasSelection } from './Atlas';
+import { AlbumMap, atlasSelection, GlobeMark } from './Atlas';
 import { EditAlbumSeries } from './AddEntry';
 import { ProfileDialog } from './Catalog';
 import { catalogKinds, catalogRegions, catalogValue } from '../lib/catalog';
@@ -119,7 +119,9 @@ export function Album({ countries, onboarded, photoRefs, device }: { countries: 
   const invalidValue = Boolean(value.trim() && !catalogValue(value));
   const [profile, setProfile] = useState<CatalogSlot>();
   const [limit, setLimit] = useState({ key: '', count: seriesBatch });
-  const searchInput = useRef<HTMLInputElement>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const mapTools = useId();
+  const [mapOpen, setMapOpen] = useState(false);
   const incomplete = params.get('luecken') === 'ja';
   const order = seriesOrder(params.get('sort'));
   const year = printYear(Number(params.get('jahr')));
@@ -142,10 +144,6 @@ export function Album({ countries, onboarded, photoRefs, device }: { countries: 
   const selectedId = territory || (activeCountry ? issueArea(activeCountry).id : '');
   const selectedArea = useMemo(() => mapAreas.find(area => area.id === selectedId) ?? atlasSelection(selectedId), [mapAreas, selectedId]);
   const areaLabel = territory ? selectedArea?.label ?? albumAreaLabel(scope.countries, territory) : undefined;
-  function focusSearch() {
-    searchInput.current?.focus({ preventScroll: true });
-    searchInput.current?.scrollIntoView({ block: 'center' });
-  }
   function updateFilters(values: Record<string, string>, replace = false) {
     const next = new URLSearchParams(params);
     next.delete('serie');
@@ -206,23 +204,34 @@ export function Album({ countries, onboarded, photoRefs, device }: { countries: 
 
   return <>
     <div className="album-page album-calm">
-    <AlbumMap areas={mapAreas} selected={selectedArea} matches={searching ? results.matches : emptyMatches} search={focusSearch}
-      pick={area => updateFilters({ az: '', land: '', gebiet: area.id === selectedId ? '' : area.id })} />
     {!viewer && device && (device.offline || device.draftCount > 0) && <div className="offline-status album-offline" role="status">
         <span>{device.offline ? 'Offline – vorgemerkte Scheine werden später synchronisiert.' : device.syncIssue ? 'Synchronisierung offen' : 'Wird synchronisiert'}</span>
         <Link to="/profil?bereich=warteschlange">{device.draftCount ? `${device.draftCount} in der ` : ''}Warteschlange</Link>
       </div>}
     <div className="album-layout">
+      <button className="btn secondary album-map-toggle" type="button" aria-controls={mapTools} aria-expanded={mapOpen}
+        onClick={() => setMapOpen(value => !value)}>
+        <GlobeMark size={19} /><span>Weltkarte &amp; Filter</span>
+        {hasFilters && !mapOpen && <small>Aktiv</small>}
+        <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      </button>
+      <div className={`album-map-tools${mapOpen ? ' is-open' : ''}`} id={mapTools}>
+      <AlbumMap areas={mapAreas} selected={selectedArea} matches={searching ? results.matches : emptyMatches}
+        pick={area => updateFilters({ az: '', land: '', gebiet: area.id === selectedId ? '' : area.id })} />
       <div className="album-filters album-filter-sidebar">
         <div className="album-toolbar-filters">
-          <div className="album-search-line">
+          <form className="album-search-line" role="search" onSubmit={event => {
+            event.preventDefault();
+            resultsRef.current?.focus({ preventScroll: true });
+            resultsRef.current?.scrollIntoView({ block: 'start' });
+          }}>
             <label className="search-field">
-              <Icon name="search" />
-              <input ref={searchInput} type="search" aria-label="Banknoten durchsuchen" value={search} onChange={event => updateFilters({ suche: event.target.value }, true)} placeholder="Scheine durchsuchen" />
+              <input type="search" aria-label="Banknoten durchsuchen" value={search} onChange={event => updateFilters({ suche: event.target.value }, true)} placeholder="Scheine durchsuchen" />
             </label>
+            <button className="btn secondary compact album-search-submit" type="submit" aria-label="Suchen" title="Suchen"><Icon name="search" size={18} /></button>
             <button className="btn secondary compact album-filter-toggle" type="button" aria-expanded={moreFilters}
               aria-controls={filterOptions} onClick={() => setMoreFilters(value => !value)}>Filter</button>
-          </div>
+          </form>
           <button type="button" className="album-toggle album-scope-toggle" aria-pressed={showAll}
             onClick={() => updateFilters({ ansicht: showAll ? '' : 'alle' })}>Alle anzeigen</button>
           <div className={`album-filter-options${moreFilters ? ' is-open' : ''}`} id={filterOptions}>
@@ -294,7 +303,8 @@ export function Album({ countries, onboarded, photoRefs, device }: { countries: 
           selectLetter={value => updateFilters({ az: value, land: '', gebiet: '' })}
           selectCountry={value => updateFilters({ land: value, gebiet: '' })} /></div>
       </div>
-      <div className="album-content">
+      </div>
+      <div className="album-content" ref={resultsRef} tabIndex={-1} role="region" aria-label="Banknoten im Album">
         {!mapAreas.length && !hasFilters ? <section className="panel empty-state">
           <span className="empty-icon"><Icon name="album" size={30} /></span>
           <h2>{onboarded ? 'Noch keine Banknoten' : 'Dein Album ist noch leer'}</h2>

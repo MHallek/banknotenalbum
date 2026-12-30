@@ -1,8 +1,8 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { formatDenomination } from '../lib/model';
 import type { Side } from '../lib/model';
-import { makePosterTurnPlan, POSTER_TILE_MS, POSTER_TURN_MS, sortPoster } from '../lib/poster';
+import { layoutPoster, makePosterTurnPlan, POSTER_TILE_MS, POSTER_TURN_MS, sortPoster } from '../lib/poster';
 import type { PosterEntry, PosterSort } from '../lib/poster';
 import { usePhotos, useThumbnail } from '../lib/usePhotos';
 import './CollectionPoster.css';
@@ -31,7 +31,12 @@ function usePosterImage(blob?: Blob) {
 type OpenTile = (entry: PosterEntry, startSide?: Side) => void;
 type OpenPoster = (entry: PosterEntry, startSide: Side | undefined, sequence: readonly PosterEntry[]) => void;
 
-function PosterTile({ entry, showBack, delay, open }: { entry: PosterEntry; showBack: boolean; delay?: number; open: OpenTile }) {
+type TileBox = ReturnType<typeof layoutPoster>['tiles'][number];
+type ReportRatio = (id: string, ratio: number) => void;
+
+function PosterTile({ entry, showBack, delay, open, box, reportRatio }: {
+  entry: PosterEntry; showBack: boolean; delay?: number; open: OpenTile; box?: TileBox; reportRatio: ReportRatio;
+}) {
   const { note, series } = entry;
   const { ref, visible } = useThumbnail();
   const { photos, error } = usePhotos(visible ? note.id : undefined);
@@ -46,7 +51,8 @@ function PosterTile({ entry, showBack, delay, open }: { entry: PosterEntry; show
   // Hold the old footprint until the staggered turn completes.
   const sizeFromBack = moving ? !displayBack : displayBack;
   const ratio = (sizeFromBack ? back.ratio : front.ratio) ?? 2;
-  const tileStyle = { '--poster-ratio': ratio } as CSSProperties;
+  useLayoutEffect(() => reportRatio(note.id, ratio), [note.id, ratio, reportRatio]);
+  const tileStyle = box ? { ...box, position: 'absolute' } as const : { '--poster-ratio': ratio } as CSSProperties;
   const name = [formatDenomination(note.denomination) + ' ' + series.currency, series.country, series.name, note.year, note.serial].filter(Boolean).join(' · ');
   const motion = moving ? {
     '--poster-delay': `${delay}ms`, '--poster-duration': `${POSTER_TILE_MS}ms`,
@@ -81,8 +87,50 @@ export function CollectionPoster({ entries, open }: { entries: readonly PosterEn
   const [sort, setSort] = useState<PosterSort>('country');
   const [limit, setLimit] = useState(PAGE_SIZE);
   const [back, setBack] = useState(false);
-  const [turnPlan, setTurnPlan] = useState<ReadonlyMap<string, number>>();
+  const [turnPlan, setTurnPlan] = useState<{ delays: ReadonlyMap<string, number>; ratios: ReadonlyMap<string, number> }>();
+  const [size, setSize] = useState<{ width: number; viewport: number }>();
+  const [ratios, setRatios] = useState<ReadonlyMap<string, number>>(() => new Map());
+  const pending = useRef(new Map<string, number>());
+  const frame = useRef<number | undefined>(undefined);
+  const reportRatio = useCallback<ReportRatio>((id, ratio) => {
+    pending.current.set(id, Number.isFinite(ratio) && ratio > 0 ? ratio : 2);
+    if (frame.current !== undefined) return;
+    frame.current = requestAnimationFrame(() => {
+      frame.current = undefined;
+      const updates = [...pending.current];
+      pending.current.clear();
+      setRatios(current => {
+        if (updates.every(([id, ratio]) => (current.get(id) ?? 2) === ratio)) return current;
+        const next = new Map(current);
+        for (const [id, ratio] of updates) { if (ratio === 2) next.delete(id); else next.set(id, ratio); }
+        return next;
+      });
+    });
+  }, []);
+  const hasEntries = entries.length > 0;
+  useLayoutEffect(() => {
+    const node = grid.current;
+    if (!node) return;
+    const measure = () => {
+      const width = node.getBoundingClientRect().width, viewport = window.innerWidth;
+      if (width > 0) setSize(current => current?.width === width && current.viewport === viewport ? current : { width, viewport });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    window.addEventListener('resize', measure);
+    return () => { observer.disconnect(); window.removeEventListener('resize', measure); };
+  }, [hasEntries]);
+  useLayoutEffect(() => () => {
+    if (frame.current !== undefined) cancelAnimationFrame(frame.current);
+    frame.current = undefined;
+    pending.current.clear();
+  }, []);
   const ordered = useMemo(() => sortPoster(entries, sort), [entries, sort]);
+  const shown = useMemo(() => ordered.slice(0, limit), [ordered, limit]);
+  const layoutRatios = turnPlan?.ratios ?? ratios;
+  const layout = useMemo(() => size ? layoutPoster(shown.map(({ note }) => layoutRatios.get(note.id) ?? 2), size.width, size.viewport)
+    : undefined, [layoutRatios, shown, size]);
   const canTurn = entries.some(entry => entry.paired);
   const openTile: OpenTile = (entry, side) => open(entry, side, ordered);
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -97,7 +145,7 @@ export function CollectionPoster({ entries, open }: { entries: readonly PosterEn
       if (id && area.bottom > 0 && area.top < window.innerHeight) ids.push(id);
     });
     if (ids.length) {
-      setTurnPlan(makePosterTurnPlan(ids));
+      setTurnPlan({ delays: makePosterTurnPlan(ids), ratios });
       timer.current = window.setTimeout(() => { timer.current = undefined; setTurnPlan(undefined); }, POSTER_TURN_MS);
     }
     setBack(value => !value);
@@ -121,8 +169,9 @@ export function CollectionPoster({ entries, open }: { entries: readonly PosterEn
         </button>}
       </div>
     </div>
-    <div className="note-poster-grid" ref={grid}>
-      {ordered.slice(0, limit).map(entry => <PosterTile key={entry.note.id} entry={entry} showBack={back} delay={turnPlan?.get(entry.note.id)} open={openTile} />)}
+    <div className="note-poster-grid" ref={grid} data-arranged={Boolean(layout) || undefined} style={{ height: layout?.height }}>
+      {shown.map((entry, index) => <PosterTile key={entry.note.id} entry={entry} showBack={back} delay={turnPlan?.delays.get(entry.note.id)}
+        box={layout?.tiles[index]} reportRatio={reportRatio} open={openTile} />)}
     </div>
     {ordered.length > limit && <button type="button" className="note-poster-more" onClick={() => setLimit(value => value + PAGE_SIZE)}>
       Mehr Scheine <small>{limit} / {ordered.length}</small>
