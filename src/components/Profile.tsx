@@ -31,12 +31,14 @@ export function AccountMenu({ profile, avatarValue, leaving, logout }: { profile
   </details>;
 }
 
-export function AccountMenuLinks({ profile, leaving, logout, close }: { profile: ProfileData; leaving: boolean; logout: () => void; close: () => void }) {
-  return <><p className="account-display-name">{profile.displayName.trim() || 'Mein Konto'}</p>
+export function AccountMenuLinks({ profile, leaving, logout, close, hideName = false }: {
+  profile: ProfileData; leaving: boolean; logout: () => void; close: () => void; hideName?: boolean;
+}) {
+  return <>{!hideName && <p className="account-display-name">{profile.displayName.trim() || 'Mein Konto'}</p>}
     <Link to="/profil" onClick={close}>Konto</Link>
     <Link to="/backup" onClick={close}>Backup</Link>
     <Link to="/papierkorb" onClick={close}>Papierkorb</Link>
-    {profile.workspace && <Link to="/verwaltung" onClick={close}>Administration</Link>}
+    {profile.workspace && <Link to="/verwaltung" onClick={close}>Admin</Link>}
     <div className="site-menu-account"><button type="button" disabled={leaving} onClick={() => { close(); logout(); }}>{leaving ? 'Wird abgemeldet …' : 'Abmelden'}</button></div>
   </>;
 }

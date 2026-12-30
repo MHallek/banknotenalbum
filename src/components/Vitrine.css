@@ -97,8 +97,21 @@ html:has(.vitrine[open]) { overflow: hidden; }
   overflow: hidden;
   border: 1px solid var(--v-edge);
   border-radius: 12px;
-  background: radial-gradient(ellipse at 50% 42%, hsl(var(--v-hue) var(--v-saturation) 29%),
+  --v-stage-wash: radial-gradient(ellipse at 50% 42%, hsl(var(--v-hue) var(--v-saturation) 29%),
     var(--v-surface) 66%, var(--v-underlay));
+  background: var(--v-stage-wash);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vitrine-stage:not(.is-orbit) { position: relative; isolation: isolate; }
+  .vitrine-stage:not(.is-orbit)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--v-stage-wash);
+    pointer-events: none;
+    animation: vitrine-light-drift 4.8s ease-in-out;
+  }
 }
 .vitrine-viewport { width: 100%; height: 100%; overflow: hidden; }
 .vitrine-viewport.is-zoomed { overflow: auto; overscroll-behavior: contain; cursor: grab; }
@@ -169,16 +182,17 @@ html:has(.vitrine[open]) { overflow: hidden; }
   background: radial-gradient(ellipse 86% 110% at 50% 46%,
     hsl(var(--v-hue) clamp(30%, var(--v-saturation), 56%) 63% / var(--v-stage-light)),
     hsl(var(--v-hue) 35% 48% / var(--v-stage-mid)) 55%, transparent 100%);
-  opacity: .76;
-  animation: vitrine-ambient-light 18s ease-in-out infinite alternate;
+  opacity: .88;
   pointer-events: none;
 }
-@keyframes vitrine-ambient-light {
-  from { opacity: .76; }
-  to { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .vitrine-orbit-handle::before { animation: vitrine-light-drift 4.8s ease-in-out; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .vitrine-orbit-handle::before { animation: none; opacity: .88; }
+/* Move only the light layer; the palette, artwork and interactive area stay put. */
+@keyframes vitrine-light-drift {
+  0%, 100% { transform: none; }
+  38% { transform: translate3d(1.25%, -1%, 0) scale(1.045); }
+  72% { transform: translate3d(-1%, .7%, 0) scale(1.035); }
 }
 .vitrine-orbit-rotor {
   grid-area: 1 / 1;

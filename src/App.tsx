@@ -42,8 +42,8 @@ const secondaryNavigation = [
   ['/katalog', 'Weltkatalog'], ['/zeitmaschine', 'Zeitmaschine'], ['/statistik', 'Statistik'],
 ] as const;
 
-function AlbumHeader({ albumHref, readerPath, section, navigationKey, mobileAccount, children }: {
-  albumHref: string; readerPath?: string; section: string; navigationKey: string;
+function AlbumHeader({ albumHref, readerPath, section, navigationKey, showAdd, mobileAccount, children }: {
+  albumHref: string; readerPath?: string; section: string; navigationKey: string; showAdd: boolean;
   mobileAccount?: { profile: AccountProfile; leaving: boolean; logout: () => void }; children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -87,6 +87,7 @@ function AlbumHeader({ albumHref, readerPath, section, navigationKey, mobileAcco
       const next = event.relatedTarget;
       if (open && next instanceof Element && !event.currentTarget.contains(next) && !next.closest('dialog[open]')) setOpen(false);
     }}>
+      {showAdd && <div className="header-mobile-add" onClick={event => { if (event.currentTarget.contains(event.target as Node)) setOpen(false); }}><AddEntry /></div>}
       <button className={`header-burger${secondaryActive ? ' is-current' : ''}`} ref={trigger} type="button"
         aria-label="Weitere Navigation" aria-controls={panelId} aria-expanded={open} onClick={() => setOpen(value => !value)}>
         <svg aria-hidden="true" focusable="false" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
@@ -97,7 +98,7 @@ function AlbumHeader({ albumHref, readerPath, section, navigationKey, mobileAcco
         </nav>
         <div className="topbar-tools">{children}</div>
         {mobileAccount && <div className="header-menu-account">
-          <AccountMenuLinks {...mobileAccount} close={close} />
+          <AccountMenuLinks {...mobileAccount} close={close} hideName />
         </div>}
       </div>
     </div>
@@ -244,12 +245,13 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
     } catch (err) { setLogoutError(errorText(err)); }
     finally { setLeaving(false); }
   }
+  const showAdd = !readerPath && Boolean(data) && !(profile.workspace && pathname.startsWith('/verwaltung'));
   return <div className={readerPath ? 'app-shell is-collection-reader' : 'app-shell'}>
     <a className="skip-to-content" href="#inhalt" onClick={event => { event.preventDefault(); main.current?.focus(); }}>Zum Inhalt</a>
-    <AlbumHeader albumHref={albumHref} readerPath={readerPath} section={section} navigationKey={navigationKey}
+    <AlbumHeader showAdd={showAdd} albumHref={albumHref} readerPath={readerPath} section={section} navigationKey={navigationKey}
       mobileAccount={readerPath ? undefined : { profile, leaving, logout: () => void logout() }}>
       {data && help && <PageHelp pathname={pathname} info={help} />}
-      {!readerPath && data && !(profile.workspace && pathname.startsWith('/verwaltung')) && <AddEntry />}
+      {showAdd && <div className="header-desktop-add"><AddEntry /></div>}
       {!readerPath && <AccountMenu key={pathname} profile={profile} avatarValue={session.user.user_metadata?.[avatarMetadataKey]} leaving={leaving} logout={() => void logout()} />}
     </AlbumHeader>
     <main className={`shell-width app-main${section === '/karte' ? ' app-main-atlas' : ''}`} id="inhalt" ref={main} tabIndex={-1}>
