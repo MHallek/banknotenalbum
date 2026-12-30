@@ -1,13 +1,16 @@
 import { prepareNoteSearch } from '../lib/banknote-search';
-import { useAlbumViewer } from '../lib/usePhotos';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { collectYears, decadeOf, edgePair, printYear, toggleComparison } from '../lib/chronology';
 import type { Comparison } from '../lib/chronology';
 import { de, formatDenomination, labelKey } from '../lib/model';
 import type { Note, Series, Side } from '../lib/model';
-import { usePhotos } from '../lib/usePhotos';
-import { Icon, PhotoImage } from './ui';
+import { useAlbumViewer, usePhotos } from '../lib/usePhotos';
+import { facing } from '../lib/vitrine-geometry';
+import { Icon } from './ui';
+import { Vitrine } from './Vitrine';
+import { useVitrinePhoto, VitrineOrbit } from './VitrineOrbit';
+import type { OrbitRotation } from './VitrineOrbit';
 import './TimeMachine.css';
 
 type Entry = Note & { series: Series };
@@ -25,34 +28,28 @@ function matchesDecade(item: Entry, filter: string) {
 
 type Option = { id: string; label: string };
 
-type LargePhoto = { blob: Blob; caption: string; opener: HTMLButtonElement };
-function LargeView({ photo, close }: { photo: LargePhoto; close: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const closeButton = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog) return;
-    if (!dialog.open) dialog.showModal();
-    closeButton.current?.focus();
-    return () => { if (dialog.open) dialog.close(); if (photo.opener.isConnected) photo.opener.focus({ preventScroll: true }); };
-  }, [photo]);
-  return <dialog ref={ref} aria-labelledby="tm-large-title" className="tm-dialog" onCancel={event => { event.preventDefault(); close(); }}>
-    <div className="tm-dialog-top"><h2 id="tm-large-title">{photo.caption}</h2><button ref={closeButton} className="btn secondary" type="button" onClick={close}>Schließen</button></div>
-    <div className="tm-dialog-image"><PhotoImage blob={photo.blob} alt={photo.caption}/></div>
-  </dialog>;
-}
-function CompareCard({ item, other, position, groups, side, change, enlarge }: {
-  item?: Entry; other: string; position: 0 | 1; groups: [number | undefined, Option[]][]; side: Side;
-  change: (id: string) => void; enlarge: (photo: LargePhoto) => void;
+type Exhibit = { item: Entry; side: Side; opener: HTMLElement };
+
+function CompareCard({ item, other, position, groups, rotation, rotate, change, open }: {
+  item?: Entry; other: string; position: 0 | 1; groups: [number | undefined, Option[]][];
+  rotation: OrbitRotation; rotate: (rotation: OrbitRotation) => void;
+  change: (id: string) => void; open: (exhibit: Exhibit) => void;
 }) {
   const viewer = useAlbumViewer();
+  const orbitId = useId();
   const { photos, error, retry } = usePhotos(item?.id);
-  const [broken, setBroken] = useState<Blob>();
-  const blob = photos?.[side];
-  const caption = item ? `${sides[side]} · ${title(item)} · ${dateLabel(item.year)}${item.serial ? ` · ${item.serial}` : ''}` : '';
-  const busy = Boolean(item && photos === undefined && !error);
-  const failed = Boolean(error || (blob && blob === broken));
+  const front = useVitrinePhoto(photos?.front);
+  const back = useVitrinePhoto(photos?.back);
+  const busy = Boolean(item && !error && (photos === undefined || front === undefined || back === undefined));
+  const canOrbit = !error && front && back && typeof CSS !== 'undefined' && CSS.supports('transform-style', 'preserve-3d');
+  const side = facing(rotation.yaw);
+  // A single available photo stays visible even if the other model turns away from it.
+  const visibleSide = front && !back ? 'front' : back && !front ? 'back' : side;
+  const photo = visibleSide === 'front' ? front : back;
+  const failed = Boolean(error || (!busy && !photo && (photos?.front || photos?.back)));
   const label = positions[position];
+  const openLabel = `${label} in der Vitrine öffnen`;
+  const openNote = (opener: HTMLElement) => { if (item) open({ item, side: visibleSide, opener }); };
   return <article className="tm-specimen" aria-label={label}>
     <label className="tm-choose"><span><b>{label}</b></span>
       <select aria-label={label} value={item?.id ?? ''} onChange={event => change(event.target.value)}>
@@ -62,18 +59,28 @@ function CompareCard({ item, other, position, groups, side, change, enlarge }: {
         </optgroup>)}
       </select>
     </label>
-    <div className="tm-picture" aria-busy={busy}>
-      {item && blob && !failed ? <button type="button" className="tm-photo-button" aria-label={`${sides[side]} von ${label} vergrößern`}
-        onErrorCapture={() => setBroken(blob)} onClick={event => enlarge({ blob, caption, opener: event.currentTarget })}>
-        <PhotoImage blob={blob} alt={caption}/><span className="tm-enlarge"><Icon name="search" size={14}/><span>Vergrößern</span></span>
+    <div className={`tm-picture${canOrbit ? ' is-orbit' : ''}`} aria-busy={busy}>
+      {item && canOrbit && front && back ? <>
+        <VitrineOrbit key={item.id} id={orbitId} front={front} back={back}
+          comparison={{ rotation, onRotate: rotate, onOpen: openNote, openLabel }} />
+        <span className="tm-orbit-open tm-enlarge" aria-hidden="true"><Icon name="search" size={14}/> Vitrine öffnen</span>
+      </> : item && photo && !busy && !failed ? <button type="button" className="tm-photo-button" aria-label={openLabel}
+        aria-haspopup="dialog" onClick={event => openNote(event.currentTarget)}>
+        <img src={photo.url} alt={sides[visibleSide]} draggable={false}/><span className="tm-enlarge"><Icon name="search" size={14}/> Vitrine öffnen</span>
       </button> : <div className="tm-placeholder">
         <Icon name="image" size={23}/>
-        {!item ? <span>Noch kein Schein gewählt</span> : busy ? <span role="status">Foto wird geladen …</span> : failed ? <><span>Foto konnte nicht geladen werden.</span><button className="tm-retry" type="button" onClick={() => { setBroken(undefined); retry(); }} title={error || undefined}>Erneut versuchen</button></> : <span>Keine {sides[side]} hinterlegt</span>}
+        {!item ? <span>Noch kein Schein gewählt</span> : busy ? <span role="status">Fotos werden geladen …</span>
+          : <><span>{failed ? 'Fotos konnten nicht geladen werden.' : 'Keine Fotos hinterlegt'}</span>
+            <div className="tm-placeholder-actions">
+              {failed && <button className="tm-retry" type="button" onClick={retry}>Erneut versuchen</button>}
+              <button className="tm-retry" type="button" aria-label={openLabel} aria-haspopup="dialog"
+                onClick={event => openNote(event.currentTarget)}>Vitrine öffnen</button>
+            </div></>}
       </div>}
     </div>
     {item && <div className="tm-specimen-meta"><div className="tm-specimen-title"><strong>{title(item)}</strong><span>{dateLabel(item.year)}</span></div>
       <p>{item.series.country} · {item.series.name}{item.serial && ` · ${item.serial}`}</p>
-      {item[`${side}Motif`] && <p className="tm-motif">{item[`${side}Motif`]}</p>}
+      {item[`${visibleSide}Motif`] && <p className="tm-motif">{item[`${visibleSide}Motif`]}</p>}
       {!viewer && <Link className="tm-text-link" to={`/schein/${encodeURIComponent(item.id)}`}>Schein bearbeiten <span aria-hidden="true">↗</span></Link>}
     </div>}
   </article>;
@@ -94,9 +101,10 @@ export function TimeMachine({ series, notes }: { series: Series[]; notes: Note[]
   const [period, setPeriod] = useState(seededDecade);
   const [query, setQuery] = useState('');
   const [descending, setDescending] = useState(false);
-  const [side, setSide] = useState<Side>('front');
+  const [rotation, setRotation] = useState<OrbitRotation>({ yaw: 0, pitch: 0 });
+  const side = facing(rotation.yaw);
   const [painted, setPainted] = useState(pageSize);
-  const [photo, setPhoto] = useState<LargePhoto>();
+  const [exhibit, setExhibit] = useState<Exhibit>();
   const compare = useRef<HTMLElement>(null);
   const matches = useMemo(() => entries.filter(item => !country || labelKey(item.series.country) === country), [entries, country]);
   const decades = useMemo(() => [...new Set(matches.flatMap(item => { const decade = decadeOf(item.year); return decade === undefined ? [] : [decade]; }))].sort((a, b) => a - b), [matches]);
@@ -160,17 +168,18 @@ export function TimeMachine({ series, notes }: { series: Series[]; notes: Note[]
         </header>
         <div className="tm-actions">
           <div className="tm-side-switch" role="group" aria-label="Ansicht für beide Banknoten">
-            <button type="button" aria-pressed={side === 'front'} onClick={() => setSide('front')}>Vorderseite</button>
-            <button type="button" aria-pressed={side === 'back'} onClick={() => setSide('back')}>Rückseite</button>
+            <button type="button" aria-pressed={side === 'front'} onClick={() => setRotation({ yaw: 0, pitch: 0 })}>Vorderseite</button>
+            <button type="button" aria-pressed={side === 'back'} onClick={() => setRotation({ yaw: 180, pitch: 0 })}>Rückseite</button>
           </div>
           <div className="tm-quick-actions">
             {left && right && <button className="tm-action" type="button" onClick={() => setSelection([right.id, left.id])}><span aria-hidden="true">⇆</span> Tauschen</button>}
             {visible.filter(item => printYear(item.year) !== undefined).length > 1 && <button className="tm-action" type="button" onClick={() => setSelection(edgePair(visible))}>Ältester &amp; jüngster</button>}
           </div>
         </div>
+        <p className="tm-compare-hint">3D-Modelle drehen sich beim Ziehen gemeinsam. Ein Klick oder Tipp öffnet die Vitrine.</p>
         <div className="tm-specimens">
-          <CompareCard position={0} item={left} other={actual[1]} groups={compareOptions} side={side} change={id => change(0, id)} enlarge={setPhoto}/>
-          <CompareCard position={1} item={right} other={actual[0]} groups={compareOptions} side={side} change={id => change(1, id)} enlarge={setPhoto}/>
+          <CompareCard position={0} item={left} other={actual[1]} groups={compareOptions} rotation={rotation} rotate={setRotation} change={id => change(0, id)} open={setExhibit}/>
+          <CompareCard position={1} item={right} other={actual[0]} groups={compareOptions} rotation={rotation} rotate={setRotation} change={id => change(1, id)} open={setExhibit}/>
         </div>
         {entries.length === 1 && <p className="tm-after-compare">Du hast bisher einen Schein. {!viewer && <Link className="tm-text-link" to="/neu">Zweiten Schein hinzufügen</Link>}</p>}
       </section>
@@ -206,6 +215,8 @@ export function TimeMachine({ series, notes }: { series: Series[]; notes: Note[]
         {visible.length > painted && <button type="button" className="btn secondary" onClick={() => setPainted(n => n + pageSize)}>Mehr Scheine anzeigen</button>}
       </section>
     </>}
-    {photo && <LargeView photo={photo} close={() => setPhoto(undefined)}/>}
+    {exhibit && <Vitrine key={exhibit.item.id} series={exhibit.item.series}
+      notes={notes.filter(note => note.seriesId === exhibit.item.seriesId)} startId={exhibit.item.id} startSide={exhibit.side}
+      close={() => { setExhibit(undefined); if (exhibit.opener.isConnected) exhibit.opener.focus({ preventScroll: true }); }} />}
   </div>;
 }

@@ -52,11 +52,20 @@ type Gesture = { kind: 'drag'; previous: Point; active: boolean } |
   { kind: 'pinch'; start: Pose; center: Point; from: Point; distance: number };
 
 export type OrbitControls = { turn: () => void };
+export type OrbitRotation = Pick<Pose, 'yaw' | 'pitch'>;
+type ComparisonInteraction = {
+  rotation: OrbitRotation;
+  onRotate: (rotation: OrbitRotation) => void;
+  onOpen: (opener: HTMLDivElement) => void;
+  openLabel: string;
+};
 
-export function VitrineOrbit({ id, front, back, initialSide, onSide, controls }: {
-  id: string; front: VitrinePhoto; back: VitrinePhoto; initialSide: Side; onSide: (side: Side) => void;
-  controls: Ref<OrbitControls>;
+export function VitrineOrbit({ id, front, back, initialSide = 'front', onSide, controls, comparison }: {
+  id: string; front: VitrinePhoto; back: VitrinePhoto; initialSide?: Side; onSide?: (side: Side) => void;
+  controls?: Ref<OrbitControls>; comparison?: ComparisonInteraction;
 }) {
+  const rotation = comparison?.rotation;
+  const onRotate = comparison?.onRotate;
   const [pose, setPose] = useState<Pose>(() => ({ yaw: initialSide === 'back' ? 180 : 0, pitch: 0, zoom: 1, x: 0, y: 0 }));
   const [scene, setScene] = useState(emptyScene);
   const [grabbing, setGrabbing] = useState(false);
@@ -67,8 +76,10 @@ export function VitrineOrbit({ id, front, back, initialSide, onSide, controls }:
   const animation = useRef(0);
   const pointers = useRef(new Map<number, Point>());
   const gesture = useRef<Gesture | null>(null);
+  const suppressClick = useRef(false);
   const helpId = useId();
-  const side = facing(pose.yaw);
+  const { yaw, pitch } = rotation ?? pose;
+  const side = facing(yaw);
   const zoomPercent = Math.round(pose.zoom * 100);
 
   useLayoutEffect(() => {
@@ -98,18 +109,28 @@ export function VitrineOrbit({ id, front, back, initialSide, onSide, controls }:
   }, []);
   useEffect(() => () => cancelAnimationFrame(animation.current), []);
 
+  // The comparison owns the angles; mirror them for the next pointer/key event
+  // without emitting another update from the passive model.
+  useLayoutEffect(() => {
+    if (rotation) position.current = { ...position.current, ...rotation };
+  }, [rotation]);
+
   const update = useCallback((next: Pose) => {
     const before = facing(position.current.yaw);
     const value = constrainPose(next, dimensions.current);
     position.current = value;
-    setPose(value);
-    const after = facing(value.yaw);
-    if (before !== after) onSide(after);
-  }, [onSide]);
+    if (onRotate) {
+      onRotate({ yaw: value.yaw, pitch: value.pitch });
+    } else {
+      setPose(value);
+      const after = facing(value.yaw);
+      if (before !== after) onSide?.(after);
+    }
+  }, [onRotate, onSide]);
 
   useEffect(() => {
     const el = handle.current;
-    if (!el) return;
+    if (!el || onRotate) return;
     function wheel(event: WheelEvent) {
       // Keep browser zoom shortcuts and horizontal gestures available.
       if (!el || !event.cancelable || event.ctrlKey || event.metaKey || event.altKey ||
@@ -126,7 +147,7 @@ export function VitrineOrbit({ id, front, back, initialSide, onSide, controls }:
     }
     el.addEventListener('wheel', wheel, { passive: false });
     return () => el.removeEventListener('wheel', wheel);
-  }, [update]);
+  }, [onRotate, update]);
   function rotateTo(yaw: number, pitch: number, duration: number) {
     cancelAnimationFrame(animation.current);
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -146,7 +167,7 @@ export function VitrineOrbit({ id, front, back, initialSide, onSide, controls }:
   function turn() {
     if (!pointers.current.size) rotateTo(nextTurn(position.current.yaw), 0, 470);
   }
-  useImperativeHandle(controls, () => ({ turn }));
+  useImperativeHandle(controls ?? null, () => ({ turn }));
   function zoom(delta: -1 | 1 | 'reset') {
     if (pointers.current.size) return;
     const current = position.current;
@@ -175,6 +196,7 @@ export function VitrineOrbit({ id, front, back, initialSide, onSide, controls }:
     const count = pointers.current.size;
     if (event.button !== 0 || count >= 2 || (count && event.pointerType !== 'touch')) return;
     cancelAnimationFrame(animation.current);
+    suppressClick.current = count > 0;
     event.currentTarget.setPointerCapture(event.pointerId);
     pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
     rebase(event.currentTarget.getBoundingClientRect());
@@ -185,6 +207,7 @@ export function VitrineOrbit({ id, front, back, initialSide, onSide, controls }:
     const point = { x: event.clientX, y: event.clientY };
     pointers.current.set(event.pointerId, point);
     if (active.kind === 'pinch') {
+      if (comparison) return; // Zoom belongs to the individual Vitrine.
       const [a, b] = pointers.current.values();
       if (!a || !b) return;
       const mid = midpoint(a, b);
@@ -196,6 +219,7 @@ export function VitrineOrbit({ id, front, back, initialSide, onSide, controls }:
     if (!active.active) {
       if (Math.hypot(dx, dy) < 4) return;
       active.active = true;
+      suppressClick.current = true;
       setGrabbing(true);
     }
     active.previous = point;
@@ -208,13 +232,31 @@ export function VitrineOrbit({ id, front, back, initialSide, onSide, controls }:
     }
   }
   function end(event: PointerEvent<HTMLDivElement>) {
-    if (pointers.current.delete(event.pointerId)) rebase(event.currentTarget.getBoundingClientRect());
+    if (!pointers.current.delete(event.pointerId)) return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    if (comparison) {
+      const active = gesture.current;
+      const { clientX, clientY } = event;
+      if (event.type !== 'pointerup' || clientX < bounds.left || clientX >= bounds.right ||
+        clientY < bounds.top || clientY >= bounds.bottom || (active?.kind === 'drag' &&
+          Math.hypot(clientX - active.previous.x, clientY - active.previous.y) >= 4)) suppressClick.current = true;
+      // Touch browsers may suppress the synthetic click shortly after a drag or scroll.
+      if (event.pointerType === 'touch' && !pointers.current.size && !suppressClick.current) {
+        suppressClick.current = true;
+        comparison.onOpen(event.currentTarget);
+      }
+    }
+    rebase(bounds);
   }
   function keys(event: KeyboardEvent<HTMLDivElement>) {
     if (event.altKey || event.metaKey || event.ctrlKey || pointers.current.size) return;
+    if (comparison && ['+', '-', '0'].includes(event.key)) return;
     if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter', ' ', '+', '-', '0'].includes(event.key)) return;
     event.preventDefault(); event.stopPropagation();
-    if (event.key === 'Enter' || event.key === ' ') turn();
+    if (event.key === 'Enter' || event.key === ' ') {
+      if (!comparison) turn();
+      else if (!event.repeat) comparison.onOpen(event.currentTarget);
+    }
     else if (event.key === '+') zoom(1);
     else if (event.key === '-') zoom(-1);
     else if (event.key === '0') zoom('reset');
@@ -230,14 +272,18 @@ export function VitrineOrbit({ id, front, back, initialSide, onSide, controls }:
   }
   const artwork = {
     '--note-ratio': front.width / front.height,
-    transform: `translate(${pose.x}px, ${pose.y}px) scale(${pose.zoom}) perspective(${perspective(scene)}px) rotateX(${pose.pitch}deg) rotateY(${pose.yaw}deg)`,
+    transform: `translate(${pose.x}px, ${pose.y}px) scale(${pose.zoom}) perspective(${perspective(scene)}px) rotateX(${pitch}deg) rotateY(${yaw}deg)`,
   } as CSSProperties;
   const faceName = side === 'front' ? 'Vorderseite' : 'Rückseite';
 
   return <div id={id} className="vitrine-orbit" role="group" aria-label="Drehbarer Schein">
     <div className="vitrine-orbit-window">
-      <div ref={handle} className={`vitrine-orbit-handle${grabbing ? ' is-grabbing' : ''}`} role="group" tabIndex={0}
-        aria-label={`3D-Schein: ${faceName}`} aria-describedby={helpId} onKeyDown={keys}
+      <div ref={handle} className={`vitrine-orbit-handle${grabbing ? ' is-grabbing' : ''}`}
+        role={comparison ? 'button' : 'group'} tabIndex={0} aria-haspopup={comparison ? 'dialog' : undefined}
+        aria-label={comparison?.openLabel ?? `3D-Schein: ${faceName}`} aria-describedby={helpId} onKeyDown={keys}
+        onClick={comparison ? event => {
+          if (event.detail === 0 || !suppressClick.current) comparison.onOpen(event.currentTarget);
+        } : undefined}
         onPointerDown={down} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}>
         <div ref={paper} className="vitrine-orbit-rotor" data-facing={side} aria-hidden="true" style={artwork}>
           <div className="vitrine-orbit-face is-front"><img src={front.url} alt="" draggable={false} /></div>
@@ -247,7 +293,9 @@ export function VitrineOrbit({ id, front, back, initialSide, onSide, controls }:
         </div>
       </div>
     </div>
-    <p id={helpId} className="vitrine-orbit-help">Ziehen oder Pfeiltasten: drehen. Mausrad, zwei Finger oder Plus und Minus: zoomen. Beim Zoomen mit zwei Fingern oder mit Umschalt und Ziehen beziehungsweise den Pfeiltasten verschieben. Null: Zoom zurücksetzen. Eingabetaste: wenden.</p>
+    <p id={helpId} className="vitrine-orbit-help">{comparison
+      ? 'Ziehen oder Pfeiltasten: beide Modelle drehen. Klicken, tippen oder Eingabetaste: Vitrine öffnen.'
+      : 'Ziehen oder Pfeiltasten: drehen. Mausrad, zwei Finger oder Plus und Minus: zoomen. Beim Zoomen mit zwei Fingern oder mit Umschalt und Ziehen beziehungsweise den Pfeiltasten verschieben. Null: Zoom zurücksetzen. Eingabetaste: wenden.'}</p>
     {zoomPercent !== 100 && <span className="vitrine-orbit-percent" aria-hidden="true">{zoomPercent} %</span>}
   </div>;
 }

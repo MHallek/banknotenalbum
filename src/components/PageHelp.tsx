@@ -22,7 +22,7 @@ const catalog: Help = { title: 'Weltkatalog', items: [
   ['Umfang und Grenzen', `${number.format(catalogTotals.areas)} Länder und Ausgabegebiete, ${number.format(catalogTotals.entries)} Serien und Ausgaben. „Teilauswahl“ bedeutet, dass nicht alle Werte erfasst sind. „Mehrere Ausgaben“ bündelt Werte, die keiner einzelnen Serie zugeordnet sind. Historische Varianten und Notgeld sind nicht vollständig erfasst. Der Katalog ist kein Nachweis der heutigen Gültigkeit.`],
 ] };
 const time: Help = { title: 'Zeitmaschine', items: [
-  ['Vergleichen', 'Wähle zwei gesammelte Scheine. Ein dritter ersetzt den Schein rechts. Der Seitenwechsel gilt für beide Fotos. Tippe auf ein Foto, um es zu vergrößern.'],
+  ['Vergleichen', 'Wähle zwei gesammelte Scheine. Ein dritter ersetzt den Schein rechts. Sind Vorder- und Rückseite vorhanden, erscheint der Schein in 3D. Ziehe an einem Schein oder nutze die Pfeiltasten: Beide 3D-Modelle drehen sich parallel. Ein Klick oder Tipp öffnet den jeweiligen Schein in der Vitrine.'],
   ['Chronik', 'Die Chronik nutzt das eingetragene Druckjahr, nicht das Kauf- oder Ausgabejahr. Auch Scheine ohne Druckjahr lassen sich vergleichen.'],
 ] };
 const statistics: Help = { title: 'Statistik', items: [

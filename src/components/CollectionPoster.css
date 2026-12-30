@@ -1,14 +1,19 @@
-/* Wide poster with breathing room inside the album shell. */
+/* Align the frame with the album's filter and collection columns. */
 .note-poster {
-  --poster-gutter: clamp(16px, 4vw, 64px);
-  margin-inline: calc(50% - 50vw + var(--poster-gutter));
+  min-width: 0;
   margin-block: clamp(30px, 4vw, 54px) 0;
+  padding: var(--ba-card-padding);
+  border: 1px solid var(--line);
+  border-radius: var(--ba-card-radius);
+  background: var(--panel);
+  box-shadow: 0 2px 8px rgb(20 40 32 / .05);
+  overflow: clip;
   position: relative;
   isolation: isolate;
 }
 .note-poster-bar { display:flex; align-items:center; justify-content:flex-start; gap:5px clamp(8px, 1.5vw, 16px); flex-wrap:wrap; margin-bottom:clamp(14px, 2vw, 22px); }
 .note-poster-bar h2 { margin:0; color:var(--ink); font-size:var(--ba-body); letter-spacing:-.023em; font-weight:730; }
-.note-poster-actions { display:flex; align-items:center; gap:5px; min-width:0; }
+.note-poster-actions { display:flex; flex-wrap:wrap; align-items:center; gap:5px; min-width:0; }
 .note-poster-order { position:relative; display:inline-flex; align-items:center; }
 .note-poster-order svg { position:absolute; right:8px; pointer-events:none; color:var(--muted); }
 .note-poster :is(.note-poster-order select, .note-poster-control, .note-poster-more) {

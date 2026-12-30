@@ -58,7 +58,6 @@ function NoteCard({ note, currency, open }: { note: Note; currency: string; open
     </span>
     <span className="note-body">
       <span className="note-value"><strong>{formatDenomination(note.denomination)}</strong></span>
-      <span className="chip is-owned album-owned-check" aria-hidden="true"><Icon name="check" size={15} /></span>
       {(note.year || note.frontMotif || note.backMotif) && <span className="note-detail">
         {[note.year, note.frontMotif || note.backMotif].filter(Boolean).join(' · ')}
       </span>}
