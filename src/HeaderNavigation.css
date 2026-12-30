@@ -15,8 +15,7 @@
   }
   .redesigned-topbar nav.site-nav > a { min-height:44px; padding-inline:10px; }
   .redesigned-topbar nav.site-nav > .header-desktop-link,
-  .redesigned-topbar .header-menu-panel .account-menu,
-  .redesigned-topbar .header-desktop-add { display:none; }
+  .redesigned-topbar .header-menu-panel .topbar-tools { display:none; }
   .redesigned-topbar .header-overflow { display:flex; align-items:center; gap:2px; }
   .redesigned-topbar .header-mobile-add { display:grid; place-items:center; }
   .redesigned-topbar .header-mobile-add .btn.site-add.site-add-compact { width:44px; height:44px; }
@@ -36,7 +35,6 @@
   .redesigned-topbar .header-menu-panel[data-open="true"],
   .redesigned-topbar .header-menu-panel .header-menu-links,
   .redesigned-topbar .header-menu-panel .header-menu-account { display:block; }
-  .redesigned-topbar .header-menu-panel .topbar-tools { justify-content:flex-start; padding-inline:6px; }
   .redesigned-topbar .header-menu-account { border-top:1px solid var(--line); margin-top:4px; padding-top:4px; }
   .redesigned-topbar .header-menu-panel :is(.header-menu-links,.header-menu-account) > a {
     display:flex; align-items:center; min-height:44px; padding:6px 10px; border-radius:8px;

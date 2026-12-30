@@ -23,7 +23,6 @@ import './HeaderNavigation.css';
 import { Feedback } from './components/Feedback';
 import { Statistics, StatisticsStatus } from './components/Statistics';
 import { BackLink, ErrorMessage, Icon, PageTitle } from './components/ui';
-import { PageHelp, helpFor } from './components/PageHelp';
 import { errorText, flushDrafts, onAlbumChange, readAlbum } from './lib/db';
 import { localCopy, offlineEvent, offlineOwner, queued } from './lib/offline-store';
 import type { OfflineChange } from './lib/offline-store';
@@ -41,6 +40,21 @@ const Admin = lazy(() => import('./components/Admin'));
 const secondaryNavigation = [
   ['/katalog', 'Weltkatalog'], ['/zeitmaschine', 'Zeitmaschine'], ['/statistik', 'Statistik'],
 ] as const;
+
+// Keep the existing accessible page headings independent of the navigation.
+function sectionHeading(pathname: string) {
+  const path = pathname.replace(/\/+$/u, '').toLowerCase() || '/';
+  if (path === '/') return 'Album';
+  if (path === '/karte') return 'Karte';
+  const secondary = secondaryNavigation.find(([route]) => route === path);
+  if (secondary && path !== '/statistik') return secondary[1];
+  if (path === '/backup') return 'Backup';
+  if (path === '/feedback') return 'Feedback';
+  if (path === '/neu') return 'Schein hinzufügen';
+  if (path === '/serie/neu') return 'Neue Serie';
+  if (/^\/schein\/[^/]+$/u.test(path)) return 'Schein bearbeiten';
+  if (/^\/serie\/[^/]+$/u.test(path)) return 'Serie bearbeiten';
+}
 
 function AlbumHeader({ albumHref, readerPath, section, navigationKey, showAdd, mobileAccount, children }: {
   albumHref: string; readerPath?: string; section: string; navigationKey: string; showAdd: boolean;
@@ -79,7 +93,7 @@ function AlbumHeader({ albumHref, readerPath, section, navigationKey, showAdd, m
       {secondaryNavigation.map(([path, label]) => <NavLink key={path} className="header-desktop-link" to={`${prefix}${path}`}>{label}</NavLink>)}
     </nav>
     <div className="header-overflow" ref={overflow} onKeyDown={event => {
-      // Help and Add render portaled dialogs: Escape belongs to the dialog first.
+      // Add renders a portaled dialog: Escape belongs to the dialog first.
       if (open && event.key === 'Escape' && event.target instanceof Node && event.currentTarget.contains(event.target)) {
         event.preventDefault(); close();
       }
@@ -161,7 +175,7 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
   const readerPath = reader?.pathnameBase;
   const section = readerPath ? pathname.slice(readerPath.length).replace(/\/+$/, '') || '/' : pathname;
   const albumHref = readerPath ? (section === '/' && pathname.endsWith('/') ? `${readerPath}/` : readerPath) : '/';
-  const help = readerPath ? undefined : helpFor(pathname);
+  const heading = readerPath ? undefined : sectionHeading(pathname);
   const standalone = pathname === '/profil' || pathname === '/anmelden' || /^\/verwaltung(?:\/|$)/.test(pathname);
   const main = useRef<HTMLElement>(null);
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
@@ -250,7 +264,6 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
     <a className="skip-to-content" href="#inhalt" onClick={event => { event.preventDefault(); main.current?.focus(); }}>Zum Inhalt</a>
     <AlbumHeader showAdd={showAdd} albumHref={albumHref} readerPath={readerPath} section={section} navigationKey={navigationKey}
       mobileAccount={readerPath ? undefined : { profile, leaving, logout: () => void logout() }}>
-      {data && help && <PageHelp pathname={pathname} info={help} />}
       {showAdd && <div className="header-desktop-add"><AddEntry /></div>}
       {!readerPath && <AccountMenu key={pathname} profile={profile} avatarValue={session.user.user_metadata?.[avatarMetadataKey]} leaving={leaving} logout={() => void logout()} />}
     </AlbumHeader>
@@ -263,7 +276,7 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
       </div>}
       {!standalone && pathname !== '/' && pathname !== '/statistik' && !data && busy && <p role="status" className="panel content-panel">Dein Album wird geladen …</p>}
       {!data && pathname === '/statistik' && <StatisticsStatus error={!!failure} retry={() => setReload(value => value + 1)} />}
-      {data && help && pathname !== '/statistik' && <h1 className="sr-only">{help.title}</h1>}
+      {data && heading && <h1 className="sr-only">{heading}</h1>}
       {!data && pathname === '/' && <AlbumStatus error={Boolean(failure)} offline={offline} retry={() => setReload(value => value + 1)} />}
       <PhotoRevision.Provider value={data ? (offline ? -(data.revision + 1) : data.revision) : 0}><Routes>
         {data && <>

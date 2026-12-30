@@ -144,20 +144,6 @@ progress::-moz-progress-bar { background:linear-gradient(90deg,#58c0a8,#99e5d2);
   background: rgb(147 173 205 / .10); color: var(--ink);
 }
 .topbar-tools { justify-self: end; display:flex; align-items:center; gap:8px; }
-.page-help-button { display:grid; place-items:center; width:44px; height:44px; flex:none; border-radius:12px; color:var(--ink); }
-.page-help-button span { width:20px; height:20px; border-radius:50%; border:1px solid var(--muted); font-family:var(--ba-font); font-size:var(--ba-small); font-weight:750; line-height:18px; }
-.page-help-button:hover { background:rgb(147 173 205 / .13); }
-.page-help-button:focus-visible { outline:2px solid var(--aqua); outline-offset:2px; }
-.page-help-dialog { box-sizing:border-box; padding:0; position:fixed; inset:0; margin:auto; width:min(100% - 24px, 560px); max-height:min(85dvh, 680px); color:var(--ink); background:var(--panel); border:1px solid var(--line); border-radius:18px; overflow:auto; }
-.page-help-dialog:not([open]) { display:none; }
-.page-help-dialog::backdrop { background:rgb(3 8 16 / .86); backdrop-filter:blur(3px); }
-.page-help-content { padding:clamp(18px, 4vw, 26px); }
-.page-help-content header { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:16px; }
-.page-help-content h2 { font-size:var(--ba-heading); }
-.page-help-content dl { display:grid; gap:14px; margin:0; }
-.page-help-content dl > div { border-top:1px solid var(--line); padding-top:10px; }
-.page-help-content dt { font-weight:750; margin:0 0 3px; }
-.page-help-content dd { color:var(--muted); line-height:1.55; margin:0; }
 .app-main { padding-top:clamp(14px, 2.2vw, 26px); }
 .album-page-actions, .compact-tools { display:flex; justify-content:flex-end; margin-bottom:12px; }
 .app-main-atlas { width:min(1680px, calc(100% - 2 * clamp(24px, 4vw, 72px))); }
@@ -183,5 +169,5 @@ progress::-moz-progress-bar { background:linear-gradient(90deg,#58c0a8,#99e5d2);
   .redesigned-topbar .brand-icon { width:30px; height:30px; }
 }
 
-body:has(.page-help-dialog[open], .bank-profile[open]) { overflow:hidden; }
+body:has(.bank-profile[open]) { overflow:hidden; }
 .auth-title { margin:0 0 5px; font-size:var(--ba-heading); }

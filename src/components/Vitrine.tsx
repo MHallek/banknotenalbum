@@ -223,6 +223,7 @@ export function Vitrine({ notes, startId, startSide, series, tour, close }: Vitr
         <button type="button" className="btn quiet compact" onClick={dismiss}>Schließen</button>
       </div>
     </div> : <>
+      <div className="vitrine-ambient" aria-hidden="true" />
       <header className="vitrine-header">
         <div>
           <p className="vitrine-kicker"><Icon name="album" size={17} /> {tour ? 'Bilderwand-Rundgang' : 'Sammlervitrine'}</p>
