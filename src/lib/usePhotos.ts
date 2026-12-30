@@ -24,17 +24,30 @@ export function usePhotos(noteId?: string) {
   return { photos: matching?.photos, error: matching?.error ?? '', retry: () => setAttempt(value => value + 1) };
 }
 
+// All thumbnails use the same viewport and preload distance. Observe them together.
+const thumbnails = new Map<Element, () => void>();
+let thumbnailObserver: IntersectionObserver | undefined;
+
 export function useThumbnail() {
   const ref = useRef<HTMLButtonElement>(null);
   const [visible, setVisible] = useState(false);
   useEffect(() => {
-    if (!ref.current) return;
+    const target = ref.current;
+    if (!target) return;
     if (!window.IntersectionObserver) { setVisible(true); return; }
-    const observer = new IntersectionObserver(entries => {
-      if (entries.some(entry => entry.isIntersecting)) { setVisible(true); observer.disconnect(); }
+    const observer = thumbnailObserver ??= new IntersectionObserver((entries, source) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const reveal = thumbnails.get(entry.target);
+        if (!reveal) continue;
+        thumbnails.delete(entry.target);
+        source.unobserve(entry.target);
+        reveal();
+      }
     }, { rootMargin: '180px' });
-    observer.observe(ref.current);
-    return () => observer.disconnect();
+    thumbnails.set(target, () => setVisible(true));
+    observer.observe(target);
+    return () => { thumbnails.delete(target); observer.unobserve(target); };
   }, []);
   return { ref, visible };
 }

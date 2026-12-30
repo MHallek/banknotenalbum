@@ -1,5 +1,5 @@
 import { appUpdateModalOpen, withAppUpdateBlock } from './lib/app-update-guard';
-import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Component, lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import type { ReactNode } from 'react';
 import { Link, matchPath, Navigate, NavLink, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -9,7 +9,7 @@ import { Album, AlbumStatus } from './components/Album';
 import { AlbumTrash } from './components/AlbumTrash';
 import { Atlas } from './components/Atlas';
 import { AuthGate } from './components/AuthGate';
-import { AccountMenu, Profile } from './components/Profile';
+import { AccountMenu, AccountMenuLinks, Profile } from './components/Profile';
 import { avatarMetadataKey } from './components/AccountAvatar';
 import { signOutAndClearDevice } from './lib/account';
 import type { Profile as AccountProfile } from './lib/account';
@@ -37,6 +37,72 @@ import { catalogById, catalogCollectionIndex, matchingCatalogSeries } from './li
 import type { LiveSeries, Note, Series } from './lib/model';
 
 const Admin = lazy(() => import('./components/Admin'));
+
+const secondaryNavigation = [
+  ['/katalog', 'Weltkatalog'], ['/zeitmaschine', 'Zeitmaschine'], ['/statistik', 'Statistik'],
+] as const;
+
+function AlbumHeader({ albumHref, readerPath, section, navigationKey, mobileAccount, children }: {
+  albumHref: string; readerPath?: string; section: string; navigationKey: string;
+  mobileAccount?: { profile: AccountProfile; leaving: boolean; logout: () => void }; children: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  const overflow = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const prefix = readerPath ?? '';
+  const secondaryActive = secondaryNavigation.some(([path]) => section === path || section.startsWith(`${path}/`));
+  useEffect(() => { setOpen(false); }, [navigationKey]);
+  useEffect(() => {
+    if (!open) return;
+    const mobile = window.matchMedia('(max-width: 740px)');
+    const closeOnDesktop = () => { if (!mobile.matches) setOpen(false); };
+    const dismiss = (event: PointerEvent) => {
+      const target = event.target;
+      if (target instanceof Element && !overflow.current?.contains(target) && !target.closest('dialog[open]')) setOpen(false);
+    };
+    mobile.addEventListener('change', closeOnDesktop);
+    document.addEventListener('pointerdown', dismiss, true);
+    return () => {
+      mobile.removeEventListener('change', closeOnDesktop);
+      document.removeEventListener('pointerdown', dismiss, true);
+    };
+  }, [open]);
+  const close = () => { setOpen(false); trigger.current?.focus(); };
+  return <header className="topbar redesigned-topbar"><div className="shell-width topbar-body">
+    <Link to={albumHref} className="brand" aria-label="Banknotenalbum – zum Album">
+      <span className="brand-icon"><Icon name="album" size={22} /></span><span className="brand-wordmark">Banknotenalbum</span>
+    </Link>
+    <nav aria-label="Hauptnavigation" className="site-nav">
+      <NavLink to={albumHref} end>Album</NavLink>
+      <NavLink to={`${prefix}/karte`}>Karte</NavLink>
+      {secondaryNavigation.map(([path, label]) => <NavLink key={path} className="header-desktop-link" to={`${prefix}${path}`}>{label}</NavLink>)}
+    </nav>
+    <div className="header-overflow" ref={overflow} onKeyDown={event => {
+      // Help and Add render portaled dialogs: Escape belongs to the dialog first.
+      if (open && event.key === 'Escape' && event.target instanceof Node && event.currentTarget.contains(event.target)) {
+        event.preventDefault(); close();
+      }
+    }} onBlur={event => {
+      const next = event.relatedTarget;
+      if (open && next instanceof Element && !event.currentTarget.contains(next) && !next.closest('dialog[open]')) setOpen(false);
+    }}>
+      <button className={`header-burger${secondaryActive ? ' is-current' : ''}`} ref={trigger} type="button"
+        aria-label="Weitere Navigation" aria-controls={panelId} aria-expanded={open} onClick={() => setOpen(value => !value)}>
+        <svg aria-hidden="true" focusable="false" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+      </button>
+      <div className="header-menu-panel" id={panelId} data-open={open}>
+        <nav className="header-menu-links" aria-label="Weitere Bereiche">
+          {secondaryNavigation.map(([path, label]) => <NavLink key={path} to={`${prefix}${path}`}>{label}</NavLink>)}
+        </nav>
+        <div className="topbar-tools">{children}</div>
+        {mobileAccount && <div className="header-menu-account">
+          <AccountMenuLinks {...mobileAccount} close={close} />
+        </div>}
+      </div>
+    </div>
+  </div></header>;
+}
 
 function NeedsInternet() { return <section className="panel content-panel"><h2>Gerade offline</h2><p>Das geht wieder, sobald Supabase erreichbar ist. Du kannst weiterhin Fotos ansehen und neue Scheine vormerken.</p><Link to="/">Zur Sammlung</Link></section>; }
 
@@ -88,7 +154,7 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
   const [syncIssue,setSyncIssue] = useState(false);
   const [reload, setReload] = useState(0);
   const groups = useMemo(() => data ? groupCollection(collectionSeries(data.series, data.notes), data.notes) : [], [data]);
-  const { pathname } = useLocation();
+  const { pathname, key: navigationKey } = useLocation();
   const navigate = useNavigate();
   const reader = profile.workspace === 'open' && !offline ? matchPath('/verwaltung/sammlung/:id/*', pathname) : null;
   const readerPath = reader?.pathnameBase;
@@ -180,21 +246,12 @@ function PrivateAlbum({ session, profile, refreshProfile }: { session: Session; 
   }
   return <div className={readerPath ? 'app-shell is-collection-reader' : 'app-shell'}>
     <a className="skip-to-content" href="#inhalt" onClick={event => { event.preventDefault(); main.current?.focus(); }}>Zum Inhalt</a>
-    <header className="topbar redesigned-topbar"><div className="shell-width topbar-body">
-      <Link to={albumHref} className="brand"><span className="brand-icon"><Icon name="album" size={22} /></span><span>Banknotenalbum</span></Link>
-      <nav aria-label="Hauptnavigation" className="site-nav">
-        <NavLink to={albumHref} end>Album</NavLink>
-        <NavLink to={`${readerPath ?? ''}/karte`}>Karte</NavLink>
-        <NavLink to={`${readerPath ?? ''}/katalog`}>Weltkatalog</NavLink>
-        <NavLink to={`${readerPath ?? ''}/zeitmaschine`}>Zeitmaschine</NavLink>
-        <NavLink to={`${readerPath ?? ''}/statistik`}>Statistik</NavLink>
-      </nav>
-      <div className="topbar-tools">
-        {data && help && <PageHelp pathname={pathname} info={help} />}
-        {!readerPath && data && !(profile.workspace && pathname.startsWith('/verwaltung')) && <AddEntry />}
-        {!readerPath && <AccountMenu key={pathname} profile={profile} avatarValue={session.user.user_metadata?.[avatarMetadataKey]} leaving={leaving} logout={() => void logout()} />}
-      </div>
-    </div></header>
+    <AlbumHeader albumHref={albumHref} readerPath={readerPath} section={section} navigationKey={navigationKey}
+      mobileAccount={readerPath ? undefined : { profile, leaving, logout: () => void logout() }}>
+      {data && help && <PageHelp pathname={pathname} info={help} />}
+      {!readerPath && data && !(profile.workspace && pathname.startsWith('/verwaltung')) && <AddEntry />}
+      {!readerPath && <AccountMenu key={pathname} profile={profile} avatarValue={session.user.user_metadata?.[avatarMetadataKey]} leaving={leaving} logout={() => void logout()} />}
+    </AlbumHeader>
     <main className={`shell-width app-main${section === '/karte' ? ' app-main-atlas' : ''}`} id="inhalt" ref={main} tabIndex={-1}>
       <AppUpdateNotice leaving={leaving} />
       <ErrorMessage text={logoutError} />

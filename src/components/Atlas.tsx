@@ -1,5 +1,5 @@
 import { useAlbumViewer } from '../lib/usePhotos';
-import { useLayoutEffect, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useLayoutEffect, useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { initialAtlasCamera, albumAreaPath, atlasAreas, atlasMapArea, mapCamera, matchesArea, overview, worldGrid, worldPolys, WORLD_HEIGHT, WORLD_WIDTH } from '../lib/atlas';
@@ -33,6 +33,20 @@ const mapOptions = worldPolys.flatMap(([code]) => {
   return area ? [area] : [];
 }).sort((a, b) => a.label.localeCompare(b.label, 'de'));
 
+// Panning changes the SVG viewBox, not the country paths or their handlers.
+const MapTerritories = memo(function MapTerritories({ byCode, selectedId, peek, deferLeave }: {
+  byCode: ReadonlyMap<string, AtlasArea>; selectedId?: string;
+  peek: (event: PointerEvent<SVGElement>, area: AtlasArea) => void; deferLeave: () => void;
+}) {
+  return worldPolys.map(([code, path]) => {
+    const owned = byCode.get(code);
+    const area = owned ?? atlasMapArea(code);
+    const level = area && area.id === selectedId ? ' atlas-selected' : !owned ? '' : owned.metrics.copies < 4 ? ' atlas-owned atlas-one' : owned.metrics.copies < 10 ? ' atlas-owned atlas-many' : ' atlas-owned atlas-rich';
+    return <path key={code} data-area={area?.id} d={path} className={`atlas-territory${level}${area ? ' is-interactive' : ''}`} fillRule="evenodd"
+      onPointerEnter={area ? event => peek(event, area) : undefined} onPointerLeave={area ? deferLeave : undefined} />;
+  });
+});
+
 function MapStage({ areas, selected, pick }: { areas: AtlasArea[]; selected?: AtlasArea; pick: (area: AtlasArea) => void }) {
   const [camera, setCamera] = useState<Camera>(overview);
   const [hover, setHover] = useState<{ area: AtlasArea; align: 'left' | 'right' } | null>(null);
@@ -57,16 +71,9 @@ function MapStage({ areas, selected, pick }: { areas: AtlasArea[]; selected?: At
     return () => observer.disconnect();
   }, [areas]);
   const leaveTimer = useRef<number | undefined>(undefined);
-  function clearLeave() { window.clearTimeout(leaveTimer.current); }
+  const clearLeave = useCallback(() => { window.clearTimeout(leaveTimer.current); }, []);
   function dismissHover() { clearLeave(); setHover(null); }
-  function deferLeave() { clearLeave(); leaveTimer.current = window.setTimeout(() => setHover(null), 160); }
-  function peek(event: PointerEvent<SVGElement>, area: AtlasArea) {
-    if (event.pointerType !== 'mouse' || gestures.active.current.size || event.buttons) return;
-    const box = map.current?.getBoundingClientRect();
-    if (!box) return;
-    clearLeave();
-    setHover({ area, align: event.clientX > box.left + box.width / 2 ? 'left' : 'right' });
-  }
+  const deferLeave = useCallback(() => { clearLeave(); leaveTimer.current = window.setTimeout(() => setHover(null), 160); }, [clearLeave]);
   useEffect(() => { setHover(null); return () => window.clearTimeout(leaveTimer.current); }, [areas]);
   useEffect(() => {
     if (!hover) return;
@@ -100,17 +107,19 @@ function MapStage({ areas, selected, pick }: { areas: AtlasArea[]; selected?: At
     const area = areas.find(item => item.id === id) ?? mapOptions.find(item => item.id === id);
     if (area) pick(area);
   });
+  const { active } = gestures;
+  const peek = useCallback((event: PointerEvent<SVGElement>, area: AtlasArea) => {
+    if (event.pointerType !== 'mouse' || active.current.size || event.buttons) return;
+    const box = map.current?.getBoundingClientRect();
+    if (!box) return;
+    clearLeave();
+    setHover({ area, align: event.clientX > box.left + box.width / 2 ? 'left' : 'right' });
+  }, [active, clearLeave]);
   return <div className="atlas-stage">
     <div className="atlas-map" ref={map} tabIndex={0} role="region" aria-label="Weltkarte. Pfeiltasten verschieben, Plus und Minus zoomen, Null setzt zurück. Die Gebietsliste bietet die gleichen Einträge." onKeyDown={key}>
       <svg className={camera.zoom > 1 ? 'atlas-svg can-pan' : 'atlas-svg'} viewBox={view} aria-hidden="true" {...gestures.bindings}>
         <path className="atlas-gridline" d={worldGrid}/>
-        {worldPolys.map(([code, path]) => {
-          const owned = byCode.get(code);
-          const area = owned ?? atlasMapArea(code);
-          const level = area && area.id === selected?.id ? ' atlas-selected' : !owned ? '' : owned.metrics.copies < 4 ? ' atlas-owned atlas-one' : owned.metrics.copies < 10 ? ' atlas-owned atlas-many' : ' atlas-owned atlas-rich';
-          return <path key={code} data-area={area?.id} d={path} className={`atlas-territory${level}${area ? ' is-interactive' : ''}`} fillRule="evenodd"
-            onPointerEnter={area ? event => peek(event, area) : undefined} onPointerLeave={area ? deferLeave : undefined} />;
-        })}
+        <MapTerritories byCode={byCode} selectedId={selected?.id} peek={peek} deferLeave={deferLeave} />
         {hoverPath && <g pointerEvents="none" aria-hidden="true"><path key={hover?.area.id} className="atlas-hover-shape" fillRule="evenodd" d={hoverPath} /></g>}
       </svg>
       {hover && <aside className={`atlas-hover-card at-${hover.align}`} aria-hidden="true" onPointerEnter={clearLeave} onPointerLeave={deferLeave}>

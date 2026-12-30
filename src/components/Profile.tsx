@@ -27,13 +27,18 @@ export function AccountMenu({ profile, avatarValue, leaving, logout }: { profile
       event.stopPropagation(); close(); event.currentTarget.querySelector('summary')?.focus();
     }
   }}><summary aria-label="Kontomenü" title="Kontomenü"><AccountAvatar name={name} value={avatarValue} /></summary>
-    <div className="site-menu account-popover"><p className="account-display-name">{name}</p>
-      <Link to="/profil" onClick={close}>Konto</Link>
-      <Link to="/backup" onClick={close}>Backup</Link>
-      <Link to="/papierkorb" onClick={close}>Papierkorb</Link>
-      {profile.workspace && <Link to="/verwaltung" onClick={close}>Administration</Link>}
-      <div className="site-menu-account"><button type="button" disabled={leaving} onClick={() => { close(); logout(); }}>{leaving ? 'Wird abgemeldet …' : 'Abmelden'}</button></div>
-    </div></details>;
+    <div className="site-menu account-popover"><AccountMenuLinks profile={profile} leaving={leaving} logout={logout} close={close} /></div>
+  </details>;
+}
+
+export function AccountMenuLinks({ profile, leaving, logout, close }: { profile: ProfileData; leaving: boolean; logout: () => void; close: () => void }) {
+  return <><p className="account-display-name">{profile.displayName.trim() || 'Mein Konto'}</p>
+    <Link to="/profil" onClick={close}>Konto</Link>
+    <Link to="/backup" onClick={close}>Backup</Link>
+    <Link to="/papierkorb" onClick={close}>Papierkorb</Link>
+    {profile.workspace && <Link to="/verwaltung" onClick={close}>Administration</Link>}
+    <div className="site-menu-account"><button type="button" disabled={leaving} onClick={() => { close(); logout(); }}>{leaving ? 'Wird abgemeldet …' : 'Abmelden'}</button></div>
+  </>;
 }
 
 type Mode = 'profile' | 'email' | 'admin-email' | 'password' | 'delete';
